@@ -31,6 +31,12 @@ export const authService = {
     return response.data;
   },
 
+  // Update creator payout details (UPI / Bank)
+  updatePayoutDetails: async (payoutData) => {
+    const response = await api.put('/auth/payout-details', payoutData);
+    return response.data;
+  },
+
   // Change password
   changePassword: async (passwordData) => {
     const response = await api.put('/auth/change-password', passwordData);

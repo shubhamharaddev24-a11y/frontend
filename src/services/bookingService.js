@@ -49,7 +49,7 @@ export const bookingService = {
     return response.data;
   },
 
-  // === CREAONNECT GIG MARKETPLACE METHODS ===
+  // === CREAONNECT GIG MARKETPLACE & QUOTATIONS METHODS ===
   getAvailableOrders: async (params = {}) => {
     const response = await api.get('/bookings/marketplace/available', { params });
     return response.data;
@@ -65,6 +65,16 @@ export const bookingService = {
     return response.data;
   },
 
+  submitQuotation: async (id, quoteData) => {
+    const response = await api.post(`/bookings/marketplace/${id}/quote`, quoteData);
+    return response.data;
+  },
+
+  acceptQuotation: async (id, quoteId) => {
+    const response = await api.patch(`/bookings/marketplace/${id}/accept-quote/${quoteId}`);
+    return response.data;
+  },
+
   getMyClientOrders: async () => {
     const response = await api.get('/bookings/marketplace/my-client-orders');
     return response.data;
@@ -75,6 +85,16 @@ export const bookingService = {
     return response.data;
   },
 
+  launchOrderToMarketplace: async (id, launchData = {}) => {
+    const response = await api.patch(`/bookings/${id}/launch`, launchData);
+    return response.data;
+  },
+
+  fulfillInHouse: async (id, fulfillData = {}) => {
+    const response = await api.patch(`/bookings/${id}/fulfill-in-house`, fulfillData);
+    return response.data;
+  },
+
   completeOrder: async (id) => {
     const response = await api.patch(`/bookings/marketplace/${id}/complete`);
     return response.data;
@@ -82,6 +102,27 @@ export const bookingService = {
 
   cancelOrder: async (id) => {
     const response = await api.patch(`/bookings/marketplace/${id}/cancel`);
+    return response.data;
+  },
+
+  getMarketplaceStats: async () => {
+    const response = await api.get('/bookings/marketplace/stats');
+    return response.data;
+  },
+
+  // === PAYMENT & PAYOUT SETTLEMENT METHODS ===
+  submitOrderPayment: async (id, paymentData) => {
+    const response = await api.post(`/bookings/${id}/payments`, paymentData);
+    return response.data;
+  },
+
+  verifyOrderPayment: async (id, paymentId, action = 'verify', notes = '') => {
+    const response = await api.patch(`/bookings/${id}/payments/${paymentId}/verify`, { action, notes });
+    return response.data;
+  },
+
+  settleCreatorPayout: async (id, payoutRef = '', notes = '') => {
+    const response = await api.patch(`/bookings/${id}/settle-payout`, { payoutRef, notes });
     return response.data;
   }
 };

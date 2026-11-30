@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SEOHead from "./components/SEOHead";
@@ -34,14 +34,14 @@ const AppContent = () => {
   // Initialize Lenis smooth scroll on mount
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // spring-like deceleration
       direction: "vertical",
       gestureDirection: "vertical",
       smooth: true,
       mouseMultiplier: 1,
       smoothTouch: false, // Keep default scroll behaviors on touchscreens
-      touchMultiplier: 2,
+      touchMultiplier: 1.5,
       infinite: false,
     });
 
@@ -112,7 +112,7 @@ const AppContent = () => {
       case "/contact":
         return {
           title: "Contact Us - Hire Developers & Book Photographers",
-          description: "Get in touch with us for full-stack web design, search marketing campaigns, or premium event shoots. Call +91 92714 56749 or chat on WhatsApp.",
+          description: "Get in touch with us for full-stack web design, search marketing campaigns, or premium event shoots. Call +91 88303 31309 or chat on WhatsApp.",
           canonical: `${baseUrl}/contact`,
           keywords: "contact web developer Murbad, hire digital marketing Thane, book wedding photographer, phone number",
           type: "website"
@@ -159,7 +159,7 @@ const AppContent = () => {
 
   const seoConfig = getSEOConfig(location.pathname);
 
-  const isDashboardRoute = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/gigs");
+  const isDashboardRoute = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/gigs") || location.pathname.startsWith("/admin");
 
   return (
     <>
@@ -177,7 +177,7 @@ const AppContent = () => {
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
               <Route path="/dashboard" element={<UserDashboard />} />
               <Route path="/gigs" element={<UserDashboard />} />
             </Routes>

@@ -22,12 +22,12 @@ const SEOHead = ({
     "name": "CREAONNECT",
     "description": siteDescription,
     "url": siteUrl,
-    "telephone": "+91 92714 56749",
+    "telephone": "+91 88303 31309",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Main Bazaar, Near Bus Stand, Opposite Saralgaon Police Chowki",
       "addressLocality": "Murbad",
-      "addressRegion": "Maharashtra",
+      "addressRegion": "World",
       "postalCode": "421401",
       "addressCountry": "India"
     },
@@ -35,7 +35,7 @@ const SEOHead = ({
     "image": defaultImage,
     "priceRange": "$$",
     "sameAs": [
-      "https://wa.me/919271456749",
+      "https://wa.me/918830331309",
       "https://instagram.com/shubhammedia"
     ],
     "services": [
@@ -83,8 +83,8 @@ const SEOHead = ({
       <meta name="author" content="CREAONNECT" />
       <meta name="language" content="English" />
       <meta name="geo.region" content="IN-MH" />
-      <meta name="geo.placename" content="Murbad, Maharashtra" />
-      <meta name="ICBM" content="Murbad, Maharashtra, India" />
+      <meta name="geo.placename" content="Murbad, World" />
+      <meta name="ICBM" content="Murbad, World, India" />
       
       {/* Structured Data */}
       <script type="application/ld+json">

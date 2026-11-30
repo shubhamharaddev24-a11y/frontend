@@ -2,8 +2,8 @@ import api from './api';
 
 export const serviceService = {
   // Get all services
-  getAllServices: async () => {
-    const response = await api.get('/services');
+  getAllServices: async (params = {}) => {
+    const response = await api.get('/services', { params });
     return response.data;
   },
 
