@@ -49,9 +49,13 @@ import {
   UserPlus,
   Sliders,
   Paperclip,
-  ExternalLink
+  ExternalLink,
+  Tag,
+  Video,
+  Globe,
+  Palette
 } from "lucide-react";
-import { bookingService, authService, leadService, taskService } from "../services";
+import { bookingService, authService, leadService, taskService, serviceService } from "../services";
 import AdminWorkspaceContent from "../components/AdminWorkspaceContent";
 import ThemeToggle from "../components/ThemeToggle";
 
@@ -222,6 +226,56 @@ const UserDashboard = () => {
   const [postingOrder, setPostingOrder] = useState(false);
   const [showPostModal, setShowPostModal] = useState(false);
 
+  // Dynamic Services Master & Pricing
+  const [catalogServices, setCatalogServices] = useState([]);
+  const [selectedCatalogService, setSelectedCatalogService] = useState(null);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const res = await serviceService.getAllServices({ limit: 100 });
+        if (res?.data?.services && res.data.services.length > 0) {
+          setCatalogServices(res.data.services);
+          const initialMatch =
+            res.data.services.find((s) => s.name.toLowerCase().includes("pre-wedding")) ||
+            res.data.services[0];
+          if (initialMatch) {
+            setSelectedCatalogService(initialMatch);
+            setPostFormData((prev) => ({
+              ...prev,
+              eventType: initialMatch.name,
+              budget: initialMatch.price || 25000,
+              eventDuration: initialMatch.duration || "Full Day"
+            }));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load catalog services:", err);
+      }
+    };
+    fetchServices();
+  }, []);
+
+  const handleServiceChange = (serviceName) => {
+    const matched = catalogServices.find((s) => s.name === serviceName);
+    if (matched) {
+      setSelectedCatalogService(matched);
+      setPostFormData((prev) => ({
+        ...prev,
+        eventType: matched.name,
+        budget: matched.price || prev.budget,
+        eventDuration: matched.duration || prev.eventDuration
+      }));
+    } else {
+      setPostFormData((prev) => ({ ...prev, eventType: serviceName }));
+    }
+  };
+
+  const isUnderBudget = Boolean(
+    selectedCatalogService?.minPrice &&
+    Number(postFormData.budget) < Number(selectedCatalogService.minPrice)
+  );
+
   // Lock body scroll and listen for Escape key when post order modal is open
   useEffect(() => {
     if (!showPostModal) return;
@@ -387,6 +441,25 @@ const UserDashboard = () => {
       loadDashboardData();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to launch order to creator marketplace.");
+    }
+  };
+
+  const handleFulfillInHouse = async (bookingId, fulfillData = {}) => {
+    try {
+      await bookingService.fulfillInHouse(bookingId, fulfillData);
+      setSuccessMsg("Order assigned for In-House Fulfillment! 100% margin retained.");
+      setAdminBookings(prev => prev.map(b => b._id === bookingId ? {
+        ...b,
+        status: "confirmed",
+        fulfillmentType: "in_house",
+        adminApproved: true,
+        expenses: fulfillData.expenses || 0,
+        netMargin: (b.totalPrice || b.budget || 0) - (fulfillData.expenses || 0)
+      } : b));
+      loadAdminData();
+      loadDashboardData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to assign in-house fulfillment.");
     }
   };
 
@@ -736,23 +809,31 @@ const UserDashboard = () => {
       return;
     }
 
+    if (selectedCatalogService?.minPrice && Number(postFormData.budget) < Number(selectedCatalogService.minPrice)) {
+      setError(`Minimum allowable budget for "${selectedCatalogService.name}" is ₹${selectedCatalogService.minPrice.toLocaleString()} to cover verified creator rates.`);
+      setPostingOrder(false);
+      return;
+    }
+
     try {
       await bookingService.postMarketplaceOrder({
         ...postFormData,
+        category: selectedCatalogService?.category || "photography",
+        service: selectedCatalogService?._id || undefined,
         customerName: user?.name,
         customerEmail: user?.email,
         customerPhone: user?.phone || "+91 99999 99999"
       });
 
-      setSuccessMsg("Photoshoot order submitted successfully! Our studio admin will review details and launch it to top verified creators shortly.");
+      setSuccessMsg("Booking request submitted successfully! Creaonnect studio admin will review details and coordinate professional execution shortly.");
       setPostFormData({
         title: "",
-        eventType: "pre-wedding",
+        eventType: catalogServices[0]?.name || "Pre-Wedding Shoot",
         eventDate: "",
         eventLocation: "",
         eventDuration: "Full Day",
         guestCount: 2,
-        budget: 15000,
+        budget: catalogServices[0]?.price || 25000,
         expiryHours: 24,
         message: ""
       });
@@ -1233,6 +1314,22 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
+                  onClick={() => setActiveMenu("admin-services")}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    activeMenu === "admin-services"
+                      ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
+                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Tag size={15} />
+                    <span>Services & Pricing Master</span>
+                  </div>
+                  <span className="text-[10px] text-[#76B900] font-bold">Auto-Price</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setActiveMenu("admin-marketplace")}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-marketplace"
@@ -1680,6 +1777,8 @@ const UserDashboard = () => {
             handleAssignBooking={handleAssignBooking}
             handleUpdateBookingStatus={handleUpdateBookingStatus}
             handleLaunchOrderToMarketplace={handleLaunchOrderToMarketplace}
+            handleFulfillInHouse={handleFulfillInHouse}
+            handleAcceptQuotation={handleAcceptQuotation}
             handleAssignLead={handleAssignLead}
             handleUpdateLeadStatus={handleUpdateLeadStatus}
             handleCreateTask={handleCreateTask}
@@ -3545,274 +3644,335 @@ const UserDashboard = () => {
               className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#171311] rounded-2xl md:rounded-3xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl flex flex-col overflow-hidden my-auto"
             >
               {/* Pinned Sticky Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626] bg-white dark:bg-[#171311] shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#76B900]/15 border border-[#76B900]/30 text-[#76B900] flex items-center justify-center font-bold shrink-0">
-                    <Camera size={20} />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded">
-                        Shoot Dispatch
-                      </span>
-                    </div>
-                    <h3 className="text-base font-black text-[#1E1B4B] dark:text-white leading-tight mt-0.5">
-                      Book / Post Photoshoot Order
-                    </h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                      Studio admin will review details and launch directly to verified creators.
-                    </p>
-                  </div>
-                </div>
+              {(() => {
+                const cat = (selectedCatalogService?.category || "").toLowerCase();
+                let catIcon = <Camera size={20} />;
+                let catBadge = "Photography Shoot";
+                let titlePlaceholder = "e.g. Sunset Pre-Wedding Photoshoot in Lonavala";
+                let dateLabel = "Event / Shoot Date";
+                let locationLabel = "Location / Venue";
+                let locationPlaceholder = "e.g. Lonavala or Thane";
 
-                {/* Close Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowPostModal(false)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-neutral-400 transition-colors"
-                  title="Close"
-                >
-                  <X size={18} />
-                </button>
-              </div>
+                if (cat === "videography") {
+                  catIcon = <Video size={20} />;
+                  catBadge = "Cinema & Video Production";
+                  titlePlaceholder = "e.g. 4K Cinematic Wedding Highlights & Teaser";
+                  dateLabel = "Shoot / Event Date";
+                  locationLabel = "Production Venue / Location";
+                } else if (cat === "digital") {
+                  catIcon = <Globe size={20} />;
+                  catBadge = "Digital & Web Development";
+                  titlePlaceholder = "e.g. Custom E-Commerce Web App & Portal";
+                  dateLabel = "Target Launch Date";
+                  locationLabel = "Target Market / Location";
+                  locationPlaceholder = "e.g. Mumbai, Pune or Remote / Online";
+                } else if (cat === "printing" || cat === "design") {
+                  catIcon = <Palette size={20} />;
+                  catBadge = "Branding, Design & Print";
+                  titlePlaceholder = "e.g. Luxury Brand Identity & Wedding Invitation Suite";
+                  dateLabel = "Target Completion Date";
+                  locationLabel = "Delivery / Client City";
+                  locationPlaceholder = "e.g. Thane, Mumbai or Digital Delivery";
+                }
 
-              {/* Form Container */}
-              <form onSubmit={handlePostOrderSubmit} className="flex flex-col flex-1 overflow-hidden min-h-0">
-                {/* Scrollable Form Body */}
-                <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0 md:divide-x divide-[#E2E8F0] dark:divide-[#2D2825]">
-                    {/* Left Column: Shoot Details & Requirements */}
-                    <div className="space-y-3.5 md:pr-6">
-                      <div>
-                        <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                          Shoot Title <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Sunset Pre-Wedding Photoshoot in Lonavala"
-                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                          value={postFormData.title}
-                          onChange={(e) => setPostFormData({ ...postFormData, title: e.target.value })}
-                          required
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                            Category & Service Type
-                          </label>
-                          <select
-                            className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-semibold text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                            value={postFormData.eventType}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              let autoBudget = 15000;
-                              if (val === "wedding") autoBudget = 50000;
-                              else if (val === "pre-wedding") autoBudget = 25000;
-                              else if (val === "reel-shoot") autoBudget = 8000;
-                              else if (val === "video-editing") autoBudget = 5000;
-                              else if (val === "logo-design") autoBudget = 7500;
-                              else if (val === "wedding-invitation") autoBudget = 4000;
-                              else if (val === "web-development") autoBudget = 25000;
-                              else if (val === "digital-marketing") autoBudget = 12000;
-                              setPostFormData({ ...postFormData, eventType: val, budget: autoBudget });
-                            }}
-                          >
-                            <optgroup label="📷 Photography & Events">
-                              <option value="pre-wedding">Pre-Wedding Shoot (Thane / Mumbai / Lonavala)</option>
-                              <option value="wedding">Full Wedding Ceremony (Varmala, Pheras & Reception)</option>
-                              <option value="engagement">Engagement / Roka Ceremony</option>
-                              <option value="birthday">Birthday & Family Function</option>
-                              <option value="maternity">Maternity & Baby Shoot</option>
-                              <option value="portrait">Fashion & Model Portrait</option>
-                              <option value="event">Corporate / Social Event</option>
-                            </optgroup>
-                            <optgroup label="🎬 Video & Viral Reels">
-                              <option value="reel-shoot">Instagram Reel Shoot & Creative Direction</option>
-                              <option value="promotional-video">Brand Promo / Commercial Ad Video</option>
-                              <option value="music-video">Music Video Production</option>
-                              <option value="video-editing">Video & Reel Editing (DaVinci Resolve)</option>
-                              <option value="cinematography">4K Drone & Cinematic Wedding Highlights</option>
-                            </optgroup>
-                            <optgroup label="🎨 Creative Design">
-                              <option value="logo-design">Logo & Brand Identity</option>
-                              <option value="wedding-invitation">Digital Wedding Cards & Marathi Patrika</option>
-                              <option value="banner-design">Social Media Banners & Event Flex</option>
-                              <option value="branding-deck">Corporate Branding Deck</option>
-                            </optgroup>
-                            <optgroup label="💻 Digital Services">
-                              <option value="web-development">Custom Website / Web App (MERN)</option>
-                              <option value="digital-marketing">Local SEO & Google Maps #1 Ranking</option>
-                              <option value="social-media-management">Social Media Growth & Production</option>
-                            </optgroup>
-                            <optgroup label="Other">
-                              <option value="other">Custom Creative Work</option>
-                            </optgroup>
-                          </select>
+                return (
+                  <>
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626] bg-white dark:bg-[#171311] shrink-0">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#76B900]/15 border border-[#76B900]/30 text-[#76B900] flex items-center justify-center font-bold shrink-0">
+                          {catIcon}
                         </div>
-
                         <div>
-                          <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                            Duration
-                          </label>
-                          <select
-                            className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                            value={postFormData.eventDuration}
-                            onChange={(e) => setPostFormData({ ...postFormData, eventDuration: e.target.value })}
-                          >
-                            <option value="Half Day">Half Day (4-5 hrs)</option>
-                            <option value="Full Day">Full Day (8-10 hrs)</option>
-                            <option value="2 Days">2 Days Coverage</option>
-                            <option value="3 Days">3 Days Grand</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                            Shoot Date <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="date"
-                            className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                            value={postFormData.eventDate}
-                            onChange={(e) => setPostFormData({ ...postFormData, eventDate: e.target.value })}
-                            required
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                            Location / Venue <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g. Lonavala or Thane"
-                            className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                            value={postFormData.eventLocation}
-                            onChange={(e) => setPostFormData({ ...postFormData, eventLocation: e.target.value })}
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                          Shoot Requirements & Special Notes
-                        </label>
-                        <textarea
-                          rows={2}
-                          placeholder="Specify candid photography style, drone requirements, outfit changes, props..."
-                          className="w-full p-2.5 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900] resize-none"
-                          value={postFormData.message}
-                          onChange={(e) => setPostFormData({ ...postFormData, message: e.target.value })}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Right Column: Pricing, Expiration & Escrow Protection */}
-                    <div className="space-y-3.5 md:pl-6">
-                      {/* Budget & Split preview */}
-                      <div>
-                        <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                          Budget (₹ INR) <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="number"
-                          min="1000"
-                          step="500"
-                          placeholder="15000"
-                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-bold text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
-                          value={postFormData.budget}
-                          onChange={(e) => setPostFormData({ ...postFormData, budget: e.target.value })}
-                          required
-                        />
-
-                        <div className="mt-2 p-2.5 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] rounded-xl text-xs space-y-1.5">
-                          <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
-                            <span>Platform Fee (10%):</span>
-                            <span className="font-semibold text-[#1E1B4B] dark:text-white">
-                              ₹{platformFeeCalc.toLocaleString()}
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded">
+                              {catBadge}
                             </span>
                           </div>
-                          <div className="flex justify-between font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1">
-                            <span>Creator Payout (90%):</span>
-                            <span>₹{creatorPayoutCalc.toLocaleString()}</span>
+                          <h3 className="text-base font-black text-[#1E1B4B] dark:text-white leading-tight mt-0.5">
+                            Book Creative Service
+                          </h3>
+                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                            Submit your project requirements. Creaonnect Studio will coordinate professional execution.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Close Button */}
+                      <button
+                        type="button"
+                        onClick={() => setShowPostModal(false)}
+                        className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-neutral-400 transition-colors"
+                        title="Close"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    {/* Form Container */}
+                    <form onSubmit={handlePostOrderSubmit} className="flex flex-col flex-1 overflow-hidden min-h-0">
+                      {/* Scrollable Form Body */}
+                      <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0">
+                          {/* Left Column: Project Details & Requirements */}
+                          <div className="space-y-3.5 md:pr-6 md:border-r border-[#E2E8F0] dark:border-[#382C24]">
+                            <div>
+                              <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                Project / Shoot Title <span className="text-red-500">*</span>
+                              </label>
+                              <input
+                                type="text"
+                                placeholder={titlePlaceholder}
+                                className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
+                                value={postFormData.title}
+                                onChange={(e) => setPostFormData({ ...postFormData, title: e.target.value })}
+                                required
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                  Category & Service Type
+                                </label>
+                                <select
+                                  className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-semibold text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
+                                  value={postFormData.eventType}
+                                  onChange={(e) => handleServiceChange(e.target.value)}
+                                >
+                                  {catalogServices.length > 0 ? (
+                                    <>
+                                      <optgroup label="📷 Photography Shoots">
+                                        {catalogServices
+                                          .filter((s) => s.category === "photography")
+                                          .map((s) => (
+                                            <option key={s._id} value={s.name}>
+                                              {s.name} (₹{s.price.toLocaleString()} std)
+                                            </option>
+                                          ))}
+                                      </optgroup>
+                                      <optgroup label="🎬 Video, Cinema & Reels">
+                                        {catalogServices
+                                          .filter((s) => s.category === "videography")
+                                          .map((s) => (
+                                            <option key={s._id} value={s.name}>
+                                              {s.name} (₹{s.price.toLocaleString()} std)
+                                            </option>
+                                          ))}
+                                      </optgroup>
+                                      <optgroup label="🎨 Digital & Creative Services">
+                                        {catalogServices
+                                          .filter((s) => s.category === "digital" || s.category === "printing")
+                                          .map((s) => (
+                                            <option key={s._id} value={s.name}>
+                                              {s.name} (₹{s.price.toLocaleString()} std)
+                                            </option>
+                                          ))}
+                                      </optgroup>
+                                    </>
+                                  ) : (
+                                    <optgroup label="📷 Standard Packages">
+                                      <option value="Pre-Wedding Shoot (Thane / Mumbai / Lonavala)">Pre-Wedding Shoot (₹25,000 std)</option>
+                                      <option value="Full Wedding Ceremony (Varmala, Pheras & Reception)">Full Wedding Ceremony (₹50,000 std)</option>
+                                      <option value="Instagram Reel Shoot & Creative Direction">Instagram Reel Shoot (₹8,000 std)</option>
+                                      <option value="4K Drone & Cinematic Wedding Highlights">4K Drone Teaser (₹20,000 std)</option>
+                                    </optgroup>
+                                  )}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                  Duration / Scope
+                                </label>
+                                <select
+                                  className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
+                                  value={postFormData.eventDuration}
+                                  onChange={(e) => setPostFormData({ ...postFormData, eventDuration: e.target.value })}
+                                >
+                                  <option value="Half Day">Half Day (4-5 hrs)</option>
+                                  <option value="Full Day">Full Day (8-10 hrs)</option>
+                                  <option value="2 Days">2 Days Coverage</option>
+                                  <option value="3 Days">3 Days Grand</option>
+                                  <option value="Custom">Custom Scope</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                  {dateLabel} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                  type="date"
+                                  className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
+                                  value={postFormData.eventDate}
+                                  onChange={(e) => setPostFormData({ ...postFormData, eventDate: e.target.value })}
+                                  required
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                  {locationLabel} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder={locationPlaceholder}
+                                  className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
+                                  value={postFormData.eventLocation}
+                                  onChange={(e) => setPostFormData({ ...postFormData, eventLocation: e.target.value })}
+                                  required
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
+                                Requirements & Scope Notes
+                              </label>
+                              <textarea
+                                rows={3}
+                                placeholder="Specify candid photography style, drone requirements, outfit changes, props, design deliverables..."
+                                className="w-full p-2.5 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900] resize-none"
+                                value={postFormData.message}
+                                onChange={(e) => setPostFormData({ ...postFormData, message: e.target.value })}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Right Column: Pricing Transparency & Studio Assurance */}
+                          <div className="space-y-3.5 md:pl-6">
+                            {/* Budget & Live Catalog Reference */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white">
+                                  Your Estimated Budget (₹ INR) <span className="text-red-500">*</span>
+                                </label>
+                                {selectedCatalogService && (
+                                  <span className="text-[10px] font-black text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/25 flex items-center gap-1">
+                                    <Tag size={10} />
+                                    <span>Standard: ₹{(selectedCatalogService.price || 0).toLocaleString()}</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+                                  ₹
+                                </span>
+                                <input
+                                  type="number"
+                                  min="500"
+                                  step="500"
+                                  placeholder="15000"
+                                  className={`w-full h-10 pl-7 pr-3 rounded-xl border bg-white dark:bg-[#1F1A17] text-xs font-bold text-[#1E1B4B] dark:text-white outline-none transition-colors ${
+                                    isUnderBudget
+                                      ? "border-amber-500 focus:border-amber-500 text-amber-600 dark:text-amber-400"
+                                      : "border-[#CBD5E1] dark:border-[#382C24] focus:border-[#76B900]"
+                                  }`}
+                                  value={postFormData.budget}
+                                  onChange={(e) => setPostFormData({ ...postFormData, budget: e.target.value })}
+                                  required
+                                />
+                              </div>
+
+                              {/* Under-Budget Warning Guardrail */}
+                              {isUnderBudget && selectedCatalogService && (
+                                <div className="mt-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 leading-snug">
+                                  <AlertCircle size={13} className="shrink-0 text-amber-500" />
+                                  <span>
+                                    Minimum standard price is ₹{(selectedCatalogService.minPrice || 0).toLocaleString()} to cover verified creator rates and gear.
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Transparent Service Package Summary */}
+                            <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#2D2825] rounded-xl space-y-2 text-xs">
+                              <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                                <span>Selected Service:</span>
+                                <span className="font-bold text-[#1E1B4B] dark:text-white truncate max-w-[190px]">
+                                  {postFormData.eventType}
+                                </span>
+                              </div>
+                              <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                                <span>Catalog Standard Price:</span>
+                                <span className="font-semibold text-[#1E1B4B] dark:text-white">
+                                  ₹{(selectedCatalogService?.price || Number(postFormData.budget) || 0).toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="flex justify-between items-center font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5">
+                                <span>Your Proposed Budget:</span>
+                                <span className="text-sm">₹{(Number(postFormData.budget) || 0).toLocaleString()}</span>
+                              </div>
+                            </div>
+
+                            {/* Creaonnect Managed Studio Guarantee Card */}
+                            <div className="p-3.5 bg-[#76B900]/5 dark:bg-[#76B900]/10 border border-[#76B900]/25 rounded-xl space-y-2 text-xs">
+                              <div className="flex items-center gap-2 font-bold text-[#76B900]">
+                                <ShieldCheck size={16} />
+                                <span>Creaonnect Managed Studio Guarantee</span>
+                              </div>
+                              <ul className="space-y-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                <li className="flex items-start gap-1.5">
+                                  <CheckCircle size={13} className="text-[#76B900] shrink-0 mt-0.5" />
+                                  <span><strong className="text-[#1E1B4B] dark:text-white">Quality Supervision:</strong> Dedicated studio review and project management.</span>
+                                </li>
+                                <li className="flex items-start gap-1.5">
+                                  <CheckCircle size={13} className="text-[#76B900] shrink-0 mt-0.5" />
+                                  <span><strong className="text-[#1E1B4B] dark:text-white">Verified Talent:</strong> Handpicked creators with certified 4K cinema cameras & gear.</span>
+                                </li>
+                                <li className="flex items-start gap-1.5">
+                                  <CheckCircle size={13} className="text-[#76B900] shrink-0 mt-0.5" />
+                                  <span><strong className="text-[#1E1B4B] dark:text-white">100% Escrow Protection:</strong> Payment held securely until final delivery approval.</span>
+                                </li>
+                                <li className="flex items-start gap-1.5">
+                                  <CheckCircle size={13} className="text-[#76B900] shrink-0 mt-0.5" />
+                                  <span><strong className="text-[#1E1B4B] dark:text-white">Zero Hidden Charges:</strong> All-inclusive quotation with no platform deductions.</span>
+                                </li>
+                              </ul>
+                            </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* Expiry Hours Selection */}
-                      <div>
-                        <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white mb-1">
-                          Order Expiration Window
-                        </label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {[
-                            { h: 12, label: "12 Hours (Fast)" },
-                            { h: 24, label: "24 Hours (Standard)" },
-                            { h: 48, label: "48 Hours (2 Days)" }
-                          ].map((item) => (
-                            <button
-                              key={item.h}
-                              type="button"
-                              onClick={() => setPostFormData({ ...postFormData, expiryHours: item.h })}
-                              className={`py-2 px-1 text-center rounded-xl text-xs font-semibold border transition-all ${
-                                postFormData.expiryHours === item.h
-                                  ? "bg-[#76B900]/20 border-[#76B900] text-[#76B900] font-bold"
-                                  : "bg-white dark:bg-[#1F1A17] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
-                              }`}
-                            >
-                              {item.label}
-                            </button>
-                          ))}
-                        </div>
+                      {/* Always-Visible Pinned Sticky Footer */}
+                      <div className="px-6 py-3.5 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] shrink-0 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowPostModal(false)}
+                          className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={postingOrder || isUnderBudget}
+                          className="flex-1 h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2"
+                        >
+                          {postingOrder ? (
+                            <>
+                              <RefreshCw size={14} className="animate-spin" />
+                              <span>Submitting Booking...</span>
+                            </>
+                          ) : isUnderBudget && selectedCatalogService ? (
+                            <>
+                              <AlertCircle size={14} />
+                              <span>Min Budget Required: ₹{(selectedCatalogService.minPrice || 0).toLocaleString()}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles size={14} />
+                              <span>Confirm & Submit Booking Order</span>
+                            </>
+                          )}
+                        </button>
                       </div>
-
-                      {/* Escrow & Trust Info Card */}
-                      <div className="p-3 bg-[#76B900]/5 dark:bg-[#76B900]/10 border border-[#76B900]/20 rounded-xl space-y-1 text-xs">
-                        <div className="flex items-center gap-2 font-bold text-[#76B900]">
-                          <ShieldCheck size={16} />
-                          <span>100% Escrow Protection</span>
-                        </div>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
-                          Your payment is securely held until you approve final high-res photos and videos. Once submitted, our studio admin reviews details before dispatching to creators.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Always-Visible Pinned Sticky Footer */}
-                <div className="px-6 py-3.5 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] shrink-0 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowPostModal(false)}
-                    className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={postingOrder}
-                    className="flex-1 h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2"
-                  >
-                    {postingOrder ? (
-                      <>
-                        <RefreshCw size={14} className="animate-spin" />
-                        <span>Submitting Photoshoot...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={14} />
-                        <span>Submit Photoshoot Order</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
+                    </form>
+                  </>
+                );
+              })()}
             </motion.div>
           </div>
         )}

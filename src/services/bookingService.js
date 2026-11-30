@@ -90,6 +90,11 @@ export const bookingService = {
     return response.data;
   },
 
+  fulfillInHouse: async (id, fulfillData = {}) => {
+    const response = await api.patch(`/bookings/${id}/fulfill-in-house`, fulfillData);
+    return response.data;
+  },
+
   completeOrder: async (id) => {
     const response = await api.patch(`/bookings/marketplace/${id}/complete`);
     return response.data;

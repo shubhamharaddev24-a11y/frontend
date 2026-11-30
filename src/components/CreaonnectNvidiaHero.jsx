@@ -30,8 +30,8 @@ const SLIDES = [
     secondaryLink: "/gallery",
     tabCategory: "Wedding Cinematography",
     tabTitle: "4K Heirloom Films & Pre-Wedding Shoots",
-    image: "/images/wedding-varmala-moment.png",
-    objectPosition: "center 8%",
+    image: "/images/hero-wedding-cinematic.jpg",
+    objectPosition: "center 18%",
     floatingBadge: "🎬 4K Cinema ProRes • Sony FX3",
     statBadge: { value: "100%", label: "Cinematic Color Grade" },
     secondaryImage: "/images/wedding-marathi-tika.png"
@@ -66,8 +66,8 @@ const SLIDES = [
     secondaryLink: "/about",
     tabCategory: "Full-Stack Web & SEO",
     tabTitle: "Engineered for Speed • MERN & SEO",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&auto=format&fit=crop&q=85",
-    objectPosition: "center center",
+    image: "/images/hero-web-engineering.jpg",
+    objectPosition: "right center",
     floatingBadge: "⚡ 99+ Core Web Vitals • MERN Architecture",
     statBadge: { value: "#1 Rank", label: "Google Local Search Pack" }
   },

@@ -110,15 +110,19 @@ const Gallery = () => {
             <div
               key={img.id || img.imageUrl || img.src || idx}
               className="group relative overflow-hidden bg-brandSurface aspect-[4/5] shadow-sm hover:shadow-md rounded-2xl border border-brandBorder/50 transition-shadow duration-300"
+              style={{
+                contentVisibility: "auto",
+                containIntrinsicSize: "340px 425px"
+              }}
               
             >
               <img
                 src={formatImageUrl(img.imageUrl || img.src)}
                 alt={img.title || img.alt || "Portfolio image"}
-                loading={idx < 3 ? "eager" : "lazy"}
+                loading={idx < 6 ? "eager" : "lazy"}
                 fetchPriority={idx < 3 ? "high" : "auto"}
                 decoding="async"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 will-change-transform"
                 style={{ objectPosition: img.objectPosition || "center 20%" }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 pointer-events-none">

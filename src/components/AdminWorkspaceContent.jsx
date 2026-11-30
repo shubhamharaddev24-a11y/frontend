@@ -26,9 +26,15 @@ import {
   Clock,
   Send,
   X,
-  Check
+  Check,
+  Building2,
+  Tag,
+  Briefcase,
+  Sparkles,
+  CheckCircle2
 } from "lucide-react";
 import AdminCMSManager from "./AdminCMSManager";
+import AdminServicesMaster from "./AdminServicesMaster";
 
 const AdminWorkspaceContent = ({
   activeMenu,
@@ -44,6 +50,8 @@ const AdminWorkspaceContent = ({
   handleAssignBooking,
   handleUpdateBookingStatus,
   handleLaunchOrderToMarketplace,
+  handleFulfillInHouse,
+  handleAcceptQuotation,
   handleAssignLead,
   handleUpdateLeadStatus,
   handleCreateTask,
@@ -66,9 +74,16 @@ const AdminWorkspaceContent = ({
   regSuccess
 }) => {
   const [launchModalBooking, setLaunchModalBooking] = useState(null);
+  const [fulfillmentMode, setFulfillmentMode] = useState("in_house"); // "in_house" | "creator_network"
+  const [inHouseAssignee, setInHouseAssignee] = useState("");
+  const [inHouseExpenses, setInHouseExpenses] = useState(0);
+  const [inHouseNotes, setInHouseNotes] = useState("");
+  const [creatorTargetPayout, setCreatorTargetPayout] = useState(0);
   const [launchHours, setLaunchHours] = useState(24);
   const [launchNotes, setLaunchNotes] = useState("");
   const [launchingId, setLaunchingId] = useState(null);
+  const [viewQuotesBooking, setViewQuotesBooking] = useState(null);
+  const [acceptingQuoteId, setAcceptingQuoteId] = useState(null);
   const [bookingsFilter, setBookingsFilter] = useState("all");
   const [actionSuccess, setActionSuccess] = useState("");
 
@@ -88,11 +103,45 @@ const AdminWorkspaceContent = ({
     return adminBookings;
   }, [adminBookings, bookingsFilter, pendingLaunchBookings, liveHubBookings]);
 
+  const handleOpenReviewModal = (booking) => {
+    setLaunchModalBooking(booking);
+    setFulfillmentMode("in_house");
+    setInHouseAssignee(adminStaff[0]?._id || "");
+    setInHouseExpenses(0);
+    setInHouseNotes("");
+    const clientBudget = booking.totalPrice || booking.budget || 20000;
+    setCreatorTargetPayout(Math.round(clientBudget * 0.6));
+    setLaunchHours(booking.expiryHours || 24);
+    setLaunchNotes("");
+  };
+
+  const onConfirmInHouse = async (booking) => {
+    if (!booking || !handleFulfillInHouse) return;
+    setLaunchingId(booking._id);
+    try {
+      await handleFulfillInHouse(booking._id, {
+        assignedTo: inHouseAssignee || undefined,
+        expenses: Number(inHouseExpenses) || 0,
+        internalNotes: inHouseNotes
+      });
+      setActionSuccess(`Order "${booking.title || booking.customerName}" successfully assigned for In-House Fulfillment! 100% margin retained.`);
+      setTimeout(() => setActionSuccess(""), 4500);
+      setLaunchModalBooking(null);
+    } catch (err) {
+      console.error("In-house fulfill error:", err);
+    } finally {
+      setLaunchingId(null);
+    }
+  };
+
   const onConfirmLaunch = async (booking) => {
     if (!booking || !handleLaunchOrderToMarketplace) return;
     setLaunchingId(booking._id);
     try {
+      const clientBudget = booking.totalPrice || booking.budget || 0;
       await handleLaunchOrderToMarketplace(booking._id, {
+        budget: clientBudget,
+        targetCreatorPayout: Number(creatorTargetPayout) || Math.round(clientBudget * 0.6),
         expiryHours: launchHours,
         notes: launchNotes
       });
@@ -104,6 +153,21 @@ const AdminWorkspaceContent = ({
       console.error("Launch error:", err);
     } finally {
       setLaunchingId(null);
+    }
+  };
+
+  const onAcceptCreatorQuote = async (bookingId, quoteId, providerName, price) => {
+    if (!handleAcceptQuotation) return;
+    setAcceptingQuoteId(quoteId);
+    try {
+      await handleAcceptQuotation(bookingId, quoteId, providerName, price);
+      setActionSuccess(`Quotation accepted! Creator ${providerName} confirmed and assigned to order.`);
+      setTimeout(() => setActionSuccess(""), 4500);
+      setViewQuotesBooking(null);
+    } catch (err) {
+      console.error("Accept quote error:", err);
+    } finally {
+      setAcceptingQuoteId(null);
     }
   };
 
@@ -539,11 +603,11 @@ const AdminWorkspaceContent = ({
                             {b.status === "pending" || !b.isLaunched ? (
                               <button
                                 type="button"
-                                onClick={() => setLaunchModalBooking(b)}
+                                onClick={() => handleOpenReviewModal(b)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#76B900] hover:bg-[#86c910] text-black font-extrabold text-[10px] shadow-sm transition-transform active:scale-95"
                               >
-                                <Rocket size={11} />
-                                <span>🚀 Launch</span>
+                                <Briefcase size={11} />
+                                <span>Review & Fulfill</span>
                               </button>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
@@ -733,23 +797,33 @@ const AdminWorkspaceContent = ({
                           {b.status === "pending" || !b.isLaunched ? (
                             <button
                               type="button"
-                              onClick={() => setLaunchModalBooking(b)}
+                              onClick={() => handleOpenReviewModal(b)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-sm transition-all active:scale-95 whitespace-nowrap"
                             >
-                              <Rocket size={13} />
-                              <span>🚀 Launch to Creators</span>
+                              <Briefcase size={13} />
+                              <span>Review & Dispatch</span>
                             </button>
                           ) : (
-                            <div className="flex flex-col">
+                            <div className="flex flex-col gap-1">
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-500">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Live on Hub
                               </span>
-                              <span className="text-[10px] text-[#94A3B8]">
-                                {b.expiresAt && new Date(b.expiresAt) > new Date()
-                                  ? `${Math.max(1, Math.round((new Date(b.expiresAt) - new Date()) / 3600000))}h left`
-                                  : 'Circulating'}
-                              </span>
+                              {b.quotations && b.quotations.length > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setViewQuotesBooking(b)}
+                                  className="text-[10px] font-extrabold text-[#76B900] hover:underline flex items-center gap-1 text-left"
+                                >
+                                  <span>{b.quotations.length} Proposals Submitted &rarr;</span>
+                                </button>
+                              ) : (
+                                <span className="text-[10px] text-[#94A3B8]">
+                                  {b.expiresAt && new Date(b.expiresAt) > new Date()
+                                    ? `${Math.max(1, Math.round((new Date(b.expiresAt) - new Date()) / 3600000))}h left`
+                                    : 'Awaiting Bids'}
+                                </span>
+                              )}
                             </div>
                           )}
                         </td>
@@ -1270,6 +1344,15 @@ const AdminWorkspaceContent = ({
       )}
 
       {/* ========================================================================= */}
+      {/* VIEW: ADMIN SERVICES & PRICING MASTER (activeMenu === "admin-services") */}
+      {/* ========================================================================= */}
+      {activeMenu === "admin-services" && (
+        <main className="p-6 md:p-8 space-y-6">
+          <AdminServicesMaster />
+        </main>
+      )}
+
+      {/* ========================================================================= */}
       {/* VIEW 12: ADMIN MARKETPLACE MONITOR (activeMenu === "admin-marketplace") */}
       {/* ========================================================================= */}
       {activeMenu === "admin-marketplace" && (
@@ -1361,11 +1444,11 @@ const AdminWorkspaceContent = ({
 
                     <button
                       type="button"
-                      onClick={() => setLaunchModalBooking(b)}
+                      onClick={() => handleOpenReviewModal(b)}
                       className="w-full py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-sm flex items-center justify-center gap-1.5 transition-transform active:scale-95"
                     >
-                      <Rocket size={13} />
-                      <span>🚀 Launch to Creators</span>
+                      <Briefcase size={13} />
+                      <span>Review & Fulfill Order</span>
                     </button>
                   </div>
                 ))}
@@ -1397,8 +1480,8 @@ const AdminWorkspaceContent = ({
                   <div key={b._id} className="p-4 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] shadow-sm space-y-3">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <h4 className="text-xs font-black text-black dark:text-white">{b.title || b.service?.name || "Photoshoot Order"}</h4>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{b.customerName}</p>
+                        <h4 className="text-xs font-black text-black dark:text-white">{b.title || b.service?.name || "Service Order"}</h4>
+                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Client: {b.customerName}</p>
                       </div>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-500">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1412,18 +1495,33 @@ const AdminWorkspaceContent = ({
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/20 flex justify-between items-center text-xs">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Creator Payout (90%):</span>
-                      <span className="font-black text-[#76B900]">₹{(b.freelancerPayout || Math.round((b.totalPrice || b.budget || 0) * 0.9)).toLocaleString()}</span>
+                      <span className="text-[#64748B] dark:text-[#94A3B8]">Target Creator Payout:</span>
+                      <span className="font-black text-[#76B900]">₹{(b.targetCreatorPayout || b.freelancerPayout || Math.round((b.totalPrice || b.budget || 0) * 0.6)).toLocaleString()}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
-                      <span>Proposals: {b.quotations?.length || 0}</span>
+                      <span>Proposals: <strong className="text-black dark:text-white">{b.quotations?.length || 0}</strong></span>
                       <span>
                         {b.expiresAt && new Date(b.expiresAt) > new Date()
                           ? `⏱️ ${Math.max(1, Math.round((new Date(b.expiresAt) - new Date()) / 3600000))}h left`
                           : 'Expired'}
                       </span>
                     </div>
+
+                    {b.quotations && b.quotations.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setViewQuotesBooking(b)}
+                        className="w-full py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-sm flex items-center justify-center gap-1.5 transition-transform active:scale-95"
+                      >
+                        <Users size={13} />
+                        <span>View {b.quotations.length} Creator Proposals</span>
+                      </button>
+                    ) : (
+                      <div className="w-full py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-[#CBD5E1] dark:border-[#262626] text-[#94A3B8] text-xs font-semibold text-center">
+                        Awaiting Creator Bids
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1433,26 +1531,26 @@ const AdminWorkspaceContent = ({
       )}
 
       {/* ========================================================================= */}
-      {/* LAUNCH TO CREATORS CONFIRMATION & SETUP MODAL */}
+      {/* ORDER REVIEW & DUAL-FULFILLMENT MODAL */}
       {/* ========================================================================= */}
       <AnimatePresence>
         {launchModalBooking && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-lg bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden"
+              className="w-full max-w-xl bg-white dark:bg-[#171311] rounded-2xl md:rounded-3xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
             >
-              {/* Pinned Sticky Header */}
+              {/* Modal Sticky Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626] shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#76B900] text-black flex items-center justify-center font-bold">
-                    <Rocket size={18} />
+                  <div className="w-10 h-10 rounded-xl bg-[#76B900]/15 border border-[#76B900]/30 text-[#76B900] flex items-center justify-center font-bold">
+                    <Briefcase size={20} />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-black dark:text-white">Launch Shoot to Creator Hub</h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Review details before releasing this booking live to verified creators.</p>
+                    <h3 className="text-base font-black text-black dark:text-white">Review & Dispatch Order</h3>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">CRN Managed Fulfillment: Select fulfillment strategy for maximum business profit.</p>
                   </div>
                 </div>
                 <button
@@ -1466,19 +1564,19 @@ const AdminWorkspaceContent = ({
 
               {/* Scrollable Modal Body */}
               <div className="px-6 py-4 space-y-4 overflow-y-auto flex-1 min-h-0">
-                {/* Shoot Summary Box */}
-                <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] space-y-2">
-                  <div className="flex justify-between items-start">
+                {/* Order Summary Card */}
+                <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] space-y-2.5">
+                  <div className="flex justify-between items-start gap-2">
                     <div>
                       <p className="text-xs font-black text-black dark:text-white">
-                        {launchModalBooking.title || launchModalBooking.service?.name || "Photoshoot Order"}
+                        {launchModalBooking.title || launchModalBooking.service?.name || "Service Order"}
                       </p>
-                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                        Client: {launchModalBooking.customerName} &bull; {launchModalBooking.customerPhone}
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                        Client: <strong className="text-black dark:text-white">{launchModalBooking.customerName}</strong> &bull; {launchModalBooking.customerPhone} ({launchModalBooking.customerEmail})
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                      Awaiting Launch
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20 whitespace-nowrap">
+                      Pending Fulfillment
                     </span>
                   </div>
 
@@ -1488,104 +1586,426 @@ const AdminWorkspaceContent = ({
                       <p className="font-semibold text-black dark:text-white truncate">{launchModalBooking.eventLocation || "On-location"}</p>
                     </div>
                     <div>
-                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Date & Duration</span>
+                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Date & Scope</span>
                       <p className="font-semibold text-black dark:text-white truncate">
                         {formatDate(launchModalBooking.eventDate)} ({launchModalBooking.eventDuration || "Full Day"})
                       </p>
                     </div>
                   </div>
+
+                  {launchModalBooking.message && (
+                    <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#262626] text-xs">
+                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Client Notes</span>
+                      <p className="text-[#64748B] dark:text-[#94A3B8] text-[11px] mt-0.5 italic">
+                        "{launchModalBooking.message}"
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                {/* Financial Breakdown (10% vs 90%) */}
-                <div className="p-4 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
-                  <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
-                    <span>Total Client Budget:</span>
-                    <span className="font-black text-sm text-black dark:text-white">
-                      ₹{(launchModalBooking.totalPrice || launchModalBooking.budget || 0).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
-                    <span>CREAONNECT Facilitation (10%):</span>
-                    <span className="font-bold text-[#76B900]">
-                      ₹{(launchModalBooking.platformFee || Math.round((launchModalBooking.totalPrice || launchModalBooking.budget || 0) * 0.1)).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8] pt-1 border-t border-[#76B900]/20">
-                    <span className="font-bold text-black dark:text-white">Creator Guaranteed Payout (90%):</span>
-                    <span className="font-black text-base text-[#76B900]">
-                      ₹{(launchModalBooking.freelancerPayout || Math.round((launchModalBooking.totalPrice || launchModalBooking.budget || 0) * 0.9)).toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Countdown Timer Config */}
+                {/* Fulfillment Strategy Selector (Dual Tabs) */}
                 <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1.5">
-                    Marketplace Countdown Expiry
+                  <label className="block text-xs font-bold text-black dark:text-white mb-2">
+                    How should this order be fulfilled?
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { h: 12, label: "12 Hours" },
-                      { h: 24, label: "24 Hours (Standard)" },
-                      { h: 48, label: "48 Hours (2 Days)" }
-                    ].map(item => (
-                      <button
-                        key={item.h}
-                        type="button"
-                        onClick={() => setLaunchHours(item.h)}
-                        className={`py-2 px-1 text-center rounded-xl text-xs font-bold border transition-all ${
-                          launchHours === item.h
-                            ? "bg-[#76B900] text-black border-[#76B900] shadow-sm"
-                            : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 gap-2 p-1 bg-[#F1F5F9] dark:bg-[#1A1614] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
+                    <button
+                      type="button"
+                      onClick={() => setFulfillmentMode("in_house")}
+                      className={`py-2.5 px-3 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
+                        fulfillmentMode === "in_house"
+                          ? "bg-[#76B900] text-black shadow-sm"
+                          : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                      }`}
+                    >
+                      <Building2 size={15} />
+                      <span>🏢 In-House Team (100% Margin)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFulfillmentMode("creator_network")}
+                      className={`py-2.5 px-3 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
+                        fulfillmentMode === "creator_network"
+                          ? "bg-[#76B900] text-black shadow-sm"
+                          : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                      }`}
+                    >
+                      <Rocket size={15} />
+                      <span>🚀 Launch to Creator Network</span>
+                    </button>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8] mt-1">
-                    Countdown timer starts immediately when launched. Creators will see this live on their dashboard.
-                  </p>
                 </div>
 
-                {/* Special Admin Instructions (Optional) */}
-                <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1">
-                    Admin Instructions / Brief for Creators (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Priority client. Drone pilot and 4K camera gear required."
-                    value={launchNotes}
-                    onChange={(e) => setLaunchNotes(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
-                  />
-                </div>
+                {/* OPTION A: IN-HOUSE FULFILLMENT FORM */}
+                {fulfillmentMode === "in_house" && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-3.5"
+                  >
+                    <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-600 dark:text-emerald-400 space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <CheckCircle2 size={14} />
+                        <span>Maximum Profit Strategy</span>
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        This order will be handled by your core studio team or family business. 100% of profit remains with you, and the order will NOT be visible to external creators.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                          Assign Core Team Member
+                        </label>
+                        <select
+                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
+                          value={inHouseAssignee}
+                          onChange={(e) => setInHouseAssignee(e.target.value)}
+                        >
+                          <option value="">Studio Owner / Admin (Myself)</option>
+                          {adminStaff.map((staff) => (
+                            <option key={staff._id} value={staff._id}>
+                              {staff.name} ({staff.role || "Staff"})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                          Estimated Direct Expenses (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          placeholder="e.g. Travel, props, printing (0 if none)"
+                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
+                          value={inHouseExpenses}
+                          onChange={(e) => setInHouseExpenses(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Financial Summary Box */}
+                    {(() => {
+                      const selling = launchModalBooking.totalPrice || launchModalBooking.budget || 0;
+                      const exp = Number(inHouseExpenses) || 0;
+                      const margin = Math.max(0, selling - exp);
+                      const marginPct = selling > 0 ? Math.round((margin / selling) * 100) : 100;
+                      return (
+                        <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
+                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                            <span>Client Selling Price:</span>
+                            <span className="font-bold text-black dark:text-white">₹{selling.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                            <span>Direct Operational Expenses:</span>
+                            <span className="font-bold text-amber-500">-₹{exp.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between items-center pt-2 border-t border-[#76B900]/20 font-black">
+                            <span className="text-black dark:text-white">Retained In-House Profit ({marginPct}%):</span>
+                            <span className="text-base text-[#76B900]">₹{margin.toLocaleString()}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <div>
+                      <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                        Internal Production Notes (Private)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Carry dual Sony bodies, 24-70mm f2.8, drone & wireless lapels"
+                        value={inHouseNotes}
+                        onChange={(e) => setInHouseNotes(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* OPTION B: LAUNCH TO CREATOR NETWORK FORM */}
+                {fulfillmentMode === "creator_network" && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-3.5"
+                  >
+                    <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-600 dark:text-amber-400 space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <ShieldCheck size={14} />
+                        <span>Controlled Marketplace Dispatch</span>
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        This opportunity will be dispatched to your vetted creator pool. Client contact details (phone, email, exact address) are automatically masked until you approve a creator.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                          Creator Target Payout / Offer (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min="500"
+                          step="500"
+                          placeholder="e.g. 12000"
+                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
+                          value={creatorTargetPayout}
+                          onChange={(e) => setCreatorTargetPayout(e.target.value)}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                          Bidding Expiration Window
+                        </label>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { h: 12, label: "12h" },
+                            { h: 24, label: "24h (Std)" },
+                            { h: 48, label: "48h" }
+                          ].map(item => (
+                            <button
+                              key={item.h}
+                              type="button"
+                              onClick={() => setLaunchHours(item.h)}
+                              className={`py-2 px-1 text-center rounded-xl text-xs font-bold border transition-all ${
+                                launchHours === item.h
+                                  ? "bg-[#76B900] text-black border-[#76B900]"
+                                  : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
+                              }`}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Platform Margin Calculation */}
+                    {(() => {
+                      const selling = launchModalBooking.totalPrice || launchModalBooking.budget || 0;
+                      const payout = Number(creatorTargetPayout) || 0;
+                      const platformMargin = Math.max(0, selling - payout);
+                      const marginPct = selling > 0 ? Math.round((platformMargin / selling) * 100) : 0;
+                      return (
+                        <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
+                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                            <span>Client Budget / Selling Price:</span>
+                            <span className="font-bold text-black dark:text-white">₹{selling.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                            <span>Creator Payout (Target):</span>
+                            <span className="font-bold text-black dark:text-white">₹{payout.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between items-center pt-2 border-t border-[#76B900]/20 font-black">
+                            <span className="text-black dark:text-white">CREAONNECT Retained Margin ({marginPct}%):</span>
+                            <span className="text-base text-[#76B900]">₹{platformMargin.toLocaleString()}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <div>
+                      <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                        Creator Brief & Instructions (Public to Creators)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Priority client. Drone pilot and 4K cinema gear required. Color grading included."
+                        value={launchNotes}
+                        onChange={(e) => setLaunchNotes(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                      />
+                    </div>
+                  </motion.div>
+                )}
               </div>
 
-              {/* Always-Visible Pinned Sticky Footer */}
+              {/* Modal Sticky Footer */}
               <div className="px-6 py-3.5 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] shrink-0 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setLaunchModalBooking(null)}
-                  className="flex-1 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                  className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
                 >
                   Cancel
                 </button>
+                {fulfillmentMode === "in_house" ? (
+                  <button
+                    type="button"
+                    disabled={launchingId === launchModalBooking._id}
+                    onClick={() => onConfirmInHouse(launchModalBooking)}
+                    className="flex-1 h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-95"
+                  >
+                    {launchingId === launchModalBooking._id ? (
+                      <span>Assigning In-House...</span>
+                    ) : (
+                      <>
+                        <Building2 size={16} />
+                        <span>Confirm In-House Fulfillment (100% Margin)</span>
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={launchingId === launchModalBooking._id}
+                    onClick={() => onConfirmLaunch(launchModalBooking)}
+                    className="flex-1 h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-95"
+                  >
+                    {launchingId === launchModalBooking._id ? (
+                      <span>Launching...</span>
+                    ) : (
+                      <>
+                        <Rocket size={15} />
+                        <span>Launch Live to Creator Network</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ========================================================================= */}
+      {/* CREATOR PROPOSALS & QUOTATION REVIEW MODAL (ADMIN ONLY) */}
+      {/* ========================================================================= */}
+      <AnimatePresence>
+        {viewQuotesBooking && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="w-full max-w-2xl bg-white dark:bg-[#171311] rounded-2xl md:rounded-3xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626] shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#76B900]/15 border border-[#76B900]/30 text-[#76B900] flex items-center justify-center font-bold">
+                    <Users size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-black dark:text-white">
+                      Creator Proposals & Quotations ({viewQuotesBooking.quotations?.length || 0})
+                    </h3>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Order: {viewQuotesBooking.title || viewQuotesBooking.customerName} &bull; Client Budget: ₹{(viewQuotesBooking.totalPrice || viewQuotesBooking.budget || 0).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  disabled={launchingId === launchModalBooking._id}
-                  onClick={() => onConfirmLaunch(launchModalBooking)}
-                  className="flex-1 h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-95"
+                  onClick={() => setViewQuotesBooking(null)}
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-[#94A3B8]"
                 >
-                  {launchingId === launchModalBooking._id ? (
-                    <span>Launching...</span>
-                  ) : (
-                    <>
-                      <Rocket size={15} />
-                      <span>🚀 Launch Live to Creators</span>
-                    </>
-                  )}
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="px-6 py-4 space-y-3 overflow-y-auto flex-1 min-h-0">
+                {(!viewQuotesBooking.quotations || viewQuotesBooking.quotations.length === 0) ? (
+                  <div className="p-8 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#262626] rounded-2xl">
+                    No creator proposals submitted for this order yet.
+                  </div>
+                ) : (
+                  viewQuotesBooking.quotations.map((quote) => {
+                    const clientBudget = viewQuotesBooking.totalPrice || viewQuotesBooking.budget || 0;
+                    const quotedPrice = Number(quote.quotedPrice) || 0;
+                    const margin = Math.max(0, clientBudget - quotedPrice);
+                    const marginPct = clientBudget > 0 ? Math.round((margin / clientBudget) * 100) : 0;
+                    const isAccepted = quote.status === "accepted";
+
+                    return (
+                      <div
+                        key={quote._id}
+                        className={`p-4 rounded-2xl border transition-all ${
+                          isAccepted
+                            ? "bg-emerald-500/10 border-emerald-500/30"
+                            : "bg-[#F8FAFC] dark:bg-[#12100E] border-[#E2E8F0] dark:border-[#262626]"
+                        }`}
+                      >
+                        <div className="flex justify-between items-start gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-[#76B900]/20 text-[#76B900] flex items-center justify-center font-black text-sm">
+                              {quote.providerName?.charAt(0) || "C"}
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-black text-black dark:text-white flex items-center gap-1.5">
+                                <span>{quote.providerName}</span>
+                                {isAccepted && (
+                                  <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-500 text-black uppercase">
+                                    Assigned
+                                  </span>
+                                )}
+                              </h4>
+                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                Rating: ⭐ {quote.providerRating || "5.0"} &bull; {quote.estimatedDays || 1} day turnaround
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="text-[10px] text-[#94A3B8] uppercase font-bold block">Quoted Payout</span>
+                            <span className="text-base font-black text-black dark:text-white">₹{quotedPrice.toLocaleString()}</span>
+                            <span className="text-[10px] font-bold text-[#76B900] block">
+                              Margin: ₹{margin.toLocaleString()} ({marginPct}%)
+                            </span>
+                          </div>
+                        </div>
+
+                        {quote.equipment && (
+                          <div className="mt-2 text-xs">
+                            <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Equipment & Gear: </span>
+                            <span className="text-black dark:text-white font-medium">{quote.equipment}</span>
+                          </div>
+                        )}
+
+                        {quote.message && (
+                          <p className="mt-1.5 text-xs text-[#64748B] dark:text-[#94A3B8] italic bg-white dark:bg-[#1A1614] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
+                            "{quote.message}"
+                          </p>
+                        )}
+
+                        {!isAccepted && viewQuotesBooking.status === "open" && (
+                          <div className="mt-3 flex justify-end">
+                            <button
+                              type="button"
+                              disabled={acceptingQuoteId === quote._id}
+                              onClick={() => onAcceptCreatorQuote(viewQuotesBooking._id, quote._id, quote.providerName, quote.quotedPrice)}
+                              className="px-4 py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-sm flex items-center gap-1.5 transition-all active:scale-95"
+                            >
+                              {acceptingQuoteId === quote._id ? (
+                                <span>Assigning...</span>
+                              ) : (
+                                <>
+                                  <Check size={14} />
+                                  <span>Accept & Assign Creator</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="px-6 py-3 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] shrink-0 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setViewQuotesBooking(null)}
+                  className="px-5 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                >
+                  Close
                 </button>
               </div>
             </motion.div>
