@@ -108,5 +108,21 @@ export const bookingService = {
   getMarketplaceStats: async () => {
     const response = await api.get('/bookings/marketplace/stats');
     return response.data;
+  },
+
+  // === PAYMENT & PAYOUT SETTLEMENT METHODS ===
+  submitOrderPayment: async (id, paymentData) => {
+    const response = await api.post(`/bookings/${id}/payments`, paymentData);
+    return response.data;
+  },
+
+  verifyOrderPayment: async (id, paymentId, action = 'verify', notes = '') => {
+    const response = await api.patch(`/bookings/${id}/payments/${paymentId}/verify`, { action, notes });
+    return response.data;
+  },
+
+  settleCreatorPayout: async (id, payoutRef = '', notes = '') => {
+    const response = await api.patch(`/bookings/${id}/settle-payout`, { payoutRef, notes });
+    return response.data;
   }
 };

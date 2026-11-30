@@ -53,7 +53,8 @@ import {
   Tag,
   Video,
   Globe,
-  Palette
+  Palette,
+  Zap
 } from "lucide-react";
 import { bookingService, authService, leadService, taskService, serviceService } from "../services";
 import AdminWorkspaceContent from "../components/AdminWorkspaceContent";
@@ -210,6 +211,25 @@ const UserDashboard = () => {
 
   // Client Posted Orders
   const [myClientOrders, setMyClientOrders] = useState([]);
+
+  // Customer Payment Modal State (Advance / Balance)
+  const [paymentModalOrder, setPaymentModalOrder] = useState(null);
+  const [paymentForm, setPaymentForm] = useState({
+    type: "advance",
+    amount: 0,
+    method: "upi_manual",
+    referenceId: ""
+  });
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+
+  // Creator Payout Profile State
+  const [payoutProfile, setPayoutProfile] = useState({
+    upiId: user?.payoutDetails?.upiId || "",
+    accountHolderName: user?.payoutDetails?.accountHolderName || "",
+    accountNumber: user?.payoutDetails?.accountNumber || "",
+    ifscCode: user?.payoutDetails?.ifscCode || ""
+  });
+  const [savingPayoutProfile, setSavingPayoutProfile] = useState(false);
 
   // Post Order Form State
   const [postFormData, setPostFormData] = useState({
@@ -368,19 +388,25 @@ const UserDashboard = () => {
         bookingService.getMarketplaceStats()
       ]);
 
-      const bList = bookingsRes.status === "fulfilled" ? (bookingsRes.value?.data?.bookings || []) : [];
-      const lList = leadsRes.status === "fulfilled" ? (leadsRes.value?.data?.leads || []) : [];
-      const sList = staffRes.status === "fulfilled" ? (staffRes.value?.data || []) : [];
-      const tList = tasksRes.status === "fulfilled" ? (tasksRes.value?.data || []) : [];
-      const mStats = mktRes.status === "fulfilled" ? (mktRes.value?.data || {}) : {};
-
-      setAdminBookings(bList);
-      setAdminLeads(lList);
-      setAdminStaff(sList);
-      setAdminTasks(tList);
-      if (mStats && mStats.totalOrders !== undefined) {
-        setAdminMarketplaceStats(mStats);
+      if (bookingsRes.status === "fulfilled" && bookingsRes.value?.data?.bookings) {
+        setAdminBookings(bookingsRes.value.data.bookings);
       }
+      if (leadsRes.status === "fulfilled" && leadsRes.value?.data?.leads) {
+        setAdminLeads(leadsRes.value.data.leads);
+      }
+      if (staffRes.status === "fulfilled" && Array.isArray(staffRes.value?.data)) {
+        setAdminStaff(staffRes.value.data);
+      }
+      if (tasksRes.status === "fulfilled" && Array.isArray(tasksRes.value?.data)) {
+        setAdminTasks(tasksRes.value.data);
+      }
+      if (mktRes.status === "fulfilled" && mktRes.value?.data && mktRes.value.data.totalOrders !== undefined) {
+        setAdminMarketplaceStats(mktRes.value.data);
+      }
+
+      const bList = bookingsRes.status === "fulfilled" ? (bookingsRes.value?.data?.bookings || []) : adminBookings;
+      const lList = leadsRes.status === "fulfilled" ? (leadsRes.value?.data?.leads || []) : adminLeads;
+      const tList = tasksRes.status === "fulfilled" ? (tasksRes.value?.data || []) : adminTasks;
 
       setAdminStats({
         bookings: {
@@ -446,20 +472,101 @@ const UserDashboard = () => {
 
   const handleFulfillInHouse = async (bookingId, fulfillData = {}) => {
     try {
-      await bookingService.fulfillInHouse(bookingId, fulfillData);
+      const res = await bookingService.fulfillInHouse(bookingId, fulfillData);
+      const updatedBooking = res?.data;
       setSuccessMsg("Order assigned for In-House Fulfillment! 100% margin retained.");
-      setAdminBookings(prev => prev.map(b => b._id === bookingId ? {
+      setAdminBookings(prev => prev.map(b => b._id === bookingId ? (updatedBooking || {
         ...b,
         status: "confirmed",
         fulfillmentType: "in_house",
         adminApproved: true,
+        isLaunched: false,
         expenses: fulfillData.expenses || 0,
         netMargin: (b.totalPrice || b.budget || 0) - (fulfillData.expenses || 0)
-      } : b));
+      }) : b));
+      loadAdminData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to assign in-house fulfillment.");
+    }
+  };
+
+  const handleVerifyPayment = async (bookingId, paymentId, action = "verify", notes = "") => {
+    try {
+      await bookingService.verifyOrderPayment(bookingId, paymentId, action, notes);
+      setSuccessMsg(action === "verify" ? "Payment verified and credited!" : "Payment rejected.");
       loadAdminData();
       loadDashboardData();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to assign in-house fulfillment.");
+      setError(err.response?.data?.message || "Failed to update payment status.");
+    }
+  };
+
+  const handleSettleCreatorPayout = async (bookingId, payoutRef = "", notes = "") => {
+    try {
+      await bookingService.settleCreatorPayout(bookingId, payoutRef, notes);
+      setSuccessMsg("Creator payout settled and marked Paid!");
+      loadAdminData();
+      loadDashboardData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to settle creator payout.");
+    }
+  };
+
+  const openClientPaymentModal = (order, payType = "advance") => {
+    const total = order.sellingPrice || order.totalPrice || order.budget || 0;
+    const paid = order.advancePaid || 0;
+    const remaining = Math.max(0, total - paid);
+    const advPct = order.advancePercent ?? 30;
+    const suggestedAdvance = Math.min(remaining, Math.max(500, Math.round((total * advPct) / 100)));
+    const amount = payType === "balance" || paid > 0 ? remaining : suggestedAdvance;
+
+    setPaymentModalOrder(order);
+    setPaymentForm({
+      type: paid > 0 || amount >= remaining ? (paid > 0 ? "balance" : "full") : "advance",
+      amount,
+      method: "upi_manual",
+      referenceId: ""
+    });
+  };
+
+  const handleClientPaymentSubmit = async (e, overrideMethod = null) => {
+    if (e) e.preventDefault();
+    if (!paymentModalOrder) return;
+    setSubmittingPayment(true);
+    setError("");
+    const methodToUse = overrideMethod || paymentForm.method;
+    try {
+      const res = await bookingService.submitOrderPayment(paymentModalOrder._id, {
+        type: paymentForm.type,
+        amount: Number(paymentForm.amount),
+        method: methodToUse,
+        referenceId: methodToUse === "demo_gateway" ? `DEMO-${Date.now().toString().slice(-8)}` : paymentForm.referenceId
+      });
+      setSuccessMsg(res.message || "Payment submitted successfully!");
+      setPaymentModalOrder(null);
+      loadDashboardData();
+      if (isAdmin) loadAdminData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to submit payment.");
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
+  const handleSavePayoutDetails = async (e) => {
+    e.preventDefault();
+    setSavingPayoutProfile(true);
+    setError("");
+    try {
+      const res = await authService.updatePayoutDetails(payoutProfile);
+      if (res?.data?.user) {
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+      }
+      setSuccessMsg("Creator payout account details saved successfully!");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to save payout details.");
+    } finally {
+      setSavingPayoutProfile(false);
     }
   };
 
@@ -1343,6 +1450,26 @@ const UserDashboard = () => {
                   </div>
                   <span className="text-[10px] text-[#76B900] font-bold">10% Fee</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveMenu("admin-payments")}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    activeMenu === "admin-payments"
+                      ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
+                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <DollarSign size={15} />
+                    <span>Payments & Settlements</span>
+                  </div>
+                  {adminBookings.some(b => (b.payments || []).some(p => p.status === "pending_verification")) && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-black">
+                      Verify
+                    </span>
+                  )}
+                </button>
               </div>
             )}
 
@@ -1779,6 +1906,8 @@ const UserDashboard = () => {
             handleLaunchOrderToMarketplace={handleLaunchOrderToMarketplace}
             handleFulfillInHouse={handleFulfillInHouse}
             handleAcceptQuotation={handleAcceptQuotation}
+            handleVerifyPayment={handleVerifyPayment}
+            handleSettleCreatorPayout={handleSettleCreatorPayout}
             handleAssignLead={handleAssignLead}
             handleUpdateLeadStatus={handleUpdateLeadStatus}
             handleCreateTask={handleCreateTask}
@@ -3190,10 +3319,80 @@ const UserDashboard = () => {
                         </div>
                       </div>
 
-                      <div className="p-3 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626] flex justify-between items-center text-xs">
-                        <span className="text-[#64748B] dark:text-[#94A3B8]">Your Budget:</span>
-                        <span className="font-black text-black dark:text-white">₹{(order.totalPrice || order.budget || 0).toLocaleString()}</span>
-                      </div>
+                      {(() => {
+                        const orderTotal = order.sellingPrice || order.totalPrice || order.budget || 0;
+                        const orderPaid = order.advancePaid || 0;
+                        const orderBalance = Math.max(0, orderTotal - orderPaid);
+                        const advPct = order.advancePercent ?? 30;
+                        const hasPendingVerify = (order.payments || []).some(p => p.status === "pending_verification");
+                        const isCancelled = order.status === "cancelled" || order.status === "expired";
+
+                        return (
+                          <div className="p-3.5 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626] space-y-2.5 text-xs">
+                            <div className="flex justify-between items-center">
+                              <span className="text-[#64748B] dark:text-[#94A3B8]">Total Order Price:</span>
+                              <span className="font-black text-black dark:text-white">₹{orderTotal.toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-[11px]">
+                              <span className="text-[#64748B] dark:text-[#94A3B8]">
+                                Paid ({order.paymentStatus === "fully_paid" ? "100%" : orderPaid > 0 ? "Advance Paid" : `${advPct}% Advance Due`}):
+                              </span>
+                              <span className="font-bold text-[#76B900]">
+                                ₹{orderPaid.toLocaleString()}
+                                {orderBalance > 0 && (
+                                  <span className="text-amber-500 font-semibold"> &bull; ₹{orderBalance.toLocaleString()} due</span>
+                                )}
+                              </span>
+                            </div>
+
+                            {/* Progress bar */}
+                            <div className="w-full h-1.5 rounded-full bg-[#E2E8F0] dark:bg-[#262626] overflow-hidden">
+                              <div
+                                className="h-full bg-[#76B900] transition-all duration-300"
+                                style={{ width: `${orderTotal > 0 ? Math.min(100, Math.round((orderPaid / orderTotal) * 100)) : 0}%` }}
+                              />
+                            </div>
+
+                            {hasPendingVerify && (
+                              <div className="text-[11px] font-semibold text-amber-500 flex items-center gap-1.5">
+                                <Clock size={12} />
+                                <span>UPI payment submitted — awaiting Admin verification</span>
+                              </div>
+                            )}
+
+                            {!isCancelled && orderBalance > 0 && !hasPendingVerify && (
+                              <div className="flex gap-2 pt-0.5">
+                                {orderPaid === 0 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => openClientPaymentModal(order, "advance")}
+                                    className="flex-1 py-2 rounded-lg bg-[#76B900] hover:bg-[#86c910] text-black font-black text-[11px] flex items-center justify-center gap-1.5 transition-all"
+                                  >
+                                    <CreditCard size={13} />
+                                    <span>Pay {advPct}% Advance (₹{Math.max(500, Math.round((orderTotal * advPct) / 100)).toLocaleString()})</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => openClientPaymentModal(order, "balance")}
+                                    className="flex-1 py-2 rounded-lg bg-[#76B900] hover:bg-[#86c910] text-black font-black text-[11px] flex items-center justify-center gap-1.5 transition-all"
+                                  >
+                                    <CreditCard size={13} />
+                                    <span>Pay Remaining Balance (₹{orderBalance.toLocaleString()})</span>
+                                  </button>
+                                )}
+                              </div>
+                            )}
+
+                            {order.paymentStatus === "fully_paid" && (
+                              <div className="text-[11px] font-bold text-emerald-500 flex items-center gap-1">
+                                <CheckCircle size={12} />
+                                <span>100% Paid & Protected in Escrow</span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* UNDER ADMIN REVIEW NOTICE */}
                       {isPendingLaunch && (
@@ -3487,6 +3686,69 @@ const UserDashboard = () => {
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Creator Payout Account Setup (Where CREAONNECT sends your payouts) */}
+            <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
+              <div>
+                <h3 className="text-base font-black text-black dark:text-white">Your Payout Account (UPI / Bank)</h3>
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  Save your UPI ID or Bank details so CREAONNECT Admin can settle your payout as soon as an order is marked completed.
+                </p>
+              </div>
+              <form onSubmit={handleSavePayoutDetails} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-black dark:text-white mb-1">UPI ID (VPA)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. creator@okaxis"
+                    value={payoutProfile.upiId}
+                    onChange={(e) => setPayoutProfile({ ...payoutProfile, upiId: e.target.value })}
+                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Account Holder Name</label>
+                  <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={payoutProfile.accountHolderName}
+                    onChange={(e) => setPayoutProfile({ ...payoutProfile, accountHolderName: e.target.value })}
+                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Bank Account Number</label>
+                  <input
+                    type="text"
+                    placeholder="Optional if UPI provided"
+                    value={payoutProfile.accountNumber}
+                    onChange={(e) => setPayoutProfile({ ...payoutProfile, accountNumber: e.target.value })}
+                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                  />
+                </div>
+                <div className="flex flex-col justify-between">
+                  <div>
+                    <label className="block text-xs font-bold text-black dark:text-white mb-1">IFSC Code</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="e.g. HDFC0001234"
+                        value={payoutProfile.ifscCode}
+                        onChange={(e) => setPayoutProfile({ ...payoutProfile, ifscCode: e.target.value.toUpperCase() })}
+                        className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={savingPayoutProfile}
+                        className="px-4 h-10 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shrink-0"
+                      >
+                        {savingPayoutProfile ? "Saving..." : "Save"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </form>
             </div>
 
             {/* Payout History Ledger */}
@@ -4269,6 +4531,109 @@ const UserDashboard = () => {
         )}
       </AnimatePresence>
 
+
+      {/* ========================================================================= */}
+      {/* CUSTOMER PAYMENT MODAL (ADVANCE / BALANCE - UPI & RAZORPAY-READY) */}
+      {/* ========================================================================= */}
+      <AnimatePresence>
+        {paymentModalOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              className="w-full max-w-md bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded">
+                    100% Escrow Protected
+                  </span>
+                  <h3 className="text-base font-black text-black dark:text-white mt-1">
+                    {paymentForm.type === "advance" ? "Pay Booking Advance" : paymentForm.type === "balance" ? "Pay Remaining Balance" : "Complete Order Payment"}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPaymentModalOrder(null)}
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#94A3B8]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] text-xs space-y-1">
+                <p className="font-bold text-black dark:text-white">{paymentModalOrder.title || paymentModalOrder.eventType}</p>
+                <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                  <span>Total Price: ₹{(paymentModalOrder.sellingPrice || paymentModalOrder.totalPrice || paymentModalOrder.budget || 0).toLocaleString()}</span>
+                  <span>Already Paid: ₹{(paymentModalOrder.advancePaid || 0).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center pt-1.5 border-t border-[#E2E8F0] dark:border-[#262626] font-black text-[#76B900]">
+                  <span>Payable Now:</span>
+                  <span className="text-base">₹{Number(paymentForm.amount).toLocaleString()}</span>
+                </div>
+              </div>
+
+              <form onSubmit={(e) => handleClientPaymentSubmit(e)} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                    Payment Amount (₹ INR)
+                  </label>
+                  <input
+                    type="number"
+                    min="100"
+                    max={Math.max(100, (paymentModalOrder.sellingPrice || paymentModalOrder.totalPrice || paymentModalOrder.budget || 0) - (paymentModalOrder.advancePaid || 0))}
+                    value={paymentForm.amount}
+                    onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
+                    required
+                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
+                  />
+                </div>
+
+                {/* UPI Transfer Instructions */}
+                <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
+                  <div className="flex items-center justify-between font-bold text-black dark:text-white">
+                    <span>Option 1: Pay via UPI / QR</span>
+                    <span className="font-mono text-[#76B900]">creaonnect@upi</span>
+                  </div>
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    Send ₹{Number(paymentForm.amount).toLocaleString()} to our studio UPI ID via GPay / PhonePe / Paytm, then enter your 12-digit UTR below.
+                  </p>
+                  <input
+                    type="text"
+                    placeholder="Enter 12-digit UPI UTR / Ref No."
+                    value={paymentForm.referenceId}
+                    onChange={(e) => setPaymentForm({ ...paymentForm, referenceId: e.target.value })}
+                    required
+                    className="w-full h-9 px-3 rounded-lg border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-mono text-black dark:text-white outline-none focus:border-[#76B900]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={submittingPayment}
+                    className="w-full h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 disabled:opacity-50"
+                  >
+                    {submittingPayment ? "Submitting..." : `Submit UPI Payment (₹${Number(paymentForm.amount).toLocaleString()})`}
+                  </button>
+
+                  {/* Demo / Razorpay-Ready Instant Test Button */}
+                  <button
+                    type="button"
+                    disabled={submittingPayment}
+                    onClick={() => handleClientPaymentSubmit(null, "demo_gateway")}
+                    className="w-full h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#1F1A17] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-center gap-1.5"
+                  >
+                    <Zap size={13} className="text-[#76B900]" />
+                    <span>Instant Test Checkout (Razorpay Ready)</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
     </div>
   );

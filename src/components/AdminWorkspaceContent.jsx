@@ -52,6 +52,8 @@ const AdminWorkspaceContent = ({
   handleLaunchOrderToMarketplace,
   handleFulfillInHouse,
   handleAcceptQuotation,
+  handleVerifyPayment,
+  handleSettleCreatorPayout,
   handleAssignLead,
   handleUpdateLeadStatus,
   handleCreateTask,
@@ -79,16 +81,21 @@ const AdminWorkspaceContent = ({
   const [inHouseExpenses, setInHouseExpenses] = useState(0);
   const [inHouseNotes, setInHouseNotes] = useState("");
   const [creatorTargetPayout, setCreatorTargetPayout] = useState(0);
+  const [advancePercent, setAdvancePercent] = useState(30);
   const [launchHours, setLaunchHours] = useState(24);
   const [launchNotes, setLaunchNotes] = useState("");
   const [launchingId, setLaunchingId] = useState(null);
   const [viewQuotesBooking, setViewQuotesBooking] = useState(null);
   const [acceptingQuoteId, setAcceptingQuoteId] = useState(null);
+  const [verifyingPaymentId, setVerifyingPaymentId] = useState(null);
+  const [payoutModalOrder, setPayoutModalOrder] = useState(null);
+  const [payoutRefInput, setPayoutRefInput] = useState("");
+  const [settlingPayoutId, setSettlingPayoutId] = useState(null);
   const [bookingsFilter, setBookingsFilter] = useState("all");
   const [actionSuccess, setActionSuccess] = useState("");
 
   const pendingLaunchBookings = useMemo(() => {
-    return adminBookings.filter(b => b.status === "pending" || !b.isLaunched);
+    return adminBookings.filter(b => b.status === "pending");
   }, [adminBookings]);
 
   const liveHubBookings = useMemo(() => {
@@ -111,6 +118,7 @@ const AdminWorkspaceContent = ({
     setInHouseNotes("");
     const clientBudget = booking.totalPrice || booking.budget || 20000;
     setCreatorTargetPayout(Math.round(clientBudget * 0.6));
+    setAdvancePercent(booking.advancePercent ?? 30);
     setLaunchHours(booking.expiryHours || 24);
     setLaunchNotes("");
   };
@@ -122,6 +130,7 @@ const AdminWorkspaceContent = ({
       await handleFulfillInHouse(booking._id, {
         assignedTo: inHouseAssignee || undefined,
         expenses: Number(inHouseExpenses) || 0,
+        advancePercent: Number(advancePercent),
         internalNotes: inHouseNotes
       });
       setActionSuccess(`Order "${booking.title || booking.customerName}" successfully assigned for In-House Fulfillment! 100% margin retained.`);
@@ -142,6 +151,7 @@ const AdminWorkspaceContent = ({
       await handleLaunchOrderToMarketplace(booking._id, {
         budget: clientBudget,
         targetCreatorPayout: Number(creatorTargetPayout) || Math.round(clientBudget * 0.6),
+        advancePercent: Number(advancePercent),
         expiryHours: launchHours,
         notes: launchNotes
       });
@@ -600,7 +610,7 @@ const AdminWorkspaceContent = ({
                             </span>
                           </td>
                           <td className="py-2.5 pr-2">
-                            {b.status === "pending" || !b.isLaunched ? (
+                            {b.status === "pending" ? (
                               <button
                                 type="button"
                                 onClick={() => handleOpenReviewModal(b)}
@@ -609,6 +619,11 @@ const AdminWorkspaceContent = ({
                                 <Briefcase size={11} />
                                 <span>Review & Fulfill</span>
                               </button>
+                            ) : b.fulfillmentType === "in_house" ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">
+                                <Building2 size={10} />
+                                In-House Team
+                              </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -794,7 +809,7 @@ const AdminWorkspaceContent = ({
                           </span>
                         </td>
                         <td className="py-3.5 pr-3">
-                          {b.status === "pending" || !b.isLaunched ? (
+                          {b.status === "pending" ? (
                             <button
                               type="button"
                               onClick={() => handleOpenReviewModal(b)}
@@ -803,6 +818,16 @@ const AdminWorkspaceContent = ({
                               <Briefcase size={13} />
                               <span>Review & Dispatch</span>
                             </button>
+                          ) : b.fulfillmentType === "in_house" ? (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-500">
+                                <Building2 size={13} />
+                                In-House Confirmed
+                              </span>
+                              <span className="text-[10px] text-[#94A3B8]">
+                                100% Margin &bull; ₹{(b.netMargin ?? (b.totalPrice || b.budget || 0)).toLocaleString()}
+                              </span>
+                            </div>
                           ) : (
                             <div className="flex flex-col gap-1">
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-500">
@@ -1531,6 +1556,380 @@ const AdminWorkspaceContent = ({
       )}
 
       {/* ========================================================================= */}
+      {/* VIEW 8: ADMIN PAYMENTS, ADVANCE ESCROW & CREATOR PAYOUT LEDGER */}
+      {/* ========================================================================= */}
+      {activeMenu === "admin-payments" && (
+        <main className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-black dark:text-white flex items-center gap-2">
+                <DollarSign size={22} className="text-[#76B900]" />
+                <span>Payments, Escrow & Creator Settlements</span>
+              </h2>
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Verify customer advance/balance payments, track CREAONNECT retained margin, and settle creator payouts after order completion.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#76B900] bg-[#76B900]/10 border border-[#76B900]/25 px-3 py-1.5 rounded-xl">
+              <ShieldCheck size={14} />
+              <span>UPI / Manual UTR Active &bull; Razorpay Ready</span>
+            </span>
+          </div>
+
+          {actionSuccess && (
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs font-bold text-emerald-500 flex items-center gap-2">
+              <CheckCircle size={15} />
+              <span>{actionSuccess}</span>
+            </div>
+          )}
+
+          {/* 4 Financial KPIs */}
+          {(() => {
+            const totalCollected = adminBookings.reduce((s, b) => s + (b.advancePaid || 0), 0);
+            const totalPendingBalances = adminBookings
+              .filter(b => b.status !== "cancelled" && b.status !== "expired")
+              .reduce((s, b) => {
+                const price = b.sellingPrice || b.totalPrice || b.budget || 0;
+                return s + Math.max(0, price - (b.advancePaid || 0));
+              }, 0);
+            const eligiblePayoutOrders = adminBookings.filter(
+              b => b.fulfillmentType !== "in_house" && b.status === "completed" && b.creatorPayoutStatus !== "paid" && (b.creatorCost || b.freelancerPayout || 0) > 0
+            );
+            const totalEligiblePayouts = eligiblePayoutOrders.reduce((s, b) => s + (b.creatorCost || b.freelancerPayout || 0), 0);
+            const totalNetMargin = adminBookings
+              .filter(b => b.status !== "cancelled" && b.status !== "expired" && b.adminApproved)
+              .reduce((s, b) => {
+                if (b.netMargin !== undefined && b.netMargin !== null) return s + b.netMargin;
+                const price = b.sellingPrice || b.totalPrice || b.budget || 0;
+                const cost = b.fulfillmentType === "in_house" ? (b.expenses || 0) : (b.creatorCost || b.freelancerPayout || 0);
+                return s + Math.max(0, price - cost);
+              }, 0);
+
+            const pendingVerificationRows = adminBookings.flatMap(b =>
+              (b.payments || [])
+                .filter(p => p.status === "pending_verification")
+                .map(p => ({ booking: b, payment: p }))
+            );
+
+            return (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Total Collected (Clients)</span>
+                    <p className="text-2xl font-black text-[#76B900] mt-1">₹{totalCollected.toLocaleString()}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Verified advances & balances</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Pending Client Balances</span>
+                    <p className="text-2xl font-black text-amber-500 mt-1">₹{totalPendingBalances.toLocaleString()}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">To be collected from clients</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Pending Creator Payouts</span>
+                    <p className="text-2xl font-black text-black dark:text-white mt-1">₹{totalEligiblePayouts.toLocaleString()}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{eligiblePayoutOrders.length} completed orders due</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#76B900]/10 border border-[#76B900]/30">
+                    <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAONNECT Net Margin</span>
+                    <p className="text-2xl font-black text-[#76B900] mt-1">₹{totalNetMargin.toLocaleString()}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Retained studio profit</p>
+                  </div>
+                </div>
+
+                {/* Section 1: Pending Customer Payment Verifications */}
+                <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-black text-black dark:text-white flex items-center gap-2">
+                        <span>Pending UPI / UTR Verifications</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-500">
+                          {pendingVerificationRows.length}
+                        </span>
+                      </h3>
+                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        Match the UTR reference against your studio bank/UPI statement before crediting the order.
+                      </p>
+                    </div>
+                  </div>
+
+                  {pendingVerificationRows.length === 0 ? (
+                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+                      ✓ No pending UPI verifications right now.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {pendingVerificationRows.map(({ booking, payment }) => (
+                        <div
+                          key={payment._id}
+                          className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-black text-black dark:text-white">
+                              {booking.title || booking.eventType} &bull; <span className="text-[#76B900]">₹{payment.amount.toLocaleString()}</span> ({payment.type.toUpperCase()})
+                            </p>
+                            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              Client: {booking.customerName} ({booking.customerPhone}) &bull; UTR/Ref: <strong className="text-black dark:text-white font-mono">{payment.referenceId}</strong>
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              disabled={verifyingPaymentId === payment._id}
+                              onClick={async () => {
+                                if (!handleVerifyPayment) return;
+                                setVerifyingPaymentId(payment._id);
+                                try {
+                                  await handleVerifyPayment(booking._id, payment._id, "verify");
+                                  setActionSuccess(`Verified ₹${payment.amount.toLocaleString()} for "${booking.title || booking.customerName}"!`);
+                                  setTimeout(() => setActionSuccess(""), 4000);
+                                } finally {
+                                  setVerifyingPaymentId(null);
+                                }
+                              }}
+                              className="px-3.5 py-1.5 rounded-lg bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black transition-all"
+                            >
+                              {verifyingPaymentId === payment._id ? "Saving..." : "✓ Verify & Credit"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={verifyingPaymentId === payment._id}
+                              onClick={async () => {
+                                if (!handleVerifyPayment) return;
+                                setVerifyingPaymentId(payment._id);
+                                try {
+                                  await handleVerifyPayment(booking._id, payment._id, "reject");
+                                } finally {
+                                  setVerifyingPaymentId(null);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg border border-red-500/30 text-red-500 hover:bg-red-500/10 text-xs font-bold transition-all"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Section 2: Eligible Creator Payout Settlements */}
+                <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-black text-black dark:text-white flex items-center gap-2">
+                      <span>Creator Payouts Queue (Completed Orders)</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#76B900]/15 text-[#76B900]">
+                        {eligiblePayoutOrders.length} Due
+                      </span>
+                    </h3>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Transfer the approved creator payout via UPI/IMPS, then record the UTR reference to mark as Paid.
+                    </p>
+                  </div>
+
+                  {eligiblePayoutOrders.length === 0 ? (
+                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+                      ✓ All completed creator orders have been settled.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {eligiblePayoutOrders.map((b) => {
+                        const payoutAmt = b.creatorCost || b.freelancerPayout || 0;
+                        const creator = b.claimedBy;
+                        const upi = creator?.payoutDetails?.upiId;
+                        const bank = creator?.payoutDetails?.accountNumber;
+                        return (
+                          <div key={b._id} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-[#E2E8F0] dark:border-[#262626] space-y-3">
+                            <div className="flex justify-between items-start gap-2">
+                              <div>
+                                <p className="text-xs font-black text-black dark:text-white">{b.title || b.eventType}</p>
+                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                  Creator: <strong className="text-black dark:text-white">{creator?.name || "Assigned Creator"}</strong> ({creator?.phone || creator?.email})
+                                </p>
+                              </div>
+                              <span className="text-sm font-black text-[#76B900]">₹{payoutAmt.toLocaleString()}</span>
+                            </div>
+
+                            <div className="p-2.5 rounded-lg bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] text-[11px] space-y-0.5">
+                              {upi ? (
+                                <p className="text-black dark:text-white font-semibold">UPI ID: <span className="font-mono text-[#76B900]">{upi}</span></p>
+                              ) : bank ? (
+                                <p className="text-black dark:text-white font-semibold">
+                                  Bank: {creator.payoutDetails.accountHolderName} &bull; A/C {bank} ({creator.payoutDetails.ifscCode})
+                                </p>
+                              ) : (
+                                <p className="text-amber-500 font-semibold">Creator has not saved UPI/Bank details yet — contact via phone.</p>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPayoutModalOrder(b);
+                                setPayoutRefInput("");
+                              }}
+                              className="w-full py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black transition-all"
+                            >
+                              Settle & Mark Creator Paid
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Section 3: Full Order Payment & Margin Ledger */}
+                <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 space-y-4">
+                  <h3 className="text-sm font-black text-black dark:text-white">All Orders Payment & Margin Ledger</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#E2E8F0] dark:border-[#262626] text-[10px] uppercase text-[#94A3B8]">
+                          <th className="py-2.5 pr-3">Order & Client</th>
+                          <th className="py-2.5 pr-3">Fulfillment</th>
+                          <th className="py-2.5 pr-3">Selling Price</th>
+                          <th className="py-2.5 pr-3">Paid / Balance</th>
+                          <th className="py-2.5 pr-3">Creator Cost</th>
+                          <th className="py-2.5 pr-3">Net Margin</th>
+                          <th className="py-2.5">Payout Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#262626]">
+                        {adminBookings.map((b) => {
+                          const price = b.sellingPrice || b.totalPrice || b.budget || 0;
+                          const paid = b.advancePaid || 0;
+                          const bal = Math.max(0, price - paid);
+                          const cost = b.fulfillmentType === "in_house" ? (b.expenses || 0) : (b.creatorCost || b.freelancerPayout || 0);
+                          const margin = b.netMargin !== undefined && b.netMargin !== null ? b.netMargin : Math.max(0, price - cost);
+                          return (
+                            <tr key={b._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
+                              <td className="py-3 pr-3">
+                                <p className="font-bold text-black dark:text-white">{b.title || b.eventType}</p>
+                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{b.customerName}</p>
+                              </td>
+                              <td className="py-3 pr-3">
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                  b.fulfillmentType === "in_house"
+                                    ? "bg-emerald-500/15 text-emerald-500"
+                                    : b.fulfillmentType === "creator_network"
+                                      ? "bg-blue-500/15 text-blue-400"
+                                      : "bg-amber-500/15 text-amber-500"
+                                }`}>
+                                  {b.fulfillmentType === "in_house" ? "In-House" : b.fulfillmentType === "creator_network" ? "Creator Net" : "Pending"}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-3 font-bold text-black dark:text-white">₹{price.toLocaleString()}</td>
+                              <td className="py-3 pr-3">
+                                <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
+                                <span className="text-[#94A3B8]"> / ₹{bal.toLocaleString()} due</span>
+                              </td>
+                              <td className="py-3 pr-3 text-[#64748B] dark:text-[#94A3B8]">
+                                {b.fulfillmentType === "in_house" ? `Exp: ₹${cost.toLocaleString()}` : `₹${cost.toLocaleString()}`}
+                              </td>
+                              <td className="py-3 pr-3 font-black text-[#76B900]">₹{margin.toLocaleString()}</td>
+                              <td className="py-3">
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                  b.creatorPayoutStatus === "paid"
+                                    ? "bg-emerald-500/15 text-emerald-500"
+                                    : b.creatorPayoutStatus === "eligible"
+                                      ? "bg-amber-500/15 text-amber-500"
+                                      : "bg-[#F1F5F9] dark:bg-[#262626] text-[#94A3B8]"
+                                }`}>
+                                  {b.fulfillmentType === "in_house" ? "In-House (100%)" : (b.creatorPayoutStatus || "pending")}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
+        </main>
+      )}
+
+      {/* ========================================================================= */}
+      {/* SETTLE CREATOR PAYOUT MODAL */}
+      {/* ========================================================================= */}
+      <AnimatePresence>
+        {payoutModalOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-md bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-black text-black dark:text-white">Settle Creator Payout</h3>
+                <button type="button" onClick={() => setPayoutModalOrder(null)} className="text-[#94A3B8] hover:text-white">
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 text-xs space-y-1">
+                <p className="text-[#64748B] dark:text-[#94A3B8]">
+                  Order: <strong className="text-black dark:text-white">{payoutModalOrder.title || payoutModalOrder.eventType}</strong>
+                </p>
+                <p className="text-[#64748B] dark:text-[#94A3B8]">
+                  Creator: <strong className="text-black dark:text-white">{payoutModalOrder.claimedBy?.name || "Creator"}</strong>
+                </p>
+                <p className="text-sm font-black text-[#76B900] pt-1">
+                  Payout Amount: ₹{(payoutModalOrder.creatorCost || payoutModalOrder.freelancerPayout || 0).toLocaleString()}
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-black dark:text-white mb-1">
+                  Bank / UPI Transfer Reference (UTR)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. UTR432198765432"
+                  value={payoutRefInput}
+                  onChange={(e) => setPayoutRefInput(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
+                />
+              </div>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPayoutModalOrder(null)}
+                  className="flex-1 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={settlingPayoutId === payoutModalOrder._id}
+                  onClick={async () => {
+                    if (!handleSettleCreatorPayout) return;
+                    setSettlingPayoutId(payoutModalOrder._id);
+                    try {
+                      await handleSettleCreatorPayout(payoutModalOrder._id, payoutRefInput);
+                      setActionSuccess(`Creator payout settled for "${payoutModalOrder.title || payoutModalOrder.customerName}"!`);
+                      setTimeout(() => setActionSuccess(""), 4000);
+                      setPayoutModalOrder(null);
+                    } finally {
+                      setSettlingPayoutId(null);
+                    }
+                  }}
+                  className="flex-1 h-10 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black"
+                >
+                  {settlingPayoutId === payoutModalOrder._id ? "Settling..." : "Confirm Paid"}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ========================================================================= */}
       {/* ORDER REVIEW & DUAL-FULFILLMENT MODAL */}
       {/* ========================================================================= */}
       <AnimatePresence>
@@ -1601,6 +2000,38 @@ const AdminWorkspaceContent = ({
                       </p>
                     </div>
                   )}
+                </div>
+
+                {/* Client Booking Advance Milestone (%) */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold text-black dark:text-white">
+                      Client Booking Advance Required
+                    </label>
+                    <span className="text-[11px] font-bold text-[#76B900]">
+                      Advance: ₹{Math.round(((launchModalBooking.totalPrice || launchModalBooking.budget || 0) * Number(advancePercent)) / 100).toLocaleString()} ({advancePercent}%)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { pct: 30, label: "30% Advance" },
+                      { pct: 50, label: "50% Advance" },
+                      { pct: 100, label: "100% Full Upfront" }
+                    ].map((opt) => (
+                      <button
+                        key={opt.pct}
+                        type="button"
+                        onClick={() => setAdvancePercent(opt.pct)}
+                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+                          Number(advancePercent) === opt.pct
+                            ? "bg-[#76B900]/15 border-[#76B900] text-[#76B900]"
+                            : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Fulfillment Strategy Selector (Dual Tabs) */}
