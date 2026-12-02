@@ -247,15 +247,13 @@ const Login = () => {
             )}
           </AnimatePresence>
 
-          {/* Email Address or Username */}
+          {/* Email Address */}
           <div className="coolinput w-full">
-            <label className="text" htmlFor="email">
-              {isRegister ? "Email Address" : "Email or Username"}
-            </label>
+            <label className="text" htmlFor="email">Email Address</label>
             <input
               id="email"
-              type={isRegister ? "email" : "text"}
-              placeholder={isRegister ? "you@creaonnect.com" : "Email or username (e.g. demo_admin)"}
+              type="email"
+              placeholder="you@creaonnect.com"
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
