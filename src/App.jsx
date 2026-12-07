@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import SEOHead from "./components/SEOHead";
 import Starfield from "./components/Starfield";
 import FloatingContactButtons from "./components/FloatingContactButtons";
+import ToastContainer from "./components/ToastContainer";
 import Lenis from "lenis";
 import "./App.css";
 
@@ -185,6 +186,7 @@ const AppContent = () => {
         </main>
         {!isDashboardRoute && <Footer />}
         {!location.pathname.startsWith("/admin") && !isDashboardRoute && <FloatingContactButtons />}
+        <ToastContainer />
       </div>
     </>
   );

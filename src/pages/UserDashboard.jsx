@@ -59,6 +59,8 @@ import {
 import { bookingService, authService, leadService, taskService, serviceService } from "../services";
 import AdminWorkspaceContent from "../components/AdminWorkspaceContent";
 import ThemeToggle from "../components/ThemeToggle";
+import ConfirmModal from "../components/ConfirmModal";
+import toast from "../utils/toast";
 
 // Helper component for live real-time countdown timer
 const OrderCountdown = ({ expiresAt, onExpired }) => {
@@ -189,6 +191,15 @@ const UserDashboard = () => {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
+  // Trigger bottom-right green toast on every validation error or success message
+  useEffect(() => {
+    if (successMsg) toast.success(successMsg);
+  }, [successMsg]);
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
   // Data states
   const [availableOrders, setAvailableOrders] = useState([]);
   const [filterCategory, setFilterCategory] = useState("all");
@@ -230,6 +241,10 @@ const UserDashboard = () => {
     ifscCode: user?.payoutDetails?.ifscCode || ""
   });
   const [savingPayoutProfile, setSavingPayoutProfile] = useState(false);
+
+  // Reusable Branded Confirmation Modal State
+  const [confirmDialog, setConfirmDialog] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   // Post Order Form State
   const [postFormData, setPostFormData] = useState({
@@ -653,15 +668,22 @@ const UserDashboard = () => {
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Delete this development task?")) return;
-    try {
-      await taskService.deleteTask(taskId);
-      setAdminTasks(prev => prev.filter(t => t._id !== taskId));
-      setSuccessMsg("Task removed.");
-    } catch {
-      setError("Failed to delete task.");
-    }
+  const handleDeleteTask = (taskId) => {
+    setConfirmDialog({
+      title: "Delete Development Task",
+      message: "Are you sure you want to delete this development task? This action cannot be undone.",
+      confirmLabel: "Delete Task",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await taskService.deleteTask(taskId);
+          setAdminTasks(prev => prev.filter(t => t._id !== taskId));
+          setSuccessMsg("Task removed.");
+        } catch {
+          setError("Failed to delete task.");
+        }
+      }
+    });
   };
 
   const handleRegisterStaff = async (e) => {
@@ -682,15 +704,22 @@ const UserDashboard = () => {
     }
   };
 
-  const handleDeleteStaff = async (staffId) => {
-    if (!window.confirm("Remove this staff member?")) return;
-    try {
-      await authService.deleteUser(staffId);
-      setAdminStaff(prev => prev.filter(s => s._id !== staffId));
-      setSuccessMsg("Staff member removed.");
-    } catch {
-      setError("Failed to remove staff member.");
-    }
+  const handleDeleteStaff = (staffId) => {
+    setConfirmDialog({
+      title: "Remove Staff Member",
+      message: "Are you sure you want to remove this staff member? All their assignments will show as unassigned.",
+      confirmLabel: "Remove Staff",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await authService.deleteUser(staffId);
+          setAdminStaff(prev => prev.filter(s => s._id !== staffId));
+          setSuccessMsg("Staff member removed.");
+        } catch {
+          setError("Failed to remove staff member.");
+        }
+      }
+    });
   };
 
   // Authentication check & Initial Mode setup
@@ -843,21 +872,27 @@ const UserDashboard = () => {
   };
 
   // Handle Client Accepting a Provider Quotation
-  const handleAcceptQuotation = async (orderId, quoteId, providerName, price) => {
-    if (!window.confirm(`Accept quotation from ${providerName} for ₹${Number(price).toLocaleString()}? This confirms the booking and unlocks direct phone & WhatsApp contacts.`)) return;
-    setAcceptingQuoteId(quoteId);
-    setError("");
-
-    try {
-      await bookingService.acceptQuotation(orderId, quoteId);
-      setSuccessMsg(`Quotation accepted! Booking confirmed with ${providerName}. Contact details unlocked!`);
-      loadDashboardData();
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Failed to accept quotation.");
-    } finally {
-      setAcceptingQuoteId(null);
-    }
+  const handleAcceptQuotation = (orderId, quoteId, providerName, price) => {
+    setConfirmDialog({
+      title: "Accept Creator Quotation",
+      message: `Accept quotation from ${providerName} for ₹${Number(price).toLocaleString()}? This confirms the booking and unlocks direct phone & WhatsApp contacts.`,
+      confirmLabel: "Accept & Confirm Booking",
+      variant: "primary",
+      onConfirm: async () => {
+        setAcceptingQuoteId(quoteId);
+        setError("");
+        try {
+          await bookingService.acceptQuotation(orderId, quoteId);
+          setSuccessMsg(`Quotation accepted! Booking confirmed with ${providerName}. Contact details unlocked!`);
+          loadDashboardData();
+        } catch (err) {
+          console.error(err);
+          setError(err.response?.data?.message || "Failed to accept quotation.");
+        } finally {
+          setAcceptingQuoteId(null);
+        }
+      }
+    });
   };
 
   const handleConfirmClaim = async () => {
@@ -892,16 +927,23 @@ const UserDashboard = () => {
   };
 
   // Handle Cancel Client Order
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm("Are you sure you want to cancel this shoot order?")) return;
-    try {
-      await bookingService.cancelOrder(orderId);
-      setSuccessMsg("Order cancelled successfully.");
-      loadDashboardData();
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Failed to cancel order.");
-    }
+  const handleCancelOrder = (orderId) => {
+    setConfirmDialog({
+      title: "Cancel Shoot Order",
+      message: "Are you sure you want to cancel this shoot order? It will be removed from the live marketplace.",
+      confirmLabel: "Yes, Cancel Order",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await bookingService.cancelOrder(orderId);
+          setSuccessMsg("Order cancelled successfully.");
+          loadDashboardData();
+        } catch (err) {
+          console.error(err);
+          setError(err.response?.data?.message || "Failed to cancel order.");
+        }
+      }
+    });
   };
 
   // Handle Post Order Submit
@@ -1203,10 +1245,13 @@ const UserDashboard = () => {
       {/* ========================================================================= */}
       {/* 1. LEFT SIDEBAR (ADAPTIVE TO CREATOR MODE vs CLIENT MODE) */}
       {/* ========================================================================= */}
-      <aside className={`w-64 bg-white dark:bg-[#12100E] border-r border-[#E2E8F0] dark:border-[#262626] shrink-0 flex flex-col justify-between z-40 transition-transform duration-300 md:translate-x-0 sticky top-0 h-screen ${
-        mobileSidebarOpen ? "fixed inset-y-0 left-0 translate-x-0 flex shadow-2xl" : "hidden md:flex"
-      }`}>
-        <div>
+      <aside
+        data-lenis-prevent
+        className={`w-64 bg-white dark:bg-[#12100E] border-r border-[#E2E8F0] dark:border-[#262626] shrink-0 flex flex-col justify-between z-40 transition-transform duration-300 md:translate-x-0 sticky top-0 h-screen overflow-hidden ${
+          mobileSidebarOpen ? "fixed inset-y-0 left-0 translate-x-0 flex shadow-2xl" : "hidden md:flex"
+        }`}
+      >
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-hide">
           {/* Brand Logo header */}
           <div className="h-20 flex items-center justify-between px-6 border-b border-[#F1F5F9] dark:border-[#262626]">
             <Link to="/" className="flex items-center gap-3 !no-underline group">
@@ -1702,7 +1747,7 @@ const UserDashboard = () => {
         </div>
 
         {/* User Card at bottom of sidebar */}
-        <div className="p-4 border-t border-[#F1F5F9] dark:border-[#262626] m-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#1A1614]">
+        <div className="shrink-0 p-4 border-t border-[#F1F5F9] dark:border-[#262626] m-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#1A1614]">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-full bg-[#76B900] text-black flex items-center justify-center font-black text-xs shrink-0">
               {user?.name ? user.name[0].toUpperCase() : "U"}
@@ -4634,6 +4679,29 @@ const UserDashboard = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Reusable Branded Confirmation Modal */}
+      <ConfirmModal
+        isOpen={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        variant={confirmDialog?.variant || "primary"}
+        loading={confirmLoading}
+        onConfirm={async () => {
+          if (!confirmDialog?.onConfirm) return;
+          setConfirmLoading(true);
+          try {
+            await confirmDialog.onConfirm();
+            setConfirmDialog(null);
+          } finally {
+            setConfirmLoading(false);
+          }
+        }}
+        onCancel={() => {
+          if (!confirmLoading) setConfirmDialog(null);
+        }}
+      />
 
     </div>
   );

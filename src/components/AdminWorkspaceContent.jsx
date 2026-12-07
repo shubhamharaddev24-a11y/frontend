@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import toast from "../utils/toast";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -93,6 +94,10 @@ const AdminWorkspaceContent = ({
   const [settlingPayoutId, setSettlingPayoutId] = useState(null);
   const [bookingsFilter, setBookingsFilter] = useState("all");
   const [actionSuccess, setActionSuccess] = useState("");
+
+  useEffect(() => {
+    if (actionSuccess) toast.success(actionSuccess);
+  }, [actionSuccess]);
 
   const pendingLaunchBookings = useMemo(() => {
     return adminBookings.filter(b => b.status === "pending");

@@ -19,12 +19,22 @@ import {
   Sparkles
 } from "lucide-react";
 import { serviceService } from "../services";
+import ConfirmModal from "./ConfirmModal";
+import toast from "../utils/toast";
 
 const AdminServicesMaster = () => {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  useEffect(() => {
+    if (successMsg) toast.success(successMsg);
+  }, [successMsg]);
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
@@ -32,6 +42,8 @@ const AdminServicesMaster = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const [savingService, setSavingService] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingService, setDeletingService] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -131,18 +143,24 @@ const AdminServicesMaster = () => {
     }
   };
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to remove "${name}" from the services master?`)) {
-      return;
-    }
+  const handleDelete = (id, name) => {
+    setDeleteTarget({ id, name });
+  };
+
+  const confirmDeleteService = async () => {
+    if (!deleteTarget) return;
+    setDeletingService(true);
     try {
-      await serviceService.deleteService(id);
-      setSuccessMsg(`"${name}" removed successfully.`);
+      await serviceService.deleteService(deleteTarget.id);
+      setSuccessMsg(`"${deleteTarget.name}" removed successfully.`);
+      setDeleteTarget(null);
       loadServices();
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err) {
       console.error(err);
       setError("Failed to delete service.");
+    } finally {
+      setDeletingService(false);
     }
   };
 
@@ -609,6 +627,17 @@ const AdminServicesMaster = () => {
           </div>
         )}
       </AnimatePresence>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Remove Service from Master"
+        message={deleteTarget ? `Are you sure you want to remove "${deleteTarget.name}" from the services master?` : ""}
+        confirmLabel="Remove Service"
+        variant="danger"
+        loading={deletingService}
+        onConfirm={confirmDeleteService}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };
