@@ -48,8 +48,8 @@ const SLIDES = [
     secondaryLink: "/dashboard",
     tabCategory: "Creator Network",
     tabTitle: "Curated Shoots & Guaranteed Payouts",
-    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200&auto=format&fit=crop&q=85",
-    objectPosition: "center 40%",
+    image: "/images/hero-creator-camera.jpg",
+    objectPosition: "right 18%",
     floatingBadge: "Escrow Protected • Milestone Payouts",
     statBadge: { value: "100%", label: "On-Time Creator Settlement" },
     isMarketplaceCard: true
