@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { X, ChevronLeft, ChevronRight, Expand, ArrowRight } from "lucide-react";
 import { useContent } from "../contexts/ContentContext";
 
 const categories = [
@@ -7,8 +9,6 @@ const categories = [
   { id: "wedding", label: "WEDDING FILMS & MOMENTS" },
   { id: "prewedding", label: "PRE-WEDDING & PORTRAITS" },
   { id: "banner", label: "FLEX & EVENT BANNERS" },
-  // { id: "graphic", label: "BRANDING & DESIGN" },
-  // { id: "development", label: "WEB DEVELOPMENT" },
 ];
 
 const DEFAULT_IMAGES = [
@@ -58,7 +58,7 @@ const DEFAULT_IMAGES = [
 
 const Gallery = () => {
   const [activeCategory, setActiveCategory] = useState("all");
-  const reduceMotion = useReducedMotion();
+  const [lightboxIdx, setLightboxIdx] = useState(null);
   const { getSection, formatImageUrl } = useContent();
 
   const cmsData = getSection("portfolio_items", { items: DEFAULT_IMAGES });
@@ -71,6 +71,18 @@ const Gallery = () => {
       (activeCategory === "wedding" && img.category === "weddings") ||
       (activeCategory === "banner" && (img.category === "banners" || img.category === "banner"))
     );
+
+  // Keyboard navigation for HD Lightbox
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowRight") setLightboxIdx((prev) => (prev + 1) % filteredImages.length);
+      if (e.key === "ArrowLeft") setLightboxIdx((prev) => (prev - 1 + filteredImages.length) % filteredImages.length);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIdx, filteredImages.length]);
 
   return (
     <div className="bg-brandBg text-brandTextPrimary min-h-screen pb-20 pt-32 px-6 sm:px-12">
@@ -92,7 +104,10 @@ const Gallery = () => {
           {categories.map((cat) => (
             <button
               key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
+              onClick={() => {
+                setActiveCategory(cat.id);
+                setLightboxIdx(null);
+              }}
               className={`px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] rounded-full transition-all ${
                 activeCategory === cat.id
                   ? "bg-brandTextPrimary !text-brandBg dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] dark:!text-[#0C0A09] font-bold shadow-md"
@@ -107,14 +122,15 @@ const Gallery = () => {
         {/* Masonry / Grid */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredImages.map((img, idx) => (
-            <div
+            <button
+              type="button"
               key={img.id || img.imageUrl || img.src || idx}
-              className="group relative overflow-hidden bg-brandSurface aspect-[4/5] shadow-sm hover:shadow-md rounded-2xl border border-brandBorder/50 transition-shadow duration-300"
+              onClick={() => setLightboxIdx(idx)}
+              className="group relative text-left overflow-hidden bg-brandSurface aspect-[4/5] shadow-sm hover:shadow-xl rounded-2xl border border-brandBorder/50 transition-all duration-300 cursor-zoom-in"
               style={{
                 contentVisibility: "auto",
                 containIntrinsicSize: "340px 425px"
               }}
-              
             >
               <img
                 src={formatImageUrl(img.imageUrl || img.src)}
@@ -125,18 +141,90 @@ const Gallery = () => {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 will-change-transform"
                 style={{ objectPosition: img.objectPosition || "center 20%" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 pointer-events-none">
-                <p className="text-xs text-white/90 font-serif leading-snug">
+              <div className="absolute top-3 right-3 h-8 w-8 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 border border-white/15">
+                <Expand size={14} />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 pointer-events-none">
+                <p className="text-xs text-white/95 font-serif leading-snug">
                   {img.title || img.alt}
                 </p>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </section>
+
+      {/* Full-Screen HD Lightbox */}
+      <AnimatePresence>
+        {lightboxIdx !== null && filteredImages[lightboxIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxIdx(null);
+            }}
+            className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-lg flex items-center justify-center p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
+              className="absolute top-5 right-5 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+              aria-label="Close lightbox"
+            >
+              <X size={20} />
+            </button>
+
+            {filteredImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((lightboxIdx - 1 + filteredImages.length) % filteredImages.length)}
+                  className="absolute left-3 sm:left-6 h-11 w-11 rounded-full bg-white/10 hover:bg-[#76B900] hover:text-black text-white flex items-center justify-center transition-all"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((lightboxIdx + 1) % filteredImages.length)}
+                  className="absolute right-3 sm:right-6 h-11 w-11 rounded-full bg-white/10 hover:bg-[#76B900] hover:text-black text-white flex items-center justify-center transition-all"
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
+
+            <div className="max-w-4xl w-full flex flex-col items-center gap-4">
+              <img
+                src={formatImageUrl(filteredImages[lightboxIdx].imageUrl || filteredImages[lightboxIdx].src)}
+                alt={filteredImages[lightboxIdx].title || "Portfolio preview"}
+                className="max-h-[75vh] w-auto rounded-2xl object-contain shadow-2xl border border-white/10"
+              />
+              <div className="w-full max-w-2xl flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#141210]/90 border border-white/10 text-white">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900]">
+                    {filteredImages[lightboxIdx].category || "Portfolio"}
+                  </span>
+                  <p className="text-xs sm:text-sm font-medium text-neutral-100">
+                    {filteredImages[lightboxIdx].title || "CREAONNECT Curated Work"}
+                  </p>
+                </div>
+                <Link
+                  to="/dashboard"
+                  className="px-4 py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black !no-underline flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
+                >
+                  <span>Book Similar Shoot</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
 
 export default Gallery;
-

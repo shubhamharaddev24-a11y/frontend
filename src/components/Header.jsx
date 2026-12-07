@@ -17,20 +17,20 @@ const navItems = [
 // Clean & minimal announcement marquee ticker matching GSAP style (1-2 clean lines, comfortable height, no bold)
 const TickerItemOne = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
-    <span className="mr-2 text-sm leading-none select-none">📢</span>
-    <span className="text-black">CREAONNECT is now live worldwide — </span>
+    <span className="mr-2 text-xs leading-none select-none">✦</span>
+    <span className="text-black">CREAONNECT Managed Studio is live — </span>
     <NavLink
       to="/dashboard"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
-      earn with creative gigs
+      join our creator network
     </NavLink>
     <span className="text-black/75 mx-1">or</span>
     <NavLink
       to="/dashboard"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
-      book a photoshoot order
+      book a creative service
     </NavLink>
     <span className="text-black ml-1">with 100% escrow protection.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
@@ -39,15 +39,15 @@ const TickerItemOne = () => (
 
 const TickerItemTwo = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
-    <span className="mr-2 text-sm leading-none select-none">✦</span>
-    <span className="text-black">On-demand photography, reels, design & digital services worldwide — </span>
+    <span className="mr-2 text-xs leading-none select-none">✦</span>
+    <span className="text-black">Managed photography, cinema, design & full-stack web solutions — </span>
     <NavLink
       to="/services"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
       explore services
     </NavLink>
-    <span className="text-black ml-1">with 10% flat platform fee.</span>
+    <span className="text-black ml-1">with verified quality supervision.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
   </div>
 );

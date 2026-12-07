@@ -245,6 +245,7 @@ const UserDashboard = () => {
   // Reusable Branded Confirmation Modal State
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [receiptModalOrder, setReceiptModalOrder] = useState(null);
 
   // Post Order Form State
   const [postFormData, setPostFormData] = useState({
@@ -2001,7 +2002,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Post Shoot Order</span>
@@ -2595,7 +2595,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Book / Post Shoot Order</span>
@@ -2854,7 +2853,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Post Shoot Order</span>
@@ -3053,7 +3051,6 @@ const UserDashboard = () => {
                 type="button"
                 onClick={() => setActiveMenu("marketplace")}
                 className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                style={{ borderRadius: "2px" }}
               >
                 <ShoppingBag size={15} />
                 <span>Browse More Gigs</span>
@@ -3200,7 +3197,6 @@ const UserDashboard = () => {
                             type="button"
                             onClick={() => handleCompleteOrder(order._id)}
                             className="px-3.5 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs shadow-sm"
-                            style={{ borderRadius: "2px" }}
                           >
                             Mark Completed & Get Paid
                           </button>
@@ -3231,7 +3227,6 @@ const UserDashboard = () => {
                 type="button"
                 onClick={() => setShowPostModal(true)}
                 className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                style={{ borderRadius: "2px" }}
               >
                 <PlusCircle size={15} />
                 <span>+ Post Another Shoot Order</span>
@@ -3594,7 +3589,6 @@ const UserDashboard = () => {
                               type="button"
                               onClick={() => handleCompleteOrder(order._id)}
                               className="px-3 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs"
-                              style={{ borderRadius: "2px" }}
                             >
                               Mark Shoot Completed
                             </button>
@@ -3620,9 +3614,9 @@ const UserDashboard = () => {
           <main className="p-6 md:p-8 space-y-6 flex-1 bg-[#F8F9FD] dark:bg-[#0C0A09]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Payouts & Platform Commission</h1>
+                <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Creator Earnings & Settlements</h1>
                 <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                  Transparent earnings breakdown. 10% platform commission with direct 90% creator payouts.
+                  Milestone payouts settled directly to your saved UPI or Bank account upon order completion.
                 </p>
               </div>
 
@@ -3647,87 +3641,40 @@ const UserDashboard = () => {
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Platform Commission Paid</span>
-                <div className="text-2xl font-black text-black dark:text-white mt-2">₹{totalCommissionPaid.toLocaleString()}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Transparent flat 10% fee</div>
+                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Ready for Settlement</span>
+                <div className="text-2xl font-black text-black dark:text-white mt-2">
+                  ₹{myClaimedOrders.filter(o => o.status === "completed" && o.creatorPayoutStatus !== "paid").reduce((s, o) => s + (o.creatorCost || o.freelancerPayout || 0), 0).toLocaleString()}
+                </div>
+                <div className="text-[11px] text-[#94A3B8] mt-0.5">Released once client balance is 100% paid</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
                 <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Completed Shoots</span>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">{completedClaimed.length}</div>
-                <div className="text-[11px] text-[#76B900] font-bold mt-0.5">100% on-time settlement</div>
+                <div className="text-[11px] text-[#76B900] font-bold mt-0.5">Managed escrow protection</div>
               </div>
             </div>
 
-            {/* UPI Withdrawal Form Card */}
-            <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
-              <div>
-                <h3 className="text-base font-black text-black dark:text-white">Request Instant UPI Withdrawal</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                  Transfer your earned photoshoot revenue directly to any UPI ID (Google Pay, PhonePe, Paytm, BHIM) via IMPS.
-                </p>
-              </div>
-
-              <form onSubmit={handleWithdrawPayout} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Your UPI ID (VPA)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. shubham@okhdfcbank"
-                    value={upiId}
-                    onChange={(e) => setUpiId(e.target.value)}
-                    required
-                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Amount (₹ INR)</label>
-                  <input
-                    type="number"
-                    min="100"
-                    max={totalUserEarnings || 100000}
-                    placeholder={`Max ₹${totalUserEarnings}`}
-                    value={withdrawAmount}
-                    onChange={(e) => setWithdrawAmount(e.target.value)}
-                    required
-                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <button
-                    type="submit"
-                    disabled={withdrawing || totalUserEarnings <= 0}
-                    className="w-full h-10 bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-black uppercase rounded shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    <Send size={14} />
-                    <span>{withdrawing ? "Processing IMPS..." : "Withdraw via UPI"}</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {/* 10% Fee Transparency Flow Banner */}
+            {/* Managed Escrow & Payout Flow Banner */}
             <div className="p-6 bg-[#F8FAFC] dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] space-y-4">
-              <h3 className="text-sm font-bold text-black dark:text-white">How CREAONNECT 10% Platform Model Works</h3>
+              <h3 className="text-sm font-bold text-black dark:text-white">How CREAONNECT Escrow & Creator Payouts Work</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">1. Client Books Order</div>
+                  <div className="font-extrabold text-[#76B900] mb-1">1. Client Pays Advance to Escrow</div>
                   <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    Client posts their shoot with a guaranteed budget. Funds are held in escrow for full dispute protection.
+                    Once Admin selects your quotation, the client pays a booking advance into CREAONNECT Escrow to lock your shoot date.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">2. Transparent 10% Fee</div>
+                  <div className="font-extrabold text-[#76B900] mb-1">2. Shoot Delivered & Balance Paid</div>
                   <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    CREAONNECT charges a flat 10% platform commission for verified matching, infrastructure, and dispute resolution.
+                    After shoot completion, the client clears the remaining balance to CREAONNECT before final deliverables unlock.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">3. 90% Take-Home to Creator</div>
+                  <div className="font-extrabold text-[#76B900] mb-1">3. Direct Payout to Your UPI / Bank</div>
                   <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    Upon shoot completion, 90% of the total budget is directly released to the photographer's bank or UPI.
+                    Admin settles 100% of your agreed quotation directly to your saved UPI ID or Bank account and records the UTR here.
                   </p>
                 </div>
               </div>
@@ -3796,12 +3743,12 @@ const UserDashboard = () => {
               </form>
             </div>
 
-            {/* Payout History Ledger */}
+            {/* Per-Order Payout & Settlement Ledger */}
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-black dark:text-white">Completed Shoots & Settlement Ledger</h3>
-              {completedClaimed.length === 0 ? (
+              <h3 className="text-sm font-bold text-black dark:text-white">Assignment Payout & Settlement Ledger</h3>
+              {myClaimedOrders.length === 0 ? (
                 <div className="p-6 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
-                  No completed shoots yet. When you complete a claimed gig, it will appear here with an itemized receipt.
+                  No assigned orders yet. Submit quotations on live opportunities to track your payouts here.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -3809,34 +3756,55 @@ const UserDashboard = () => {
                     <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                       <tr>
                         <th className="py-2.5">Date</th>
-                        <th className="py-2.5">Shoot Title</th>
-                        <th className="py-2.5">Client</th>
-                        <th className="py-2.5 text-right">Client Budget</th>
-                        <th className="py-2.5 text-right">10% Platform Fee</th>
-                        <th className="py-2.5 text-right">Net Payout</th>
-                        <th className="py-2.5 text-right">Status</th>
+                        <th className="py-2.5">Assignment</th>
+                        <th className="py-2.5">Client Escrow</th>
+                        <th className="py-2.5 text-right">Your Payout</th>
+                        <th className="py-2.5 text-right">Settlement Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#262626]">
-                      {completedClaimed.map((ord) => {
-                        const total = ord.totalPrice || ord.budget || 0;
-                        const fee = ord.platformFee || Math.round(total * 0.10);
-                        const net = ord.freelancerPayout || (total - fee);
+                      {myClaimedOrders.map((ord) => {
+                        const net = ord.creatorCost || ord.freelancerPayout || 0;
+                        const isPaid = ord.creatorPayoutStatus === "paid";
+                        const isEligible = ord.creatorPayoutStatus === "eligible";
+                        const isCompleted = ord.status === "completed";
 
                         return (
                           <tr key={ord._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                             <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">
                               {ord.eventDate ? new Date(ord.eventDate).toLocaleDateString("en-IN") : "Recent"}
                             </td>
-                            <td className="py-3 font-bold text-black dark:text-white">{ord.title}</td>
-                            <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">{ord.customerName || "Client"}</td>
-                            <td className="py-3 text-right">₹{total.toLocaleString()}</td>
-                            <td className="py-3 text-right text-rose-600">-₹{fee.toLocaleString()}</td>
+                            <td className="py-3 font-bold text-black dark:text-white">{ord.title || ord.eventType}</td>
+                            <td className="py-3">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                ord.paymentStatus === "fully_paid"
+                                  ? "bg-emerald-500/15 text-emerald-500"
+                                  : ord.paymentStatus === "advance_paid"
+                                    ? "bg-[#76B900]/15 text-[#76B900]"
+                                    : "bg-amber-500/15 text-amber-500"
+                              }`}>
+                                {ord.paymentStatus === "fully_paid" ? "100% Paid" : ord.paymentStatus === "advance_paid" ? "Advance Paid" : "Unpaid"}
+                              </span>
+                            </td>
                             <td className="py-3 text-right font-black text-[#76B900]">₹{net.toLocaleString()}</td>
                             <td className="py-3 text-right">
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                                Settled
-                              </span>
+                              {isPaid ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                                  Paid {ord.creatorPayoutRef ? `• ${ord.creatorPayoutRef}` : ""}
+                                </span>
+                              ) : isEligible ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#76B900]/15 text-[#76B900] text-[10px] font-bold">
+                                  Ready for Payout
+                                </span>
+                              ) : isCompleted ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px] font-bold">
+                                  Awaiting Client Balance
+                                </span>
+                              ) : (
+                                <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 text-[10px] font-bold">
+                                  In Progress (Escrow)
+                                </span>
+                              )}
                             </td>
                           </tr>
                         );
@@ -3883,45 +3851,55 @@ const UserDashboard = () => {
                         <th className="py-2.5">Date</th>
                         <th className="py-2.5">Shoot Title</th>
                         <th className="py-2.5">Venue</th>
-                        <th className="py-2.5 text-right">Total Budget</th>
+                        <th className="py-2.5 text-right">Total Price</th>
+                        <th className="py-2.5 text-right">Paid / Due</th>
                         <th className="py-2.5 text-right">Escrow Status</th>
                         <th className="py-2.5 text-right">Receipt</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#262626]">
-                      {myClientOrders.map((ord) => (
+                      {myClientOrders.map((ord) => {
+                        const total = ord.sellingPrice || ord.totalPrice || ord.budget || 0;
+                        const paid = ord.advancePaid || 0;
+                        const due = Math.max(0, total - paid);
+                        return (
                         <tr key={ord._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                           <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">
                             {ord.createdAt ? new Date(ord.createdAt).toLocaleDateString("en-IN") : "Recent"}
                           </td>
-                          <td className="py-3 font-bold text-black dark:text-white">{ord.title}</td>
+                          <td className="py-3 font-bold text-black dark:text-white">{ord.title || ord.eventType}</td>
                           <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">{ord.eventLocation}</td>
                           <td className="py-3 text-right font-bold text-black dark:text-white">
-                            ₹{(ord.totalPrice || ord.budget || 0).toLocaleString()}
+                            ₹{total.toLocaleString()}
+                          </td>
+                          <td className="py-3 text-right">
+                            <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
+                            <span className="text-[#94A3B8]"> / ₹{due.toLocaleString()}</span>
                           </td>
                           <td className="py-3 text-right">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               ord.status === "completed"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : ord.status === "claimed"
-                                ? "bg-indigo-100 text-indigo-800"
-                                : "bg-amber-100 text-amber-800"
+                                ? "bg-emerald-500/15 text-emerald-500"
+                                : ord.paymentStatus === "fully_paid" || ord.paymentStatus === "advance_paid"
+                                ? "bg-[#76B900]/15 text-[#76B900]"
+                                : "bg-amber-500/15 text-amber-500"
                             }`}>
-                              {ord.status === "completed" ? "Released" : ord.status === "claimed" ? "In Escrow" : "Awaiting Creator"}
+                              {ord.status === "completed" ? "Released" : ord.paymentStatus === "fully_paid" ? "100% Escrow" : ord.paymentStatus === "advance_paid" ? "Advance Escrow" : "Unpaid"}
                             </span>
                           </td>
                           <td className="py-3 text-right">
                             <button
                               type="button"
-                              onClick={() => setSuccessMsg(`Invoice for "${ord.title}" generated (Invoice #CR-${ord._id.slice(-6).toUpperCase()})`)}
-                              className="text-xs font-semibold text-[#76B900] hover:underline flex items-center gap-1 justify-end ml-auto"
+                              onClick={() => setReceiptModalOrder(ord)}
+                              className="text-xs font-bold text-[#76B900] hover:underline flex items-center gap-1 justify-end ml-auto"
                             >
                               <FileText size={12} />
                               <span>View Receipt</span>
                             </button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -4345,7 +4323,6 @@ const UserDashboard = () => {
                   onClick={handleConfirmClaim}
                   disabled={claiming}
                   className="flex-1 h-11 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm disabled:opacity-50"
-                  style={{ borderRadius: "2px" }}
                 >
                   {claiming ? "Claiming..." : "Claim & Unlock Client"}
                 </button>
@@ -4675,6 +4652,116 @@ const UserDashboard = () => {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Client Booking Receipt / Escrow Invoice Modal */}
+      <AnimatePresence>
+        {receiptModalOrder && (
+          <div
+            className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setReceiptModalOrder(null);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              className="w-full max-w-lg bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626]">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded">
+                    Escrow Receipt #CR-{receiptModalOrder._id.slice(-6).toUpperCase()}
+                  </span>
+                  <h3 className="text-base font-black text-black dark:text-white mt-1">
+                    {receiptModalOrder.title || receiptModalOrder.eventType}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReceiptModalOrder(null)}
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#94A3B8]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="px-6 py-4 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#94A3B8]">Client</span>
+                    <p className="font-bold text-black dark:text-white">{receiptModalOrder.customerName}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#94A3B8]">Event Date & Venue</span>
+                    <p className="font-bold text-black dark:text-white">
+                      {formatDate(receiptModalOrder.eventDate)} &bull; {receiptModalOrder.eventLocation}
+                    </p>
+                  </div>
+                </div>
+
+                {(() => {
+                  const total = receiptModalOrder.sellingPrice || receiptModalOrder.totalPrice || receiptModalOrder.budget || 0;
+                  const paid = receiptModalOrder.advancePaid || 0;
+                  const due = Math.max(0, total - paid);
+                  return (
+                    <div className="p-4 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2">
+                      <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                        <span>Total Package Price:</span>
+                        <span className="font-bold text-black dark:text-white">₹{total.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                        <span>Verified Paid (Escrow):</span>
+                        <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between pt-2 border-t border-[#76B900]/20 font-black">
+                        <span className="text-black dark:text-white">Balance Due:</span>
+                        <span className="text-sm text-amber-500">₹{due.toLocaleString()}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {(receiptModalOrder.payments || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] uppercase font-bold text-[#94A3B8]">Transaction History</p>
+                    {receiptModalOrder.payments.map((p, idx) => (
+                      <div key={p._id || idx} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                        <div>
+                          <span className="font-bold text-black dark:text-white uppercase">{p.type}</span>
+                          <span className="text-[#94A3B8] font-mono ml-2">Ref: {p.referenceId}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-bold text-[#76B900]">₹{(p.amount || 0).toLocaleString()}</span>
+                          <span className="ml-2 text-[10px] uppercase text-[#94A3B8]">{p.status.replace("_", " ")}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="px-6 py-3.5 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setReceiptModalOrder(null)}
+                  className="px-4 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-5 h-10 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black flex items-center gap-1.5"
+                >
+                  <FileText size={14} />
+                  <span>Print / Save PDF</span>
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

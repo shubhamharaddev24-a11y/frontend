@@ -1743,6 +1743,9 @@ const AdminWorkspaceContent = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {eligiblePayoutOrders.map((b) => {
                         const payoutAmt = b.creatorCost || b.freelancerPayout || 0;
+                        const totalClientPrice = b.sellingPrice || b.totalPrice || b.budget || 0;
+                        const clientRemaining = Math.max(0, totalClientPrice - (b.advancePaid || 0));
+                        const isClientFullyPaid = b.paymentStatus === "fully_paid" || clientRemaining <= 0;
                         const creator = b.claimedBy;
                         const upi = creator?.payoutDetails?.upiId;
                         const bank = creator?.payoutDetails?.accountNumber;
@@ -1755,7 +1758,12 @@ const AdminWorkspaceContent = ({
                                   Creator: <strong className="text-black dark:text-white">{creator?.name || "Assigned Creator"}</strong> ({creator?.phone || creator?.email})
                                 </p>
                               </div>
-                              <span className="text-sm font-black text-[#76B900]">₹{payoutAmt.toLocaleString()}</span>
+                              <div className="text-right">
+                                <span className="text-sm font-black text-[#76B900] block">₹{payoutAmt.toLocaleString()}</span>
+                                <span className={`text-[10px] font-bold ${isClientFullyPaid ? "text-emerald-500" : "text-amber-500"}`}>
+                                  {isClientFullyPaid ? "100% Client Paid" : `₹${clientRemaining.toLocaleString()} Client Due`}
+                                </span>
+                              </div>
                             </div>
 
                             <div className="p-2.5 rounded-lg bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] text-[11px] space-y-0.5">
@@ -1772,13 +1780,20 @@ const AdminWorkspaceContent = ({
 
                             <button
                               type="button"
+                              disabled={!isClientFullyPaid}
                               onClick={() => {
                                 setPayoutModalOrder(b);
                                 setPayoutRefInput("");
                               }}
-                              className="w-full py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black transition-all"
+                              className={`w-full py-2 rounded-xl text-xs font-black transition-all ${
+                                isClientFullyPaid
+                                  ? "bg-[#76B900] hover:bg-[#86c910] text-black"
+                                  : "bg-[#E2E8F0] dark:bg-[#262626] text-[#64748B] dark:text-[#94A3B8] cursor-not-allowed"
+                              }`}
                             >
-                              Settle & Mark Creator Paid
+                              {isClientFullyPaid
+                                ? "Settle & Mark Creator Paid"
+                                : `Escrow Locked — Collect ₹${clientRemaining.toLocaleString()} from Client First`}
                             </button>
                           </div>
                         );
@@ -2055,7 +2070,7 @@ const AdminWorkspaceContent = ({
                       }`}
                     >
                       <Building2 size={15} />
-                      <span>🏢 In-House Team (100% Margin)</span>
+                      <span>In-House Team (100% Margin)</span>
                     </button>
                     <button
                       type="button"
@@ -2067,7 +2082,7 @@ const AdminWorkspaceContent = ({
                       }`}
                     >
                       <Rocket size={15} />
-                      <span>🚀 Launch to Creator Network</span>
+                      <span>Launch to Creator Network</span>
                     </button>
                   </div>
                 </div>
