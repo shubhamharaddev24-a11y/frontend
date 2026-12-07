@@ -254,7 +254,7 @@ const AdminWorkspaceContent = ({
                   Admin Master
                 </span>
               </div>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Real-time control center for wedding bookings, enquiries, dev tasks, staff, and marketplace volume.
               </p>
             </div>
@@ -309,7 +309,7 @@ const AdminWorkspaceContent = ({
                       Admin Review Required
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-1">
                     Clients booked these shoots. They are hidden from creators until you review details and launch them to the marketplace.
                   </p>
                 </div>
@@ -336,7 +336,7 @@ const AdminWorkspaceContent = ({
             <div className="lg:col-span-2 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Gross Merchandise Value (Dynamic)</span>
+                  <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Gross Merchandise Value (Dynamic)</span>
                   <button
                     type="button"
                     onClick={() => setActiveMenu("admin-marketplace")}
@@ -353,7 +353,7 @@ const AdminWorkspaceContent = ({
                     <TrendingUp size={12} /> +12.4% vs last week
                   </span>
                 </div>
-                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Platform fee (10%): ₹{platformFee.toLocaleString()} • Creator payouts: ₹{creatorPayouts.toLocaleString()}
                 </p>
               </div>
@@ -377,11 +377,11 @@ const AdminWorkspaceContent = ({
                           }`}
                         />
                       </div>
-                      <span className="text-[10px] text-[#94A3B8] font-bold">{bar.m}</span>
+                      <span className="text-[10px] text-[#334155] dark:text-[#94A3B8] font-bold">{bar.m}</span>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-2 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex items-center justify-between pt-2 text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1.5 font-bold">
                       <span className="w-2 h-2 rounded-full bg-[#76B900]" /> Active Orders (Take-Home Pay 90%)
@@ -399,7 +399,7 @@ const AdminWorkspaceContent = ({
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Shoot Categories (Live Breakdown)</span>
+                  <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Shoot Categories (Live Breakdown)</span>
                   <button
                     type="button"
                     onClick={() => setActiveMenu("admin-bookings")}
@@ -408,7 +408,7 @@ const AdminWorkspaceContent = ({
                     View All Shoots
                   </button>
                 </div>
-                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1">
+                <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-1">
                   Calculated across {adminBookings.length} recorded shoots & enquiries
                 </p>
               </div>
@@ -418,7 +418,7 @@ const AdminWorkspaceContent = ({
                 <div className="relative w-36 h-36 flex items-center justify-center">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                     <path
-                      className="text-[#64748B]/20 dark:text-[#262626]"
+                      className="text-[#1F2937]/20 dark:text-[#262626]"
                       strokeWidth="4"
                       stroke="currentColor"
                       fill="none"
@@ -445,13 +445,13 @@ const AdminWorkspaceContent = ({
                     <span className="text-xl font-black text-black dark:text-white">
                       {adminBookings.length}
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider text-[#94A3B8] font-bold">Shoots</span>
+                    <span className="text-[9px] uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] font-bold">Shoots</span>
                   </div>
                 </div>
 
                 {/* Floating Category Tag */}
                 <div className="mt-3 px-3 py-1.5 rounded-xl bg-black dark:bg-[#1A1614] border border-[#333] text-center shadow-lg">
-                  <p className="text-[9px] uppercase tracking-wider text-[#94A3B8] font-bold">Top Category</p>
+                  <p className="text-[9px] uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] font-bold">Top Category</p>
                   <p className="text-xs font-black text-white">
                     {adminTopCategory.label} &bull; {adminTopCategory.percentage}%
                   </p>
@@ -479,7 +479,7 @@ const AdminWorkspaceContent = ({
               onClick={() => setActiveMenu("admin-bookings")}
               className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 shadow-sm hover:border-[#76B900] transition-colors cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8]">
+              <div className="flex items-center justify-between text-[#1F2937] dark:text-[#94A3B8]">
                 <span className="text-xs font-bold uppercase tracking-wider">Total Bookings</span>
                 <Calendar size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
               </div>
@@ -489,7 +489,7 @@ const AdminWorkspaceContent = ({
                   {adminStats.bookings.confirmed} Confirmed
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1.5">
+              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-1.5">
                 {adminStats.bookings.pending} pending confirmation
               </p>
             </div>
@@ -499,7 +499,7 @@ const AdminWorkspaceContent = ({
               onClick={() => setActiveMenu("admin-tasks")}
               className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 shadow-sm hover:border-[#76B900] transition-colors cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8]">
+              <div className="flex items-center justify-between text-[#1F2937] dark:text-[#94A3B8]">
                 <span className="text-xs font-bold uppercase tracking-wider">Website Tasks</span>
                 <FileCode size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
               </div>
@@ -511,7 +511,7 @@ const AdminWorkspaceContent = ({
                   {adminStats.tasks.todo} To Do
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1.5">
+              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-1.5">
                 {adminStats.tasks.completed} completed by team
               </p>
             </div>
@@ -521,7 +521,7 @@ const AdminWorkspaceContent = ({
               onClick={() => setActiveMenu("admin-leads")}
               className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 shadow-sm hover:border-[#76B900] transition-colors cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8]">
+              <div className="flex items-center justify-between text-[#1F2937] dark:text-[#94A3B8]">
                 <span className="text-xs font-bold uppercase tracking-wider">Customer Enquiries</span>
                 <Inbox size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
               </div>
@@ -531,7 +531,7 @@ const AdminWorkspaceContent = ({
                   {adminStats.leads.new} New Unread
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1.5">
+              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-1.5">
                 Website leads awaiting response
               </p>
             </div>
@@ -541,7 +541,7 @@ const AdminWorkspaceContent = ({
               onClick={() => setActiveMenu("admin-marketplace")}
               className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-5 shadow-sm hover:border-[#76B900] transition-colors cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8]">
+              <div className="flex items-center justify-between text-[#1F2937] dark:text-[#94A3B8]">
                 <span className="text-xs font-bold uppercase tracking-wider">Marketplace Gigs</span>
                 <ShoppingBag size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
               </div>
@@ -553,7 +553,7 @@ const AdminWorkspaceContent = ({
                   10% Escrow
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1.5">
+              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-1.5">
                 ₹{platformFee.toLocaleString()} commission earned
               </p>
             </div>
@@ -566,7 +566,7 @@ const AdminWorkspaceContent = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-black dark:text-white">Recent Shoots & Bookings</h3>
-                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Latest client bookings awaiting or confirmed</p>
+                  <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">Latest client bookings awaiting or confirmed</p>
                 </div>
                 <button
                   type="button"
@@ -578,13 +578,13 @@ const AdminWorkspaceContent = ({
               </div>
 
               {adminBookings.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
+                <div className="py-8 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
                   No bookings found.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                    <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                       <tr>
                         <th className="py-2.5">Client</th>
                         <th className="py-2.5">Service & Date</th>
@@ -598,7 +598,7 @@ const AdminWorkspaceContent = ({
                         <tr key={b._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                           <td className="py-2.5 pr-2">
                             <p className="font-bold text-black dark:text-white truncate">{b.customerName}</p>
-                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{b.customerPhone}</p>
+                            <p className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">{b.customerPhone}</p>
                           </td>
                           <td className="py-2.5 pr-2">
                             <p className="font-semibold text-black dark:text-white truncate">{b.service?.name || b.title || "Custom Shoot"}</p>
@@ -652,7 +652,7 @@ const AdminWorkspaceContent = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-black dark:text-white">Recent Customer Leads</h3>
-                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Direct enquiries submitted via contact desk</p>
+                  <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">Direct enquiries submitted via contact desk</p>
                 </div>
                 <button
                   type="button"
@@ -664,7 +664,7 @@ const AdminWorkspaceContent = ({
               </div>
 
               {adminLeads.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
+                <div className="py-8 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
                   No enquiries received yet.
                 </div>
               ) : (
@@ -682,11 +682,11 @@ const AdminWorkspaceContent = ({
                             {l.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
+                        <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] truncate mt-0.5">
                           {l.service || "General Inquiry"} &bull; {l.phone}
                         </p>
                         {l.message && (
-                          <p className="text-[10px] text-[#94A3B8] italic truncate mt-0.5">&ldquo;{l.message}&rdquo;</p>
+                          <p className="text-[10px] text-[#334155] dark:text-[#94A3B8] italic truncate mt-0.5">&ldquo;{l.message}&rdquo;</p>
                         )}
                       </div>
                       <a
@@ -713,7 +713,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Shoot Bookings & Creator Launch</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Review client bookings, launch orders live to creator dashboards, and assign studio team members.
               </p>
             </div>
@@ -754,7 +754,7 @@ const AdminWorkspaceContent = ({
                     ? "bg-black text-white dark:bg-white dark:text-black shadow-sm"
                     : tab.highlight
                     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-black"
-                    : "bg-white dark:bg-[#12100E] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
+                    : "bg-white dark:bg-[#12100E] text-[#1F2937] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -764,11 +764,11 @@ const AdminWorkspaceContent = ({
 
           <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm">
             {filteredAdminBookings.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#94A3B8]">No bookings found in this filter tab.</div>
+              <div className="py-12 text-center text-xs text-[#334155] dark:text-[#94A3B8]">No bookings found in this filter tab.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                  <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                     <tr>
                       <th className="py-3 font-bold">Client / Contact</th>
                       <th className="py-3 font-bold">Service / Date</th>
@@ -784,20 +784,20 @@ const AdminWorkspaceContent = ({
                       <tr key={b._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                         <td className="py-3.5 pr-3">
                           <p className="font-bold text-black dark:text-white">{b.customerName}</p>
-                          <p className="text-[#64748B] dark:text-[#94A3B8]">{b.customerPhone}</p>
-                          <p className="text-[10px] text-[#94A3B8]">{b.customerEmail}</p>
+                          <p className="text-[#1F2937] dark:text-[#94A3B8]">{b.customerPhone}</p>
+                          <p className="text-[10px] text-[#334155] dark:text-[#94A3B8]">{b.customerEmail}</p>
                         </td>
                         <td className="py-3.5 pr-3">
                           <p className="font-bold text-black dark:text-white">{b.service?.name || b.title || "Custom Shoot"}</p>
                           <p className="text-[#76B900] font-semibold">{formatDate(b.eventDate)}</p>
-                          <p className="text-[10px] text-[#94A3B8]">{b.eventLocation}</p>
+                          <p className="text-[10px] text-[#334155] dark:text-[#94A3B8]">{b.eventLocation}</p>
                         </td>
                         <td className="py-3.5 pr-3">
                           <p className="font-black text-black dark:text-white">₹{(b.totalPrice || b.budget || 0).toLocaleString()}</p>
                           <p className="text-[10px] text-[#76B900] font-semibold">
                             Creator: ₹{(b.freelancerPayout || Math.round((b.totalPrice || b.budget || 0) * 0.9)).toLocaleString()}
                           </p>
-                          <p className="text-[10px] text-[#94A3B8]">
+                          <p className="text-[10px] text-[#334155] dark:text-[#94A3B8]">
                             Platform (10%): ₹{(b.platformFee || Math.round((b.totalPrice || b.budget || 0) * 0.1)).toLocaleString()}
                           </p>
                         </td>
@@ -829,7 +829,7 @@ const AdminWorkspaceContent = ({
                                 <Building2 size={13} />
                                 In-House Confirmed
                               </span>
-                              <span className="text-[10px] text-[#94A3B8]">
+                              <span className="text-[10px] text-[#334155] dark:text-[#94A3B8]">
                                 100% Margin &bull; ₹{(b.netMargin ?? (b.totalPrice || b.budget || 0)).toLocaleString()}
                               </span>
                             </div>
@@ -848,7 +848,7 @@ const AdminWorkspaceContent = ({
                                   <span>{b.quotations.length} Proposals Submitted &rarr;</span>
                                 </button>
                               ) : (
-                                <span className="text-[10px] text-[#94A3B8]">
+                                <span className="text-[10px] text-[#334155] dark:text-[#94A3B8]">
                                   {b.expiresAt && new Date(b.expiresAt) > new Date()
                                     ? `${Math.max(1, Math.round((new Date(b.expiresAt) - new Date()) / 3600000))}h left`
                                     : 'Awaiting Bids'}
@@ -859,7 +859,7 @@ const AdminWorkspaceContent = ({
                         </td>
                         <td className="py-3.5 pr-3">
                           <div className="flex items-center gap-1.5">
-                            <UserCheck size={14} className="text-[#94A3B8]" />
+                            <UserCheck size={14} className="text-[#334155] dark:text-[#94A3B8]" />
                             <select
                               value={b.assignedTo?._id || b.assignedTo || ""}
                               onChange={(e) => handleAssignBooking(b._id, e.target.value)}
@@ -902,7 +902,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Customer Enquiries & Leads</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Incoming inquiries from prospective clients requesting photography, design, or web projects.
               </p>
             </div>
@@ -914,11 +914,11 @@ const AdminWorkspaceContent = ({
 
           <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm">
             {adminLeads.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#94A3B8]">No customer enquiries received yet.</div>
+              <div className="py-12 text-center text-xs text-[#334155] dark:text-[#94A3B8]">No customer enquiries received yet.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                  <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                     <tr>
                       <th className="py-3 font-bold">Client / Sender</th>
                       <th className="py-3 font-bold">Service / Date</th>
@@ -933,20 +933,20 @@ const AdminWorkspaceContent = ({
                         <td className="py-3.5 pr-3">
                           <p className="font-bold text-black dark:text-white">{l.name}</p>
                           <a href={`tel:${l.phone}`} className="text-[#76B900] hover:underline block font-semibold">{l.phone}</a>
-                          {l.email && <p className="text-[10px] text-[#94A3B8]">{l.email}</p>}
+                          {l.email && <p className="text-[10px] text-[#334155] dark:text-[#94A3B8]">{l.email}</p>}
                         </td>
                         <td className="py-3.5 pr-3">
                           <p className="font-bold text-black dark:text-white">{l.service || "General Inquiry"}</p>
                           {l.preferredDate && <p className="text-[#76B900] text-[11px]">{formatDate(l.preferredDate)}</p>}
                         </td>
                         <td className="py-3.5 pr-3 max-w-[220px]">
-                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-2" title={l.message}>
+                          <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] line-clamp-2" title={l.message}>
                             {l.message || "No message provided."}
                           </p>
                         </td>
                         <td className="py-3.5 pr-3">
                           <div className="flex items-center gap-1.5">
-                            <UserCheck size={14} className="text-[#94A3B8]" />
+                            <UserCheck size={14} className="text-[#334155] dark:text-[#94A3B8]" />
                             <select
                               value={l.assignedTo?._id || l.assignedTo || ""}
                               onChange={(e) => handleAssignLead(l._id, e.target.value)}
@@ -989,7 +989,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Website Development Tasks</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Assign development tasks, upload design mockups, and track website features through completion.
               </p>
             </div>
@@ -1020,7 +1020,7 @@ const AdminWorkspaceContent = ({
 
               <form onSubmit={handleCreateTask} className="space-y-3">
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Task Title</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Task Title</label>
                   <input
                     type="text"
                     required
@@ -1032,7 +1032,7 @@ const AdminWorkspaceContent = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Description</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Description</label>
                   <textarea
                     rows={2}
                     value={newTask.description}
@@ -1044,7 +1044,7 @@ const AdminWorkspaceContent = ({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Priority</label>
+                    <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Priority</label>
                     <select
                       value={newTask.priority}
                       onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
@@ -1057,7 +1057,7 @@ const AdminWorkspaceContent = ({
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Due Date</label>
+                    <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Due Date</label>
                     <input
                       type="date"
                       value={newTask.dueDate}
@@ -1068,7 +1068,7 @@ const AdminWorkspaceContent = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Assign Staff</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Assign Staff</label>
                   <select
                     value={newTask.assignedTo}
                     onChange={(e) => setNewTask({ ...newTask, assignedTo: e.target.value })}
@@ -1082,7 +1082,7 @@ const AdminWorkspaceContent = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1 flex items-center gap-1">
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1 flex items-center gap-1">
                     <Paperclip size={12} />
                     <span>Attach Mockups / Files</span>
                   </label>
@@ -1091,7 +1091,7 @@ const AdminWorkspaceContent = ({
                     multiple
                     accept="image/*"
                     onChange={(e) => setSelectedTaskFiles(Array.from(e.target.files))}
-                    className="w-full text-xs text-[#64748B] dark:text-[#94A3B8] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-[#76B900] file:text-black file:font-bold cursor-pointer"
+                    className="w-full text-xs text-[#1F2937] dark:text-[#94A3B8] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-[#76B900] file:text-black file:font-bold cursor-pointer"
                   />
                   {selectedTaskFiles.length > 0 && (
                     <p className="text-[10px] text-[#76B900] mt-1 font-bold">
@@ -1118,7 +1118,7 @@ const AdminWorkspaceContent = ({
               </h3>
 
               {adminTasks.length === 0 ? (
-                <div className="py-12 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
+                <div className="py-12 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
                   No development tasks created yet.
                 </div>
               ) : (
@@ -1132,7 +1132,7 @@ const AdminWorkspaceContent = ({
                         <div>
                           <h4 className="text-sm font-bold text-black dark:text-white">{t.title}</h4>
                           {t.description && (
-                            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">{t.description}</p>
+                            <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-1">{t.description}</p>
                           )}
                         </div>
                         <button
@@ -1147,7 +1147,7 @@ const AdminWorkspaceContent = ({
 
                       {t.attachments && t.attachments.length > 0 && (
                         <div className="py-1">
-                          <p className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider mb-1">
+                          <p className="text-[10px] font-bold text-[#334155] dark:text-[#94A3B8] uppercase tracking-wider mb-1">
                             Attachments ({t.attachments.length})
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -1179,12 +1179,12 @@ const AdminWorkspaceContent = ({
                             }`}>
                             {t.priority}
                           </span>
-                          {t.dueDate && <span className="text-[#94A3B8]">Due: {formatDate(t.dueDate)}</span>}
+                          {t.dueDate && <span className="text-[#334155] dark:text-[#94A3B8]">Due: {formatDate(t.dueDate)}</span>}
                         </div>
 
                         <div className="flex items-center gap-3">
                           <div className="flex items-center gap-1">
-                            <span className="text-[#94A3B8]">Assign:</span>
+                            <span className="text-[#334155] dark:text-[#94A3B8]">Assign:</span>
                             <select
                               value={t.assignedTo?._id || t.assignedTo || ""}
                               onChange={(e) => handleAssignTask(t._id, e.target.value)}
@@ -1198,7 +1198,7 @@ const AdminWorkspaceContent = ({
                           </div>
 
                           <div className="flex items-center gap-1">
-                            <span className="text-[#94A3B8]">Status:</span>
+                            <span className="text-[#334155] dark:text-[#94A3B8]">Status:</span>
                             <select
                               value={t.status}
                               onChange={(e) => handleUpdateTaskStatus(t._id, e.target.value)}
@@ -1228,7 +1228,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Staff & Team Directory</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Register employees and studio associates so they can be assigned to bookings and dev tasks.
               </p>
             </div>
@@ -1259,7 +1259,7 @@ const AdminWorkspaceContent = ({
 
               <form onSubmit={handleRegisterStaff} className="space-y-3">
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Full Name</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Full Name</label>
                   <input
                     type="text"
                     required
@@ -1271,7 +1271,7 @@ const AdminWorkspaceContent = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Email Address</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Email Address</label>
                   <input
                     type="email"
                     required
@@ -1283,7 +1283,7 @@ const AdminWorkspaceContent = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] block mb-1">Temporary Password</label>
+                  <label className="text-[11px] font-bold text-[#1F2937] dark:text-[#94A3B8] block mb-1">Temporary Password</label>
                   <input
                     type="password"
                     required
@@ -1310,7 +1310,7 @@ const AdminWorkspaceContent = ({
 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                  <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                     <tr>
                       <th className="py-2.5 font-bold">Name & Email</th>
                       <th className="py-2.5 font-bold">Role</th>
@@ -1322,7 +1322,7 @@ const AdminWorkspaceContent = ({
                       <tr key={s._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                         <td className="py-3">
                           <p className="font-bold text-black dark:text-white">{s.name}</p>
-                          <p className="text-[#64748B] dark:text-[#94A3B8] text-[11px]">{s.email}</p>
+                          <p className="text-[#1F2937] dark:text-[#94A3B8] text-[11px]">{s.email}</p>
                         </td>
                         <td className="py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${s.role === "admin"
@@ -1361,7 +1361,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Website CMS & Media Manager</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Update dynamic hero sliders, portfolio cards, services, and live marketing banners in real time.
               </p>
             </div>
@@ -1390,7 +1390,7 @@ const AdminWorkspaceContent = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Marketplace & Escrow Engine</h1>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                 Master financial breakdown: 10% platform facilitation fee vs 90% creator take-home earnings.
               </p>
             </div>
@@ -1402,25 +1402,25 @@ const AdminWorkspaceContent = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-              <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Gross Merchandise Value (GMV)</span>
+              <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Gross Merchandise Value (GMV)</span>
               <p className="text-2xl font-black text-black dark:text-white mt-1">₹{gmv.toLocaleString()}</p>
-              <p className="text-[11px] text-[#94A3B8] mt-0.5">Total photoshoot booking volume</p>
+              <p className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Total photoshoot booking volume</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#76B900]/10 border border-[#76B900]/30">
               <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAONNECT Revenue (10%)</span>
               <p className="text-2xl font-black text-[#76B900] mt-1">₹{platformFee.toLocaleString()}</p>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Platform profit earned</p>
+              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">Platform profit earned</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-              <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Creator Payouts (90%)</span>
+              <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Creator Payouts (90%)</span>
               <p className="text-2xl font-black text-black dark:text-white mt-1">₹{creatorPayouts.toLocaleString()}</p>
-              <p className="text-[11px] text-[#94A3B8] mt-0.5">Disbursed to verified creators</p>
+              <p className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Disbursed to verified creators</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-              <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Total Live Orders</span>
+              <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Total Live Orders</span>
               <p className="text-2xl font-black text-black dark:text-white mt-1">
                 {adminMarketplaceStats?.totalOrders || adminBookings.length}
               </p>
@@ -1440,12 +1440,12 @@ const AdminWorkspaceContent = ({
                     {pendingLaunchBookings.length}
                   </span>
                 </h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Orders submitted by clients awaiting admin review and release to creator feeds.</p>
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Orders submitted by clients awaiting admin review and release to creator feeds.</p>
               </div>
             </div>
 
             {pendingLaunchBookings.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+              <div className="p-8 text-center bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#334155] dark:text-[#94A3B8]">
                 ✓ All client orders are reviewed and launched! No pending orders.
               </div>
             ) : (
@@ -1455,20 +1455,20 @@ const AdminWorkspaceContent = ({
                     <div className="flex justify-between items-start gap-2">
                       <div>
                         <h4 className="text-xs font-black text-black dark:text-white">{b.title || b.service?.name || "Photoshoot Order"}</h4>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{b.customerName} &bull; {b.customerPhone}</p>
+                        <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">{b.customerName} &bull; {b.customerPhone}</p>
                       </div>
                       <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-600 dark:text-amber-400">
                         Pending Launch
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] space-y-1">
+                    <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] space-y-1">
                       <p>📍 {b.eventLocation}</p>
                       <p>📅 {formatDate(b.eventDate)} ({b.eventDuration || "Full Day"})</p>
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-[#E2E8F0] dark:border-[#262626] flex justify-between items-center text-xs">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Budget / Payout:</span>
+                      <span className="text-[#1F2937] dark:text-[#94A3B8]">Budget / Payout:</span>
                       <span className="font-black text-[#76B900]">₹{(b.totalPrice || b.budget || 0).toLocaleString()}</span>
                     </div>
 
@@ -1496,12 +1496,12 @@ const AdminWorkspaceContent = ({
                     {liveHubBookings.length}
                   </span>
                 </h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Orders actively visible to photographers, videographers, and creators right now.</p>
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Orders actively visible to photographers, videographers, and creators right now.</p>
               </div>
             </div>
 
             {liveHubBookings.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+              <div className="p-8 text-center bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#334155] dark:text-[#94A3B8]">
                 No active orders currently live on Creator Hub. Launch an order above to start!
               </div>
             ) : (
@@ -1511,7 +1511,7 @@ const AdminWorkspaceContent = ({
                     <div className="flex justify-between items-start gap-2">
                       <div>
                         <h4 className="text-xs font-black text-black dark:text-white">{b.title || b.service?.name || "Service Order"}</h4>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Client: {b.customerName}</p>
+                        <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">Client: {b.customerName}</p>
                       </div>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-500">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1519,17 +1519,17 @@ const AdminWorkspaceContent = ({
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] space-y-1">
+                    <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] space-y-1">
                       <p>📍 {b.eventLocation}</p>
                       <p>📅 {formatDate(b.eventDate)} ({b.eventDuration || "Full Day"})</p>
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/20 flex justify-between items-center text-xs">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Target Creator Payout:</span>
+                      <span className="text-[#1F2937] dark:text-[#94A3B8]">Target Creator Payout:</span>
                       <span className="font-black text-[#76B900]">₹{(b.targetCreatorPayout || b.freelancerPayout || Math.round((b.totalPrice || b.budget || 0) * 0.6)).toLocaleString()}</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center justify-between text-[11px] text-[#334155] dark:text-[#94A3B8]">
                       <span>Proposals: <strong className="text-black dark:text-white">{b.quotations?.length || 0}</strong></span>
                       <span>
                         {b.expiresAt && new Date(b.expiresAt) > new Date()
@@ -1548,7 +1548,7 @@ const AdminWorkspaceContent = ({
                         <span>View {b.quotations.length} Creator Proposals</span>
                       </button>
                     ) : (
-                      <div className="w-full py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-[#CBD5E1] dark:border-[#262626] text-[#94A3B8] text-xs font-semibold text-center">
+                      <div className="w-full py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#1A1614] border border-[#CBD5E1] dark:border-[#262626] text-[#334155] dark:text-[#94A3B8] text-xs font-semibold text-center">
                         Awaiting Creator Bids
                       </div>
                     )}
@@ -1571,7 +1571,7 @@ const AdminWorkspaceContent = ({
                 <DollarSign size={22} className="text-[#76B900]" />
                 <span>Payments, Escrow & Creator Settlements</span>
               </h2>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                 Verify customer advance/balance payments, track CREAONNECT retained margin, and settle creator payouts after order completion.
               </p>
             </div>
@@ -1620,27 +1620,27 @@ const AdminWorkspaceContent = ({
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Total Collected (Clients)</span>
+                    <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Total Collected (Clients)</span>
                     <p className="text-2xl font-black text-[#76B900] mt-1">₹{totalCollected.toLocaleString()}</p>
-                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Verified advances & balances</p>
+                    <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">Verified advances & balances</p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Pending Client Balances</span>
+                    <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Pending Client Balances</span>
                     <p className="text-2xl font-black text-amber-500 mt-1">₹{totalPendingBalances.toLocaleString()}</p>
-                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">To be collected from clients</p>
+                    <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">To be collected from clients</p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-white dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
-                    <span className="text-[10px] font-bold uppercase text-[#94A3B8]">Pending Creator Payouts</span>
+                    <span className="text-[10px] font-bold uppercase text-[#334155] dark:text-[#94A3B8]">Pending Creator Payouts</span>
                     <p className="text-2xl font-black text-black dark:text-white mt-1">₹{totalEligiblePayouts.toLocaleString()}</p>
-                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{eligiblePayoutOrders.length} completed orders due</p>
+                    <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">{eligiblePayoutOrders.length} completed orders due</p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-[#76B900]/10 border border-[#76B900]/30">
                     <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAONNECT Net Margin</span>
                     <p className="text-2xl font-black text-[#76B900] mt-1">₹{totalNetMargin.toLocaleString()}</p>
-                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">Retained studio profit</p>
+                    <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">Retained studio profit</p>
                   </div>
                 </div>
 
@@ -1654,14 +1654,14 @@ const AdminWorkspaceContent = ({
                           {pendingVerificationRows.length}
                         </span>
                       </h3>
-                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                         Match the UTR reference against your studio bank/UPI statement before crediting the order.
                       </p>
                     </div>
                   </div>
 
                   {pendingVerificationRows.length === 0 ? (
-                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#334155] dark:text-[#94A3B8]">
                       ✓ No pending UPI verifications right now.
                     </div>
                   ) : (
@@ -1675,7 +1675,7 @@ const AdminWorkspaceContent = ({
                             <p className="text-xs font-black text-black dark:text-white">
                               {booking.title || booking.eventType} &bull; <span className="text-[#76B900]">₹{payment.amount.toLocaleString()}</span> ({payment.type.toUpperCase()})
                             </p>
-                            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                            <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                               Client: {booking.customerName} ({booking.customerPhone}) &bull; UTR/Ref: <strong className="text-black dark:text-white font-mono">{payment.referenceId}</strong>
                             </p>
                           </div>
@@ -1730,13 +1730,13 @@ const AdminWorkspaceContent = ({
                         {eligiblePayoutOrders.length} Due
                       </span>
                     </h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                       Transfer the approved creator payout via UPI/IMPS, then record the UTR reference to mark as Paid.
                     </p>
                   </div>
 
                   {eligiblePayoutOrders.length === 0 ? (
-                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#94A3B8]">
+                    <div className="p-6 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#262626] text-xs text-[#334155] dark:text-[#94A3B8]">
                       ✓ All completed creator orders have been settled.
                     </div>
                   ) : (
@@ -1754,7 +1754,7 @@ const AdminWorkspaceContent = ({
                             <div className="flex justify-between items-start gap-2">
                               <div>
                                 <p className="text-xs font-black text-black dark:text-white">{b.title || b.eventType}</p>
-                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                                   Creator: <strong className="text-black dark:text-white">{creator?.name || "Assigned Creator"}</strong> ({creator?.phone || creator?.email})
                                 </p>
                               </div>
@@ -1788,7 +1788,7 @@ const AdminWorkspaceContent = ({
                               className={`w-full py-2 rounded-xl text-xs font-black transition-all ${
                                 isClientFullyPaid
                                   ? "bg-[#76B900] hover:bg-[#86c910] text-black"
-                                  : "bg-[#E2E8F0] dark:bg-[#262626] text-[#64748B] dark:text-[#94A3B8] cursor-not-allowed"
+                                  : "bg-[#E2E8F0] dark:bg-[#262626] text-[#1F2937] dark:text-[#94A3B8] cursor-not-allowed"
                               }`}
                             >
                               {isClientFullyPaid
@@ -1808,7 +1808,7 @@ const AdminWorkspaceContent = ({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#E2E8F0] dark:border-[#262626] text-[10px] uppercase text-[#94A3B8]">
+                        <tr className="border-b border-[#E2E8F0] dark:border-[#262626] text-[10px] uppercase text-[#334155] dark:text-[#94A3B8]">
                           <th className="py-2.5 pr-3">Order & Client</th>
                           <th className="py-2.5 pr-3">Fulfillment</th>
                           <th className="py-2.5 pr-3">Selling Price</th>
@@ -1829,7 +1829,7 @@ const AdminWorkspaceContent = ({
                             <tr key={b._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
                               <td className="py-3 pr-3">
                                 <p className="font-bold text-black dark:text-white">{b.title || b.eventType}</p>
-                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{b.customerName}</p>
+                                <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">{b.customerName}</p>
                               </td>
                               <td className="py-3 pr-3">
                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
@@ -1845,9 +1845,9 @@ const AdminWorkspaceContent = ({
                               <td className="py-3 pr-3 font-bold text-black dark:text-white">₹{price.toLocaleString()}</td>
                               <td className="py-3 pr-3">
                                 <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
-                                <span className="text-[#94A3B8]"> / ₹{bal.toLocaleString()} due</span>
+                                <span className="text-[#334155] dark:text-[#94A3B8]"> / ₹{bal.toLocaleString()} due</span>
                               </td>
-                              <td className="py-3 pr-3 text-[#64748B] dark:text-[#94A3B8]">
+                              <td className="py-3 pr-3 text-[#1F2937] dark:text-[#94A3B8]">
                                 {b.fulfillmentType === "in_house" ? `Exp: ₹${cost.toLocaleString()}` : `₹${cost.toLocaleString()}`}
                               </td>
                               <td className="py-3 pr-3 font-black text-[#76B900]">₹{margin.toLocaleString()}</td>
@@ -1857,7 +1857,7 @@ const AdminWorkspaceContent = ({
                                     ? "bg-emerald-500/15 text-emerald-500"
                                     : b.creatorPayoutStatus === "eligible"
                                       ? "bg-amber-500/15 text-amber-500"
-                                      : "bg-[#F1F5F9] dark:bg-[#262626] text-[#94A3B8]"
+                                      : "bg-[#F1F5F9] dark:bg-[#262626] text-[#334155] dark:text-[#94A3B8]"
                                 }`}>
                                   {b.fulfillmentType === "in_house" ? "In-House (100%)" : (b.creatorPayoutStatus || "pending")}
                                 </span>
@@ -1889,15 +1889,15 @@ const AdminWorkspaceContent = ({
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-black text-black dark:text-white">Settle Creator Payout</h3>
-                <button type="button" onClick={() => setPayoutModalOrder(null)} className="text-[#94A3B8] hover:text-white">
+                <button type="button" onClick={() => setPayoutModalOrder(null)} className="text-[#334155] dark:text-[#94A3B8] hover:text-white">
                   <X size={18} />
                 </button>
               </div>
               <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 text-xs space-y-1">
-                <p className="text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[#1F2937] dark:text-[#94A3B8]">
                   Order: <strong className="text-black dark:text-white">{payoutModalOrder.title || payoutModalOrder.eventType}</strong>
                 </p>
-                <p className="text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[#1F2937] dark:text-[#94A3B8]">
                   Creator: <strong className="text-black dark:text-white">{payoutModalOrder.claimedBy?.name || "Creator"}</strong>
                 </p>
                 <p className="text-sm font-black text-[#76B900] pt-1">
@@ -1920,7 +1920,7 @@ const AdminWorkspaceContent = ({
                 <button
                   type="button"
                   onClick={() => setPayoutModalOrder(null)}
-                  className="flex-1 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                  className="flex-1 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]"
                 >
                   Cancel
                 </button>
@@ -1969,13 +1969,13 @@ const AdminWorkspaceContent = ({
                   </div>
                   <div>
                     <h3 className="text-base font-black text-black dark:text-white">Review & Dispatch Order</h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">CRN Managed Fulfillment: Select fulfillment strategy for maximum business profit.</p>
+                    <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">CRN Managed Fulfillment: Select fulfillment strategy for maximum business profit.</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLaunchModalBooking(null)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-[#94A3B8]"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-[#94A3B8]"
                 >
                   <X size={18} />
                 </button>
@@ -1990,7 +1990,7 @@ const AdminWorkspaceContent = ({
                       <p className="text-xs font-black text-black dark:text-white">
                         {launchModalBooking.title || launchModalBooking.service?.name || "Service Order"}
                       </p>
-                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                      <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                         Client: <strong className="text-black dark:text-white">{launchModalBooking.customerName}</strong> &bull; {launchModalBooking.customerPhone} ({launchModalBooking.customerEmail})
                       </p>
                     </div>
@@ -2001,11 +2001,11 @@ const AdminWorkspaceContent = ({
 
                   <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-[#E2E8F0] dark:border-[#262626]">
                     <div>
-                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Location</span>
+                      <span className="text-[#334155] dark:text-[#94A3B8] text-[10px] uppercase font-bold">Location</span>
                       <p className="font-semibold text-black dark:text-white truncate">{launchModalBooking.eventLocation || "On-location"}</p>
                     </div>
                     <div>
-                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Date & Scope</span>
+                      <span className="text-[#334155] dark:text-[#94A3B8] text-[10px] uppercase font-bold">Date & Scope</span>
                       <p className="font-semibold text-black dark:text-white truncate">
                         {formatDate(launchModalBooking.eventDate)} ({launchModalBooking.eventDuration || "Full Day"})
                       </p>
@@ -2014,8 +2014,8 @@ const AdminWorkspaceContent = ({
 
                   {launchModalBooking.message && (
                     <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#262626] text-xs">
-                      <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Client Notes</span>
-                      <p className="text-[#64748B] dark:text-[#94A3B8] text-[11px] mt-0.5 italic">
+                      <span className="text-[#334155] dark:text-[#94A3B8] text-[10px] uppercase font-bold">Client Notes</span>
+                      <p className="text-[#1F2937] dark:text-[#94A3B8] text-[11px] mt-0.5 italic">
                         "{launchModalBooking.message}"
                       </p>
                     </div>
@@ -2045,7 +2045,7 @@ const AdminWorkspaceContent = ({
                         className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
                           Number(advancePercent) === opt.pct
                             ? "bg-[#76B900]/15 border-[#76B900] text-[#76B900]"
-                            : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
+                            : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#1F2937] dark:text-[#94A3B8]"
                         }`}
                       >
                         {opt.label}
@@ -2066,7 +2066,7 @@ const AdminWorkspaceContent = ({
                       className={`py-2.5 px-3 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
                         fulfillmentMode === "in_house"
                           ? "bg-[#76B900] text-black shadow-sm"
-                          : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                          : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                       }`}
                     >
                       <Building2 size={15} />
@@ -2078,7 +2078,7 @@ const AdminWorkspaceContent = ({
                       className={`py-2.5 px-3 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
                         fulfillmentMode === "creator_network"
                           ? "bg-[#76B900] text-black shadow-sm"
-                          : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                          : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                       }`}
                     >
                       <Rocket size={15} />
@@ -2099,7 +2099,7 @@ const AdminWorkspaceContent = ({
                         <CheckCircle2 size={14} />
                         <span>Maximum Profit Strategy</span>
                       </p>
-                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                         This order will be handled by your core studio team or family business. 100% of profit remains with you, and the order will NOT be visible to external creators.
                       </p>
                     </div>
@@ -2147,11 +2147,11 @@ const AdminWorkspaceContent = ({
                       const marginPct = selling > 0 ? Math.round((margin / selling) * 100) : 100;
                       return (
                         <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
-                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
                             <span>Client Selling Price:</span>
                             <span className="font-bold text-black dark:text-white">₹{selling.toLocaleString()}</span>
                           </div>
-                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
                             <span>Direct Operational Expenses:</span>
                             <span className="font-bold text-amber-500">-₹{exp.toLocaleString()}</span>
                           </div>
@@ -2190,7 +2190,7 @@ const AdminWorkspaceContent = ({
                         <ShieldCheck size={14} />
                         <span>Controlled Marketplace Dispatch</span>
                       </p>
-                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                         This opportunity will be dispatched to your vetted creator pool. Client contact details (phone, email, exact address) are automatically masked until you approve a creator.
                       </p>
                     </div>
@@ -2228,7 +2228,7 @@ const AdminWorkspaceContent = ({
                               className={`py-2 px-1 text-center rounded-xl text-xs font-bold border transition-all ${
                                 launchHours === item.h
                                   ? "bg-[#76B900] text-black border-[#76B900]"
-                                  : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#64748B] dark:text-[#94A3B8]"
+                                  : "bg-white dark:bg-[#1A1614] border-[#CBD5E1] dark:border-[#382C24] text-[#1F2937] dark:text-[#94A3B8]"
                               }`}
                             >
                               {item.label}
@@ -2246,11 +2246,11 @@ const AdminWorkspaceContent = ({
                       const marginPct = selling > 0 ? Math.round((platformMargin / selling) * 100) : 0;
                       return (
                         <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
-                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
                             <span>Client Budget / Selling Price:</span>
                             <span className="font-bold text-black dark:text-white">₹{selling.toLocaleString()}</span>
                           </div>
-                          <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
                             <span>Creator Payout (Target):</span>
                             <span className="font-bold text-black dark:text-white">₹{payout.toLocaleString()}</span>
                           </div>
@@ -2283,7 +2283,7 @@ const AdminWorkspaceContent = ({
                 <button
                   type="button"
                   onClick={() => setLaunchModalBooking(null)}
-                  className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                  className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
                 >
                   Cancel
                 </button>
@@ -2347,7 +2347,7 @@ const AdminWorkspaceContent = ({
                     <h3 className="text-base font-black text-black dark:text-white">
                       Creator Proposals & Quotations ({viewQuotesBooking.quotations?.length || 0})
                     </h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                       Order: {viewQuotesBooking.title || viewQuotesBooking.customerName} &bull; Client Budget: ₹{(viewQuotesBooking.totalPrice || viewQuotesBooking.budget || 0).toLocaleString()}
                     </p>
                   </div>
@@ -2355,7 +2355,7 @@ const AdminWorkspaceContent = ({
                 <button
                   type="button"
                   onClick={() => setViewQuotesBooking(null)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-[#94A3B8]"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-[#94A3B8]"
                 >
                   <X size={18} />
                 </button>
@@ -2363,7 +2363,7 @@ const AdminWorkspaceContent = ({
 
               <div className="px-6 py-4 space-y-3 overflow-y-auto flex-1 min-h-0">
                 {(!viewQuotesBooking.quotations || viewQuotesBooking.quotations.length === 0) ? (
-                  <div className="p-8 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#262626] rounded-2xl">
+                  <div className="p-8 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#262626] rounded-2xl">
                     No creator proposals submitted for this order yet.
                   </div>
                 ) : (
@@ -2397,14 +2397,14 @@ const AdminWorkspaceContent = ({
                                   </span>
                                 )}
                               </h4>
-                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                                 Rating: ⭐ {quote.providerRating || "5.0"} &bull; {quote.estimatedDays || 1} day turnaround
                               </p>
                             </div>
                           </div>
 
                           <div className="text-right">
-                            <span className="text-[10px] text-[#94A3B8] uppercase font-bold block">Quoted Payout</span>
+                            <span className="text-[10px] text-[#334155] dark:text-[#94A3B8] uppercase font-bold block">Quoted Payout</span>
                             <span className="text-base font-black text-black dark:text-white">₹{quotedPrice.toLocaleString()}</span>
                             <span className="text-[10px] font-bold text-[#76B900] block">
                               Margin: ₹{margin.toLocaleString()} ({marginPct}%)
@@ -2414,13 +2414,13 @@ const AdminWorkspaceContent = ({
 
                         {quote.equipment && (
                           <div className="mt-2 text-xs">
-                            <span className="text-[#94A3B8] text-[10px] uppercase font-bold">Equipment & Gear: </span>
+                            <span className="text-[#334155] dark:text-[#94A3B8] text-[10px] uppercase font-bold">Equipment & Gear: </span>
                             <span className="text-black dark:text-white font-medium">{quote.equipment}</span>
                           </div>
                         )}
 
                         {quote.message && (
-                          <p className="mt-1.5 text-xs text-[#64748B] dark:text-[#94A3B8] italic bg-white dark:bg-[#1A1614] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
+                          <p className="mt-1.5 text-xs text-[#1F2937] dark:text-[#94A3B8] italic bg-white dark:bg-[#1A1614] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
                             "{quote.message}"
                           </p>
                         )}
@@ -2454,7 +2454,7 @@ const AdminWorkspaceContent = ({
                 <button
                   type="button"
                   onClick={() => setViewQuotesBooking(null)}
-                  className="px-5 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                  className="px-5 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
                 >
                   Close
                 </button>

@@ -61,7 +61,7 @@ const ConfirmModal = ({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-[#94A3B8] transition-colors"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-[#94A3B8] transition-colors"
                 >
                   <X size={16} />
                 </button>
@@ -70,7 +70,7 @@ const ConfirmModal = ({
 
             {/* Body */}
             <div className="px-5 py-4">
-              <p className="text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
+              <p className="text-xs text-[#111827] dark:text-[#CBD5E1] leading-relaxed">
                 {message}
               </p>
             </div>
@@ -82,7 +82,7 @@ const ConfirmModal = ({
                   type="button"
                   disabled={loading}
                   onClick={onCancel}
-                  className="px-4 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors disabled:opacity-50"
+                  className="px-4 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors disabled:opacity-50"
                 >
                   {cancelLabel}
                 </button>

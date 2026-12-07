@@ -207,7 +207,7 @@ const AdminServicesMaster = () => {
           <h2 className="text-xl font-black text-[#1E1B4B] dark:text-white mt-1">
             Services & Pricing Master
           </h2>
-          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+          <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
             Configure standard prices and minimum budget floors. Clients auto-fetch these rates on photoshoot order booking.
           </p>
         </div>
@@ -217,7 +217,7 @@ const AdminServicesMaster = () => {
             type="button"
             onClick={loadServices}
             disabled={loading}
-            className="h-10 px-3.5 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#221B17] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] flex items-center gap-2 transition-colors"
+            className="h-10 px-3.5 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#221B17] text-xs font-semibold text-[#1F2937] dark:text-[#94A3B8] flex items-center gap-2 transition-colors"
             title="Refresh Services"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
@@ -237,7 +237,7 @@ const AdminServicesMaster = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl bg-white dark:bg-[#171311] border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm space-y-1">
-          <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between">
+          <div className="text-[11px] font-semibold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between">
             <span>Total Catalog Services</span>
             <Tag size={14} className="text-[#76B900]" />
           </div>
@@ -248,30 +248,30 @@ const AdminServicesMaster = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-[#171311] border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm space-y-1">
-          <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between">
+          <div className="text-[11px] font-semibold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between">
             <span>Photography Shoots</span>
             <Camera size={14} className="text-[#76B900]" />
           </div>
           <div className="text-2xl font-black text-[#1E1B4B] dark:text-white">{photoCount}</div>
-          <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Weddings, Pre-shoots, Events</div>
+          <div className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">Weddings, Pre-shoots, Events</div>
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-[#171311] border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm space-y-1">
-          <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between">
+          <div className="text-[11px] font-semibold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between">
             <span>Cinematic & Reels</span>
             <Video size={14} className="text-amber-500" />
           </div>
           <div className="text-2xl font-black text-[#1E1B4B] dark:text-white">{videoCount}</div>
-          <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Drone 4K, Viral Reels, Ads</div>
+          <div className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">Drone 4K, Viral Reels, Ads</div>
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-[#171311] border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm space-y-1">
-          <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between">
+          <div className="text-[11px] font-semibold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between">
             <span>Avg Catalog Price</span>
             <DollarSign size={14} className="text-[#76B900]" />
           </div>
           <div className="text-2xl font-black text-[#76B900]">₹{avgPrice.toLocaleString()}</div>
-          <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Average base package</div>
+          <div className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">Average base package</div>
         </div>
       </div>
 
@@ -293,7 +293,7 @@ const AdminServicesMaster = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#171311] p-3.5 rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm">
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#334155] dark:text-[#94A3B8]" />
           <input
             type="text"
             placeholder="Search service name, drone, pre-wedding..."
@@ -318,7 +318,7 @@ const AdminServicesMaster = () => {
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedCategory === cat.id
                   ? "bg-[#76B900] text-black font-black shadow-sm"
-                  : "bg-[#F8FAFC] dark:bg-[#1F1A17] text-[#64748B] dark:text-[#94A3B8] border border-[#CBD5E1] dark:border-[#382C24] hover:bg-white dark:hover:bg-[#28221E]"
+                  : "bg-[#F8FAFC] dark:bg-[#1F1A17] text-[#1F2937] dark:text-[#94A3B8] border border-[#CBD5E1] dark:border-[#382C24] hover:bg-white dark:hover:bg-[#28221E]"
               }`}
             >
               {cat.label}
@@ -330,19 +330,19 @@ const AdminServicesMaster = () => {
       {/* Table Container */}
       <div className="bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center justify-center gap-2">
+          <div className="p-12 text-center text-xs text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-center gap-2">
             <RefreshCw size={16} className="animate-spin text-[#76B900]" />
             <span>Loading Services & Pricing Master...</span>
           </div>
         ) : filteredServices.length === 0 ? (
-          <div className="p-12 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <div className="p-12 text-center text-xs text-[#1F2937] dark:text-[#94A3B8]">
             No services found matching your criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#F1F5F9] dark:border-[#262626] bg-[#F8FAFC]/70 dark:bg-[#14100E] text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                <tr className="border-b border-[#F1F5F9] dark:border-[#262626] bg-[#F8FAFC]/70 dark:bg-[#14100E] text-[11px] font-bold uppercase tracking-wider text-[#1F2937] dark:text-[#94A3B8]">
                   <th className="px-5 py-3.5">Service Name & Scope</th>
                   <th className="px-5 py-3.5">Category</th>
                   <th className="px-5 py-3.5">Standard Price</th>
@@ -362,7 +362,7 @@ const AdminServicesMaster = () => {
                         {srv.name}
                       </div>
                       {srv.description && (
-                        <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] line-clamp-1 mt-0.5">
+                        <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] line-clamp-1 mt-0.5">
                           {srv.description}
                         </div>
                       )}
@@ -379,7 +379,7 @@ const AdminServicesMaster = () => {
                       <div className="inline-flex items-center gap-1 font-black text-xs text-[#76B900] bg-[#76B900]/10 px-2.5 py-1 rounded-lg border border-[#76B900]/20">
                         <span>₹{(srv.price || 0).toLocaleString()}</span>
                       </div>
-                      <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                      <div className="text-[10px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                         Auto-fills on select
                       </div>
                     </td>
@@ -393,7 +393,7 @@ const AdminServicesMaster = () => {
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 text-[#64748B] dark:text-[#94A3B8] text-[11px]">
+                    <td className="px-5 py-4 text-[#1F2937] dark:text-[#94A3B8] text-[11px]">
                       <div>{srv.duration || "Full Day"}</div>
                       <div className="text-[10px]">{srv.deliveryTime || "5-7 Days"}</div>
                     </td>
@@ -451,7 +451,7 @@ const AdminServicesMaster = () => {
                     <h3 className="text-base font-black text-[#1E1B4B] dark:text-white">
                       {editingService ? "Edit Service Master" : "Add Service to Master"}
                     </h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                       Set base prices and lowball protection thresholds.
                     </p>
                   </div>
@@ -460,7 +460,7 @@ const AdminServicesMaster = () => {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-neutral-400"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-neutral-400"
                 >
                   <X size={18} />
                 </button>
@@ -543,7 +543,7 @@ const AdminServicesMaster = () => {
                         }
                         required
                       />
-                      <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">
                         Auto-fills when client selects this.
                       </span>
                     </div>
@@ -563,7 +563,7 @@ const AdminServicesMaster = () => {
                           setFormData({ ...formData, minPrice: Number(e.target.value) })
                         }
                       />
-                      <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">
                         Blocks unprofitable lowball offers.
                       </span>
                     </div>
@@ -600,7 +600,7 @@ const AdminServicesMaster = () => {
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17]"
+                    className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#1F2937] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17]"
                   >
                     Cancel
                   </button>
