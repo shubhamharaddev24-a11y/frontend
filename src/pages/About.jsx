@@ -76,10 +76,13 @@ const About = () => {
       <section className="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex items-center overflow-hidden bg-[#090A09] text-white">
         {/* Background Studio Shoot Photography — anchored to top so heads & softbox never crop */}
         <div aria-hidden="true" className="absolute inset-0">
-          <img
+          <Motion.img
             src="/images/about-studio-hero.jpg"
             alt="CREAONNECT cinematographer adjusting cinema rig under softbox studio lighting for a bridal shoot"
-            className="w-full h-full object-cover object-[76%_top] sm:object-[72%_top] lg:object-right-top opacity-95"
+            initial={reduceMotion ? false : { scale: 1.06, opacity: 0.6 }}
+            animate={{ scale: 1, opacity: 0.95 }}
+            transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full h-full object-cover object-[76%_top] sm:object-[72%_top] lg:object-right-top"
             loading="eager"
             decoding="async"
           />
@@ -98,37 +101,56 @@ const About = () => {
           fill="none"
           className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] opacity-40"
         >
-          <path
+          <Motion.path
             d="M 10 420 C 90 210, 260 65, 520 15"
             stroke="#76B900"
             strokeWidth="1"
+            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 1.4, delay: 0.15, ease: "easeOut" }}
           />
         </svg>
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-          <Motion.div
-            initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-xl space-y-6"
-          >
-            <Eyebrow label="ABOUT CREAONNECT" onDark />
+          <div className="max-w-xl space-y-6">
+            <Motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+            >
+              <Eyebrow label="ABOUT CREAONNECT" onDark />
+            </Motion.div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.55rem] font-normal text-[#FAF6F0] tracking-tight leading-[1.06]">
+            <Motion.h1
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="font-serif text-4xl sm:text-5xl lg:text-[3.55rem] font-normal text-[#FAF6F0] tracking-tight leading-[1.06]"
+            >
               Bringing creativity,
               <br />
               technology and
               <br />
               people together.
-            </h1>
+            </Motion.h1>
 
-            <p className="text-sm sm:text-[15px] text-[#D4D0C8] font-light leading-relaxed max-w-md">
+            <Motion.p
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.26 }}
+              className="text-sm sm:text-[15px] text-[#D4D0C8] font-light leading-relaxed max-w-md"
+            >
               CREAONNECT is a creative and digital studio built to turn ideas
               into meaningful experiences &mdash; from capturing life&rsquo;s
               most precious moments to building innovative digital solutions.
-            </p>
+            </Motion.p>
 
-            <div className="pt-1 flex items-center gap-4">
+            <Motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.36 }}
+              className="pt-1 flex items-center gap-4"
+            >
               <Link
                 to="/services"
                 className="inline-flex items-center justify-center px-6 py-3 rounded-[4px] bg-[#76B900] hover:bg-[#86D100] text-[#09090B] font-semibold text-xs sm:text-[13px] tracking-wide transition-all shadow-lg shadow-black/40"
@@ -143,19 +165,22 @@ const About = () => {
               >
                 <ArrowRight size={17} strokeWidth={1.6} />
               </button>
-            </div>
-          </Motion.div>
+            </Motion.div>
+          </div>
         </div>
 
         {/* Stacked Micro-Caption positioned cleanly clear of floating chat buttons */}
-        <div
+        <Motion.div
           aria-hidden="true"
+          initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
           className="hidden md:flex flex-col gap-0.5 absolute bottom-8 right-24 lg:right-28 z-10 border-l border-white/35 pl-3.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.22em] text-white/85 leading-relaxed"
         >
           <span>Create</span>
           <span>Innovate</span>
           <span>Connect</span>
-        </div>
+        </Motion.div>
       </section>
 
       {/* =================================================================== */}
@@ -172,33 +197,48 @@ const About = () => {
           fill="none"
           className="pointer-events-none absolute -top-10 -right-16 w-[300px] h-[380px] opacity-35"
         >
-          <path
+          <Motion.path
             d="M 380 40 C 260 150, 230 320, 310 470"
             stroke="#76B900"
             strokeWidth="1"
+            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 1.25, ease: "easeOut" }}
           />
         </svg>
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             {/* Left Column: Tilted Dual Polaroid Prints with Geometric Green Framing */}
-            <Motion.div
-              {...fadeProps(0)}
-              className="lg:col-span-5 flex items-center justify-center py-4 sm:py-6"
-            >
+            <div className="lg:col-span-5 flex items-center justify-center py-4 sm:py-6">
               <div className="relative w-full max-w-[390px] sm:max-w-[430px] h-[270px] sm:h-[300px]">
                 {/* Geometric Thin Green Accent Wireframes Behind Photos */}
-                <div
+                <Motion.div
                   aria-hidden="true"
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.65, delay: 0.15 }}
                   className="absolute top-1 left-[52%] right-2 bottom-[42%] border border-[#76B900]/45 pointer-events-none"
                 />
-                <div
+                <Motion.div
                   aria-hidden="true"
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.65, delay: 0.22 }}
                   className="absolute bottom-2 left-2 w-[36%] h-[36%] border border-[#76B900]/45 pointer-events-none"
                 />
 
                 {/* Back Left Tilted Heritage Photo (1990s Studio Roots) */}
-                <div className="group absolute top-0 left-0 w-[62%] sm:w-[60%] aspect-[4/3] -rotate-3 bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/25 dark:shadow-black/70 border border-black/10 transition-transform duration-500 hover:-rotate-1 hover:z-20">
+                <Motion.div
+                  initial={reduceMotion ? false : { opacity: 0, y: 24, rotate: -7 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: -3 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="group absolute top-0 left-0 w-[62%] sm:w-[60%] aspect-[4/3] bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/25 dark:shadow-black/70 border border-black/10 transition-transform duration-500 hover:-rotate-1 hover:z-20"
+                >
                   <div className="w-full h-full overflow-hidden bg-[#171513]">
                     <img
                       src="/images/about-vintage-heritage.jpg"
@@ -208,10 +248,16 @@ const About = () => {
                       decoding="async"
                     />
                   </div>
-                </div>
+                </Motion.div>
 
                 {/* Front Right Overlapping Tilted Photo (Modern Craft & Gear) */}
-                <div className="group absolute bottom-0 right-0 w-[62%] sm:w-[60%] aspect-[4/3] rotate-2 bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/30 dark:shadow-black/80 border border-black/10 z-10 transition-transform duration-500 hover:rotate-0">
+                <Motion.div
+                  initial={reduceMotion ? false : { opacity: 0, y: 30, rotate: 6 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: 2 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  className="group absolute bottom-0 right-0 w-[62%] sm:w-[60%] aspect-[4/3] bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/30 dark:shadow-black/80 border border-black/10 z-10 transition-transform duration-500 hover:rotate-0"
+                >
                   <div className="w-full h-full overflow-hidden bg-[#12100E]">
                     <img
                       src="/images/about-modern-gear.jpg"
@@ -221,9 +267,9 @@ const About = () => {
                       decoding="async"
                     />
                   </div>
-                </div>
+                </Motion.div>
               </div>
-            </Motion.div>
+            </div>
 
             {/* Center Column: Story Heading, Summary & Know More Trigger */}
             <Motion.div
@@ -297,8 +343,12 @@ const About = () => {
                   className="absolute left-[4.5px] top-2 bottom-2 w-px bg-[#D1D5DB] dark:bg-white/[0.15]"
                 />
 
-                {TIMELINE_MILESTONES.map((item) => (
-                  <div key={item.era} className="relative">
+                {TIMELINE_MILESTONES.map((item, idx) => (
+                  <Motion.div
+                    key={item.era}
+                    {...fadeProps(0.14 + idx * 0.12)}
+                    className="relative"
+                  >
                     {/* Active Green Node Marker */}
                     <span
                       aria-hidden="true"
@@ -310,7 +360,7 @@ const About = () => {
                     <p className="mt-1.5 text-xs sm:text-[12.5px] text-[#374151] dark:text-[#A8A39B] font-light">
                       {item.label}
                     </p>
-                  </div>
+                  </Motion.div>
                 ))}
               </div>
             </Motion.div>
@@ -332,10 +382,14 @@ const About = () => {
           fill="none"
           className="pointer-events-none absolute -bottom-14 -right-12 w-[260px] h-[220px] opacity-35"
         >
-          <path
+          <Motion.path
             d="M 40 260 C 120 120, 230 50, 350 30"
             stroke="#76B900"
             strokeWidth="1"
+            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 1.25, ease: "easeOut" }}
           />
         </svg>
 

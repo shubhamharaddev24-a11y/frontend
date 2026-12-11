@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { X, ChevronLeft, ChevronRight, Expand, ArrowRight } from "lucide-react";
 import { useContent } from "../contexts/ContentContext";
@@ -57,6 +57,7 @@ const DEFAULT_IMAGES = [
 ];
 
 const Gallery = () => {
+  const reduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState("all");
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const { getSection, formatImageUrl } = useContent();
@@ -87,77 +88,122 @@ const Gallery = () => {
   return (
     <div className="bg-brandBg text-brandTextPrimary min-h-screen pb-20 pt-32 px-6 sm:px-12">
       <section className="mx-auto max-w-7xl space-y-12">
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brandAccent">
+        <Motion.div
+          className="text-center max-w-3xl mx-auto space-y-4"
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+            className="text-xs font-semibold uppercase tracking-[0.25em] text-brandAccent"
+          >
             PORTFOLIO & GALLERY
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-brandTextPrimary font-normal leading-tight">
+          </Motion.p>
+          <Motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="font-serif text-3xl sm:text-4xl md:text-5xl text-brandTextPrimary font-normal leading-tight"
+          >
             Timeless Love Stories & Visual Collections
-          </h1>
-          <p className="text-sm sm:text-base text-brandTextMuted font-light leading-relaxed">
+          </Motion.h1>
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-sm sm:text-base text-brandTextMuted font-light leading-relaxed"
+          >
             A curated glimpse into our wedding films, pre-wedding couple shoots, and branding design work.
-          </p>
-        </div>
+          </Motion.p>
+        </Motion.div>
 
-        {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-3 border-b border-brandBorder/60 pb-6">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => {
-                setActiveCategory(cat.id);
-                setLightboxIdx(null);
-              }}
-              className={`px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] rounded-full transition-all ${
-                activeCategory === cat.id
-                  ? "bg-brandTextPrimary !text-brandBg dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] dark:!text-[#0C0A09] font-bold shadow-md"
-                  : "bg-brandSurface border border-brandBorder/60 text-brandTextMuted hover:text-brandTextPrimary"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
+        {/* Filter Tabs with sliding pill indicator */}
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.24 }}
+          className="flex flex-wrap items-center justify-center gap-3 border-b border-brandBorder/60 pb-6"
+        >
+          {categories.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <Motion.button
+                key={cat.id}
+                type="button"
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                onClick={() => {
+                  setActiveCategory(cat.id);
+                  setLightboxIdx(null);
+                }}
+                className={`relative px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] rounded-full transition-colors cursor-pointer ${
+                  isActive
+                    ? "!text-brandBg dark:!text-[#0C0A09] font-bold"
+                    : "bg-brandSurface border border-brandBorder/60 text-brandTextMuted hover:text-brandTextPrimary"
+                }`}
+              >
+                {isActive && (
+                  <Motion.span
+                    layoutId="galleryActiveFilterPill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-brandTextPrimary dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] shadow-md"
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
+              </Motion.button>
+            );
+          })}
+        </Motion.div>
 
-        {/* Masonry / Grid */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredImages.map((img, idx) => (
-            <button
-              type="button"
-              key={img.id || img.imageUrl || img.src || idx}
-              onClick={() => setLightboxIdx(idx)}
-              className="group relative text-left overflow-hidden bg-brandSurface aspect-[4/5] shadow-sm hover:shadow-xl rounded-2xl border border-brandBorder/50 transition-all duration-300 cursor-zoom-in"
-              style={{
-                contentVisibility: "auto",
-                containIntrinsicSize: "340px 425px"
-              }}
-            >
-              <img
-                src={formatImageUrl(img.imageUrl || img.src)}
-                alt={img.title || img.alt || "Portfolio image"}
-                loading={idx < 6 ? "eager" : "lazy"}
-                fetchPriority={idx < 3 ? "high" : "auto"}
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 will-change-transform"
-                style={{ objectPosition: img.objectPosition || "center 20%" }}
-              />
-              <div className="absolute top-3 right-3 h-8 w-8 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 border border-white/15">
-                <Expand size={14} />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 pointer-events-none">
-                <p className="text-xs text-white/95 font-serif leading-snug">
-                  {img.title || img.alt}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
+        {/* Masonry / Grid with Staggered Entrance & Filter Layout Transitions */}
+        <Motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filteredImages.map((img, idx) => (
+              <Motion.button
+                layout
+                type="button"
+                key={img.id || img.imageUrl || img.src || idx}
+                initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                transition={{
+                  duration: 0.48,
+                  delay: Math.min((idx % 6) * 0.06, 0.32),
+                  ease: [0.22, 1, 0.36, 1]
+                }}
+                whileHover={reduceMotion ? undefined : { y: -5 }}
+                onClick={() => setLightboxIdx(idx)}
+                className="group relative text-left overflow-hidden bg-brandSurface aspect-[4/5] shadow-sm hover:shadow-xl rounded-2xl border border-brandBorder/50 transition-shadow duration-300 cursor-zoom-in"
+              >
+                <img
+                  src={formatImageUrl(img.imageUrl || img.src)}
+                  alt={img.title || img.alt || "Portfolio image"}
+                  loading={idx < 6 ? "eager" : "lazy"}
+                  fetchPriority={idx < 3 ? "high" : "auto"}
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 will-change-transform"
+                  style={{ objectPosition: img.objectPosition || "center 20%" }}
+                />
+                <div className="absolute top-3 right-3 h-8 w-8 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 border border-white/15">
+                  <Expand size={14} />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 pointer-events-none">
+                  <p className="text-xs text-white/95 font-serif leading-snug">
+                    {img.title || img.alt}
+                  </p>
+                </div>
+              </Motion.button>
+            ))}
+          </AnimatePresence>
+        </Motion.div>
       </section>
 
       {/* Full-Screen HD Lightbox */}
       <AnimatePresence>
         {lightboxIdx !== null && filteredImages[lightboxIdx] && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -196,7 +242,13 @@ const Gallery = () => {
               </>
             )}
 
-            <div className="max-w-4xl w-full flex flex-col items-center gap-4">
+            <Motion.div
+              key={lightboxIdx}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-4xl w-full flex flex-col items-center gap-4"
+            >
               <img
                 src={formatImageUrl(filteredImages[lightboxIdx].imageUrl || filteredImages[lightboxIdx].src)}
                 alt={filteredImages[lightboxIdx].title || "Portfolio preview"}
@@ -219,8 +271,8 @@ const Gallery = () => {
                   <ArrowRight size={13} />
                 </Link>
               </div>
-            </div>
-          </motion.div>
+            </Motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </div>

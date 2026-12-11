@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -165,6 +165,7 @@ const DIVISIONS = [
 ];
 
 const Services = () => {
+  const reduceMotion = useReducedMotion();
   const [services, setServices] = useState(DIVISIONS);
   const [catalogServices, setCatalogServices] = useState([]);
   const [activeFilter, setActiveFilter] = useState("ALL");
@@ -220,25 +221,28 @@ const Services = () => {
     : [];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0E0D0D] text-[#09090B] dark:text-[#F2EDE4] transition-colors duration-300">
+    <div className="pt-[88px] sm:pt-[92px] min-h-screen bg-white dark:bg-[#0E0D0D] text-[#09090B] dark:text-[#F2EDE4] transition-colors duration-300">
       {/* =================================================================== */}
-      {/* 1. ATMOSPHERIC BACKLIT EDITORIAL HERO (Maison Lumiere Style)        */}
+      {/* 1. ATMOSPHERIC CREAONNECT STUDIO HERO                               */}
       {/* =================================================================== */}
-      <section className="relative pt-24 sm:pt-28 min-h-[380px] sm:min-h-[460px] flex items-center justify-center overflow-hidden bg-[#0E0D0D]">
-        <img
-          src="/images/service-hero-palace.jpg"
-          alt="Heritage arched palace staircase bathed in golden shafts of light"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+      <section className="relative min-h-[340px] sm:min-h-[410px] lg:min-h-[450px] flex items-center justify-center overflow-hidden bg-[#0E0D0D]">
+        <Motion.img
+          src="/images/service-hero-studio.jpg"
+          alt="CREAONNECT cinema camera rig with studio softbox and walnut color-grading workstation framing dark center space"
+          initial={reduceMotion ? false : { scale: 1.07, opacity: 0.55 }}
+          animate={{ scale: 1, opacity: 0.92 }}
+          transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
 
-        {/* Deep Vignette Overlays matching chiaroscuro studio depth */}
+        {/* Subtle Top/Bottom Depth Vignette keeping side studio equipment crisp */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/75"
+          className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/45"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0D]/85 via-transparent to-[#0E0D0D]/85"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0D]/30 via-transparent to-[#0E0D0D]/30"
         />
         {/* Smooth bottom melt into page background */}
         <div
@@ -247,18 +251,38 @@ const Services = () => {
         />
 
         {/* Centered Editorial Serif Headline & Quiet Subtitle */}
-        <div className="relative z-10 max-w-3xl mx-auto px-6 py-12 text-center space-y-3">
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-[#A3E635] font-semibold">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 max-w-3xl mx-auto px-6 py-12 text-center space-y-3"
+        >
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-[#A3E635] font-semibold"
+          >
             CREAONNECT • STUDIO COMMISSIONS
-          </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal text-white tracking-tight leading-[1.08] drop-shadow-md">
+          </Motion.p>
+          <Motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal text-white tracking-tight leading-[1.08] drop-shadow-md"
+          >
             Create <span className="italic font-light text-[#A3E635]">&middot;</span> Innovate{" "}
             <span className="italic font-light text-[#A3E635]">&middot;</span> Connect
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-200 font-light max-w-lg mx-auto leading-relaxed">
+          </Motion.h1>
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.26 }}
+            className="text-xs sm:text-sm text-neutral-200 font-light max-w-lg mx-auto leading-relaxed"
+          >
             Bespoke cinema portraiture, full-stack engineering &amp; archival print commissions. Crafted for those who value the irreplaceable.
-          </p>
-        </div>
+          </Motion.p>
+        </Motion.div>
       </section>
 
       {/* =================================================================== */}
@@ -266,7 +290,12 @@ const Services = () => {
       {/* =================================================================== */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20 space-y-7">
         {/* Eyebrow + Subtle Division Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-white/[0.08] pb-4">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.22 }}
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-white/[0.08] pb-4"
+        >
           <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#4B5563] dark:text-[#8E8A84]">
             Selected Commissions &amp; Divisions
           </span>
@@ -280,22 +309,32 @@ const Services = () => {
             ].map((tab) => {
               const isActive = activeFilter === tab.id;
               return (
-                <button
+                <Motion.button
                   key={tab.id}
                   type="button"
+                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-wide transition-all cursor-pointer ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-wide transition-colors cursor-pointer ${
                     isActive
-                      ? "bg-[#76B900] text-black font-bold"
+                      ? "text-black font-bold"
                       : "text-[#374151] dark:text-[#9CA3AF] hover:text-black dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-white/[0.05]"
                   }`}
                 >
-                  {tab.label} <span className="opacity-65 ml-0.5">{tab.count}</span>
-                </button>
+                  {isActive && (
+                    <Motion.span
+                      layoutId="servicesActiveFilterPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#76B900] shadow-md shadow-[#76B900]/20"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {tab.label} <span className="opacity-65 ml-0.5">{tab.count}</span>
+                  </span>
+                </Motion.button>
               );
             })}
           </div>
-        </div>
+        </Motion.div>
 
         {/* Clean 3-Column Editorial Photo Cards */}
         <Motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -304,12 +343,17 @@ const Services = () => {
               <Motion.article
                 key={card.id}
                 layout
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.45, delay: idx * 0.05 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                transition={{
+                  duration: 0.5,
+                  delay: 0.14 + idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1]
+                }}
+                whileHover={reduceMotion ? undefined : { y: -5 }}
                 onClick={() => setSelectedDivision(card)}
-                className="group rounded-xl overflow-hidden bg-[#F7F8FA] dark:bg-[#161515] border border-[#E5E7EB] dark:border-white/[0.06] hover:border-[#76B900]/50 transition-all duration-300 flex flex-col cursor-pointer"
+                className="group rounded-xl overflow-hidden bg-[#F7F8FA] dark:bg-[#161515] border border-[#E5E7EB] dark:border-white/[0.06] hover:border-[#76B900]/50 transition-colors duration-300 flex flex-col cursor-pointer"
               >
                 {/* Clean Unobstructed HD Photograph */}
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#12100E]">
@@ -353,7 +397,13 @@ const Services = () => {
         {/* =================================================================== */}
         {/* 3. QUIET EDITORIAL FOOTER CTA ("Enquire About Your Day")             */}
         {/* =================================================================== */}
-        <div className="pt-16 mt-12 border-t border-[#E5E7EB] dark:border-white/[0.08] text-center max-w-xl mx-auto space-y-4">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="pt-16 mt-12 border-t border-[#E5E7EB] dark:border-white/[0.08] text-center max-w-xl mx-auto space-y-4"
+        >
           <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#09090B] dark:text-[#F2EDE4]">
             Enquire About Your Day
           </h2>
@@ -380,7 +430,7 @@ const Services = () => {
               Join Creator Network &rarr;
             </Link>
           </div>
-        </div>
+        </Motion.div>
       </section>
 
       {/* =================================================================== */}

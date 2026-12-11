@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SEOHead from "./components/SEOHead";
@@ -29,6 +30,7 @@ const PageLoader = () => (
 // Child component that reads browser location and injects the corresponding SEO config
 const AppContent = () => {
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
 
   // Initialize Lenis smooth scroll on mount
   useEffect(() => {
@@ -167,20 +169,27 @@ const AppContent = () => {
         {!isDashboardRoute && <Starfield />}
         {!isDashboardRoute && <Header />}
         <main className="flex-1">
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
-              <Route path="/dashboard" element={<UserDashboard />} />
-              <Route path="/gigs" element={<UserDashboard />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
+          <Motion.div
+            key={location.pathname}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
+                <Route path="/dashboard" element={<UserDashboard />} />
+                <Route path="/gigs" element={<UserDashboard />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </Motion.div>
         </main>
         {!isDashboardRoute && <Footer />}
         {!location.pathname.startsWith("/admin") && !isDashboardRoute && <FloatingContactButtons />}
