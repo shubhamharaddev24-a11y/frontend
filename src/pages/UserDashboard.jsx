@@ -784,49 +784,52 @@ const UserDashboard = () => {
       return;
     }
 
+    let parsedUser;
     try {
-      const parsedUser = JSON.parse(userStr);
-      setUser(parsedUser);
-
-      // Set initial mode with role enforcement
-      const params = new URLSearchParams(window.location.search);
-      const urlMode = params.get("mode");
-      const isUserAdmin = parsedUser.role === "admin";
-
-      if (isUserAdmin && (urlMode === "admin" || !urlMode)) {
-        setDashboardMode("admin");
-        setActiveMenu("admin-overview");
-        loadAdminData();
-      } else if (urlMode === "client" || urlMode === "customer") {
-        setDashboardMode("client");
-        setActiveMenu("client-dashboard");
-      } else if (urlMode === "creator") {
-        setDashboardMode("creator");
-        setActiveMenu("dashboard");
-      } else if (parsedUser.role === "client") {
-        setDashboardMode("client");
-        setActiveMenu("client-dashboard");
-      } else {
-        setDashboardMode("creator");
-        setActiveMenu("dashboard");
-      }
-
-      if (isUserAdmin) {
-        loadAdminData();
-      }
-
-      // Refresh latest user profile (e.g. payoutDetails / earnings) in background
-      authService.getMe()
-        .then((meRes) => {
-          if (meRes?.data) {
-            setUser(meRes.data);
-            localStorage.setItem("user", JSON.stringify(meRes.data));
-          }
-        })
-        .catch(() => {});
+      parsedUser = JSON.parse(userStr);
     } catch {
       navigate("/login");
+      return;
     }
+
+    setUser(parsedUser);
+
+    // Set initial mode with role enforcement
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = params.get("mode");
+    const isUserAdmin = parsedUser.role === "admin";
+
+    if (isUserAdmin && (urlMode === "admin" || !urlMode)) {
+      setDashboardMode("admin");
+      setActiveMenu("admin-overview");
+      loadAdminData();
+    } else if (urlMode === "client" || urlMode === "customer") {
+      setDashboardMode("client");
+      setActiveMenu("client-dashboard");
+    } else if (urlMode === "creator") {
+      setDashboardMode("creator");
+      setActiveMenu("dashboard");
+    } else if (parsedUser.role === "client") {
+      setDashboardMode("client");
+      setActiveMenu("client-dashboard");
+    } else {
+      setDashboardMode("creator");
+      setActiveMenu("dashboard");
+    }
+
+    if (isUserAdmin) {
+      loadAdminData();
+    }
+
+    // Refresh latest user profile (e.g. payoutDetails / earnings) in background
+    authService.getCurrentUser()
+      .then((meRes) => {
+        if (meRes?.data) {
+          setUser(meRes.data);
+          localStorage.setItem("user", JSON.stringify(meRes.data));
+        }
+      })
+      .catch(() => {});
   }, [navigate]);
 
   // React to URL query search params (?mode=admin / client / creator)
