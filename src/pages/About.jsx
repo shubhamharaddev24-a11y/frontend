@@ -1,21 +1,68 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { motion as Motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Camera,
+  Code2,
+  ShieldCheck
+} from "lucide-react";
 import EnvelopeCard from "../components/EnvelopeCard";
+
+const STUDIO_METRICS = [
+  { value: "1990s", label: "Family Studio Roots" },
+  { value: "25+ Yrs", label: "Community Trust" },
+  { value: "6 Divisions", label: "Media, Print & Tech" },
+  { value: "3 Pillars", label: "Create · Innovate · Connect" }
+];
+
+const CRAFT_MOSAIC = [
+  {
+    src: "/images/about-vintage-heritage.jpg",
+    alt: "1990s family studio photography heritage on classic medium-format film",
+    tag: "Heritage Photography",
+    caption: "25+ Years of Portrait Craft",
+    objectPosition: "center top"
+  },
+  {
+    src: "/images/pillar-innovate-tech.jpg",
+    alt: "Full-stack web development workstation building modern software platforms",
+    tag: "Web Engineering",
+    caption: "Custom MERN Apps & Portals",
+    objectPosition: "center center"
+  },
+  {
+    src: "/images/service-design-atelier.jpg",
+    alt: "Graphic branding stationery, paper swatches, and bespoke print foil craft",
+    tag: "Design & Print",
+    caption: "Branding, Flex & Invitations",
+    objectPosition: "center center"
+  },
+  {
+    src: "/images/service-reels-cinema.jpg",
+    alt: "On-set cinema and digital social reel production workflow",
+    tag: "Cinema & Growth",
+    caption: "4K Films, Reels & Local SEO",
+    objectPosition: "center top"
+  }
+];
 
 const TIMELINE_MILESTONES = [
   {
     era: "1990s",
-    label: "A family business begins"
+    title: "Shubham Studio Foundations",
+    detail: "Began as a dedicated local portrait, wedding, and archival photo-print business built on personal relationships."
   },
   {
-    era: "2000s",
-    label: "Expanding creative services"
+    era: "2000s–2010s",
+    title: "Printing, Flex & Digital Seva",
+    detail: "Expanded into traditional Marathi Lagna-Patrika, commercial flex signage, urgent documentation prints, and event videography."
   },
   {
     era: "Today",
-    label: "A connected creative studio"
+    title: "CREAONNECT Multidisciplinary Studio",
+    detail: "Evolved into a unified studio blending visual arts, full-stack web engineering, SEO growth, and supervised creator fulfillment."
   }
 ];
 
@@ -23,33 +70,31 @@ const PILLARS = [
   {
     number: "01",
     title: "CREATE",
-    description: "Preserving emotions through visual storytelling."
+    subtitle: "Visual Arts, Cinema & Print",
+    description:
+      "4K wedding cinema, outdoor pre-weddings, archival studio framing, traditional Marathi Lagna-Patrika, and commercial flex branding.",
+    icon: Camera
   },
   {
     number: "02",
     title: "INNOVATE",
-    description: "Building digital solutions for a smarter tomorrow."
+    subtitle: "Full-Stack Web & Digital Growth",
+    description:
+      "Fast MERN web platforms, custom business websites, interactive digital invitations, local SEO rankings, and targeted campaign reels.",
+    icon: Code2
   },
   {
     number: "03",
     title: "CONNECT",
-    description: "Bridging people, ideas and opportunities."
+    subtitle: "Supervised Studio & Creators",
+    description:
+      "Every commission is vetted in-house—executed by our core studio team or matched with verified creators under milestone escrow protection.",
+    icon: ShieldCheck
   }
 ];
 
-const Eyebrow = ({ label, onDark = false }) => (
-  <p
-    className={`text-[10.5px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] ${
-      onDark ? "text-[#8CE000]" : "text-[#5E9400] dark:text-[#8CE000]"
-    }`}
-  >
-    {label}
-  </p>
-);
-
 const About = () => {
   const reduceMotion = useReducedMotion();
-  const [storyExpanded, setStoryExpanded] = useState(false);
 
   const fadeProps = (delay = 0) =>
     reduceMotion
@@ -57,372 +102,245 @@ const About = () => {
       : {
           initial: { opacity: 0, y: 18 },
           whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.2 },
+          viewport: { once: true, amount: 0.18 },
           transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }
         };
-
-  const scrollToStory = () => {
-    const el = document.getElementById("our-story");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
 
   return (
     <div className="pt-[88px] sm:pt-[92px] bg-white dark:bg-[#090A09] text-[#09090B] dark:text-[#FAF6F0] min-h-screen transition-colors duration-300 overflow-x-clip">
       {/* =================================================================== */}
-      {/* 1. CHIAROSCURO STUDIO HERO (ABOUT CREAONNECT)                       */}
+      {/* 1. EDITORIAL ABOUT US HEADER (WHO WE ARE — NOT A HOME LANDING HERO) */}
       {/* =================================================================== */}
-      <section className="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex items-center overflow-hidden bg-[#090A09] text-white">
-        {/* Background Studio Shoot Photography — anchored to top so heads & softbox never crop */}
-        <div aria-hidden="true" className="absolute inset-0">
-          <Motion.img
-            src="/images/about-studio-hero.jpg"
-            alt="CREAONNECT cinematographer adjusting cinema rig under softbox studio lighting for a bridal shoot"
-            initial={reduceMotion ? false : { scale: 1.06, opacity: 0.6 }}
-            animate={{ scale: 1, opacity: 0.95 }}
-            transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full h-full object-cover object-[76%_top] sm:object-[72%_top] lg:object-right-top"
-            loading="eager"
-            decoding="async"
-          />
-          {/* Deep Left Chiaroscuro Negative-Space Blend */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#090A09] via-[#090A09]/85 sm:via-[#090A09]/70 lg:via-[#090A09]/45 to-transparent" />
-          {/* Vertical Top & Bottom Soft Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090A09] via-transparent to-[#090A09]/65" />
-          {/* Right Edge Vignette */}
-          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#090A09]/75 to-transparent" />
-        </div>
+      <section className="relative overflow-hidden border-b border-[#E5E7EB] dark:border-white/[0.08] bg-gradient-to-b from-[#F4F7EE] via-white to-white dark:from-[#12160D] dark:via-[#0B0C0A] dark:to-[#090A09]">
+        {/* Subtle Ambient Emerald Wash at Top Center */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-36 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full bg-[#76B900]/15 dark:bg-[#76B900]/12 blur-[110px]"
+        />
 
-        {/* Subtle Architectural Green Orbital Curve (Top-Left) */}
+        {/* Delicate Architectural Curve */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 600 600"
+          viewBox="0 0 1200 320"
           fill="none"
-          className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] opacity-40"
+          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-40 opacity-35 dark:opacity-25"
         >
           <Motion.path
-            d="M 10 420 C 90 210, 260 65, 520 15"
+            d="M 0 280 Q 420 120 1200 220"
             stroke="#76B900"
             strokeWidth="1"
             initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 1.4, delay: 0.15, ease: "easeOut" }}
+            transition={{ duration: 1.35, ease: "easeOut" }}
           />
         </svg>
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-          <div className="max-w-xl space-y-6">
-            <Motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-            >
-              <Eyebrow label="ABOUT CREAONNECT" onDark />
-            </Motion.div>
+        <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pt-14 sm:pt-20 pb-14 sm:pb-16 text-center">
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+            className="text-[11px] font-mono font-semibold uppercase tracking-[0.26em] text-[#5E9400] dark:text-[#8CE000]"
+          >
+            ABOUT CREAONNECT
+          </Motion.p>
 
-            <Motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="font-serif text-4xl sm:text-5xl lg:text-[3.55rem] font-normal text-[#FAF6F0] tracking-tight leading-[1.06]"
-            >
-              Bringing creativity,
-              <br />
-              technology and
-              <br />
-              people together.
-            </Motion.h1>
+          <Motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal text-[#09090B] dark:text-[#FAF6F0] tracking-tight leading-[1.1] max-w-3xl mx-auto"
+          >
+            Built from a 25+ year family studio. Evolved into a connected creative &amp; digital agency.
+          </Motion.h1>
 
-            <Motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.26 }}
-              className="text-sm sm:text-[15px] text-[#D4D0C8] font-light leading-relaxed max-w-md"
-            >
-              CREAONNECT is a creative and digital studio built to turn ideas
-              into meaningful experiences &mdash; from capturing life&rsquo;s
-              most precious moments to building innovative digital solutions.
-            </Motion.p>
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.22 }}
+            className="mt-5 text-sm sm:text-base text-[#374151] dark:text-[#B5B0A8] font-light leading-relaxed max-w-2xl mx-auto"
+          >
+            We exist at the intersection of human storytelling and practical technology &mdash; serving families with timeless weddings, portraits, and prints while building modern websites, branding, SEO campaigns, and supervised creator workflows for growing businesses.
+          </Motion.p>
 
-            <Motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.36 }}
-              className="pt-1 flex items-center gap-4"
-            >
-              <Link
-                to="/services"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-[4px] bg-[#76B900] hover:bg-[#86D100] text-[#09090B] font-semibold text-xs sm:text-[13px] tracking-wide transition-all shadow-lg shadow-black/40"
+          {/* Factual Anchor Bar */}
+          <Motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.3 }}
+            className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-px rounded-xl overflow-hidden bg-[#E5E7EB] dark:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/[0.08]"
+          >
+            {STUDIO_METRICS.map((item) => (
+              <div
+                key={item.value}
+                className="bg-white/95 dark:bg-[#101110]/95 px-4 py-5 text-center"
               >
-                Explore Our Services
-              </Link>
-              <button
-                type="button"
-                onClick={scrollToStory}
-                aria-label="Scroll to Our Story"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full text-neutral-300 hover:text-[#8CE000] hover:bg-white/[0.06] transition-colors cursor-pointer"
-              >
-                <ArrowRight size={17} strokeWidth={1.6} />
-              </button>
-            </Motion.div>
-          </div>
+                <p className="font-serif text-xl sm:text-2xl text-[#5E9400] dark:text-[#8CE000]">
+                  {item.value}
+                </p>
+                <p className="mt-1 text-[11px] font-mono uppercase tracking-[0.14em] text-[#374151] dark:text-[#A39E98]">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </Motion.div>
         </div>
-
-        {/* Stacked Micro-Caption positioned cleanly clear of floating chat buttons */}
-        <Motion.div
-          aria-hidden="true"
-          initial={reduceMotion ? false : { opacity: 0, x: 14 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden md:flex flex-col gap-0.5 absolute bottom-8 right-24 lg:right-28 z-10 border-l border-white/35 pl-3.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.22em] text-white/85 leading-relaxed"
-        >
-          <span>Create</span>
-          <span>Innovate</span>
-          <span>Connect</span>
-        </Motion.div>
       </section>
 
       {/* =================================================================== */}
-      {/* 2. OUR STORY — POLAROID HERITAGE MONTAGE & TIMELINE                 */}
+      {/* 2. OUR STORY, TIMELINE & MULTIDISCIPLINARY CRAFT MOSAIC             */}
       {/* =================================================================== */}
-      <section
-        id="our-story"
-        className="scroll-mt-24 relative border-t border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#101110] transition-colors duration-300"
-      >
-        {/* Subtle Green Orbital Curve (Right Accent) */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 500"
-          fill="none"
-          className="pointer-events-none absolute -top-10 -right-16 w-[300px] h-[380px] opacity-35"
-        >
-          <Motion.path
-            d="M 380 40 C 260 150, 230 320, 310 470"
-            stroke="#76B900"
-            strokeWidth="1"
-            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-            whileInView={{ pathLength: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 1.25, ease: "easeOut" }}
-          />
-        </svg>
+      <section className="bg-[#FAFAFA] dark:bg-[#0D0E0D] border-b border-[#E5E7EB] dark:border-white/[0.08] transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+            {/* Left Column: Narrative + Vertical Timeline */}
+            <div className="lg:col-span-6 space-y-8">
+              <Motion.div {...fadeProps(0)} className="space-y-4">
+                <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+                  OUR STORY &amp; EVOLUTION
+                </p>
+                <h2 className="font-serif text-3xl sm:text-[2.25rem] font-normal text-[#09090B] dark:text-[#FAF6F0] leading-[1.14] tracking-tight">
+                  More than cameras &mdash; one studio across media, design, printing &amp; web engineering.
+                </h2>
+                <p className="text-sm text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
+                  What started in Murbad as our family&rsquo;s trusted photography counter and digital print shop grew organically alongside the people we served. Families returned for milestones; local shops needed hoardings, invitations, digital menus, websites, and online reach.
+                </p>
+                <p className="text-sm text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
+                  <strong>CREAONNECT</strong> brings all of those disciplines into a single managed platform: in-house craftsmanship backed by curated specialists, clear studio pricing, and end-to-end accountability.
+                </p>
+              </Motion.div>
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Column: Tilted Dual Polaroid Prints with Geometric Green Framing */}
-            <div className="lg:col-span-5 flex items-center justify-center py-4 sm:py-6">
-              <div className="relative w-full max-w-[390px] sm:max-w-[430px] h-[270px] sm:h-[300px]">
-                {/* Geometric Thin Green Accent Wireframes Behind Photos */}
-                <Motion.div
-                  aria-hidden="true"
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.65, delay: 0.15 }}
-                  className="absolute top-1 left-[52%] right-2 bottom-[42%] border border-[#76B900]/45 pointer-events-none"
-                />
-                <Motion.div
-                  aria-hidden="true"
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.65, delay: 0.22 }}
-                  className="absolute bottom-2 left-2 w-[36%] h-[36%] border border-[#76B900]/45 pointer-events-none"
-                />
-
-                {/* Back Left Tilted Heritage Photo (1990s Studio Roots) */}
-                <Motion.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 24, rotate: -7 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: -3 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                  className="group absolute top-0 left-0 w-[62%] sm:w-[60%] aspect-[4/3] bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/25 dark:shadow-black/70 border border-black/10 transition-transform duration-500 hover:-rotate-1 hover:z-20"
-                >
-                  <div className="w-full h-full overflow-hidden bg-[#171513]">
-                    <img
-                      src="/images/about-vintage-heritage.jpg"
-                      alt="1990s Indian master photographer focusing a vintage medium-format camera"
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </Motion.div>
-
-                {/* Front Right Overlapping Tilted Photo (Modern Craft & Gear) */}
-                <Motion.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 30, rotate: 6 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: 2 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                  className="group absolute bottom-0 right-0 w-[62%] sm:w-[60%] aspect-[4/3] bg-[#F3EFE7] p-1.5 sm:p-2 shadow-2xl shadow-black/30 dark:shadow-black/80 border border-black/10 z-10 transition-transform duration-500 hover:rotate-0"
-                >
-                  <div className="w-full h-full overflow-hidden bg-[#12100E]">
-                    <img
-                      src="/images/about-modern-gear.jpg"
-                      alt="Modern mirrorless cinema camera resting on a dark walnut studio workbench"
-                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </Motion.div>
-              </div>
-            </div>
-
-            {/* Center Column: Story Heading, Summary & Know More Trigger */}
-            <Motion.div
-              {...fadeProps(0.08)}
-              className="lg:col-span-4 space-y-5"
-            >
-              <Eyebrow label="OUR STORY" />
-
-              <h2 className="font-serif text-3xl sm:text-[2.15rem] font-normal text-[#09090B] dark:text-[#FAF6F0] leading-[1.12] tracking-tight">
-                Rooted in experience.
-                <br />
-                Growing with innovation.
-              </h2>
-
-              <p className="text-xs sm:text-[13.5px] text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
-                What began as a 25+ year family business in photography,
-                printing and creative services has now evolved into a
-                multidisciplinary studio &mdash; blending tradition with
-                technology.
-              </p>
-
-              <AnimatePresence initial={false}>
-                {storyExpanded && (
-                  <Motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.35 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-1 pb-2 space-y-2.5 text-xs text-[#374151] dark:text-[#9A958E] font-light leading-relaxed border-l-2 border-[#76B900] pl-3.5">
-                      <p>
-                        Founded across generations of family trust in wedding
-                        portraiture, Marathi ritual documentation, and print
-                        craftsmanship, CREAONNECT expands that studio ethic into
-                        modern full-stack engineering and verified creator
-                        fulfillment.
-                      </p>
-                      <Link
-                        to="/gallery"
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000] hover:underline"
-                      >
-                        Explore Portfolio <ArrowUpRight size={12} />
-                      </Link>
-                    </div>
-                  </Motion.div>
-                )}
-              </AnimatePresence>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setStoryExpanded((prev) => !prev)}
-                  className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#09090B] dark:text-[#FAF6F0] border-b border-[#09090B]/40 dark:border-white/40 pb-1 hover:text-[#5E9400] dark:hover:text-[#8CE000] hover:border-[#76B900] transition-colors cursor-pointer"
-                >
-                  <span>{storyExpanded ? "Show Less" : "Know More About Us"}</span>
-                  <ArrowRight size={14} strokeWidth={1.6} />
-                </button>
-              </div>
-            </Motion.div>
-
-            {/* Right Column: Vertical Green Milestone Timeline */}
-            <Motion.div
-              {...fadeProps(0.16)}
-              className="lg:col-span-3 lg:pl-4"
-            >
-              <div className="relative pl-7 space-y-8">
-                {/* Continuous Vertical Track */}
+              {/* Compact Vertical Timeline */}
+              <div className="relative pl-7 space-y-6 pt-2">
                 <div
                   aria-hidden="true"
-                  className="absolute left-[4.5px] top-2 bottom-2 w-px bg-[#D1D5DB] dark:bg-white/[0.15]"
+                  className="absolute left-[4.5px] top-2 bottom-2 w-px bg-[#D1D5DB] dark:bg-white/[0.14]"
                 />
-
-                {TIMELINE_MILESTONES.map((item, idx) => (
+                {TIMELINE_MILESTONES.map((step, idx) => (
                   <Motion.div
-                    key={item.era}
-                    {...fadeProps(0.14 + idx * 0.12)}
+                    key={step.era}
+                    {...fadeProps(0.08 * (idx + 1))}
                     className="relative"
                   >
-                    {/* Active Green Node Marker */}
                     <span
                       aria-hidden="true"
                       className="absolute -left-7 top-1.5 w-2.5 h-2.5 rounded-full bg-[#76B900] ring-4 ring-[#76B900]/20"
                     />
-                    <p className="text-sm sm:text-base font-medium text-[#5E9400] dark:text-[#8CE000] leading-none">
-                      {item.era}
-                    </p>
-                    <p className="mt-1.5 text-xs sm:text-[12.5px] text-[#374151] dark:text-[#A8A39B] font-light">
-                      {item.label}
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                        {step.era}
+                      </span>
+                      <span className="text-sm font-medium text-[#09090B] dark:text-[#FAF6F0]">
+                        {step.title}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98] font-light leading-relaxed">
+                      {step.detail}
                     </p>
                   </Motion.div>
                 ))}
               </div>
-            </Motion.div>
+            </div>
+
+            {/* Right Column: 2x2 Multidisciplinary Visual Mosaic */}
+            <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+              {CRAFT_MOSAIC.map((tile, idx) => (
+                <Motion.figure
+                  key={tile.tag}
+                  {...fadeProps(0.08 * idx)}
+                  whileHover={reduceMotion ? undefined : { y: -4 }}
+                  className={`group relative overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#141514] shadow-sm transition-shadow hover:shadow-xl ${
+                    idx % 2 === 1 ? "sm:translate-y-4" : ""
+                  }`}
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#121110]">
+                    <img
+                      src={tile.src}
+                      alt={tile.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      style={{ objectPosition: tile.objectPosition }}
+                    />
+                  </div>
+                  <figcaption className="px-3.5 py-3 border-t border-[#E5E7EB] dark:border-white/[0.06]">
+                    <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000] font-semibold">
+                      {tile.tag}
+                    </span>
+                    <span className="mt-0.5 block font-serif text-sm sm:text-[15px] text-[#09090B] dark:text-[#FAF6F0]">
+                      {tile.caption}
+                    </span>
+                  </figcaption>
+                </Motion.figure>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* =================================================================== */}
-      {/* 3. OUR THREE PILLARS ARCHITECTURAL BAND                             */}
+      {/* 3. HOW WE WORK — THREE PILLARS CARDS                                */}
       {/* =================================================================== */}
-      <section
-        id="pillars"
-        className="scroll-mt-24 relative border-t border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#090A09] transition-colors duration-300 overflow-hidden"
-      >
-        {/* Subtle Bottom-Right Orbital Arc */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 360 280"
-          fill="none"
-          className="pointer-events-none absolute -bottom-14 -right-12 w-[260px] h-[220px] opacity-35"
-        >
-          <Motion.path
-            d="M 40 260 C 120 120, 230 50, 350 30"
-            stroke="#76B900"
-            strokeWidth="1"
-            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-            whileInView={{ pathLength: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 1.25, ease: "easeOut" }}
-          />
-        </svg>
-
-        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-            {/* Left Intro Column */}
-            <Motion.div {...fadeProps(0)} className="lg:col-span-4 space-y-3">
-              <Eyebrow label="OUR THREE PILLARS" />
-              <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#09090B] dark:text-[#FAF6F0] leading-snug tracking-tight">
-                Three principles. One vision.
+      <section className="bg-white dark:bg-[#090A09] border-b border-[#E5E7EB] dark:border-white/[0.08] transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-20 space-y-10">
+          <Motion.div
+            {...fadeProps(0)}
+            className="flex flex-col md:flex-row md:items-end justify-between gap-4"
+          >
+            <div className="space-y-2.5 max-w-xl">
+              <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+                OUR OPERATING MODEL
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#09090B] dark:text-[#FAF6F0] tracking-tight">
+                Three disciplines. One accountable team.
               </h2>
-            </Motion.div>
+            </div>
 
-            {/* Right 3 Numbered Vertical-Divider Columns */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-8">
-              {PILLARS.map((pillar, index) => (
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000] hover:underline shrink-0"
+            >
+              <span>Explore All 6 Service Divisions</span>
+              <ArrowRight size={14} />
+            </Link>
+          </Motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              return (
                 <Motion.div
                   key={pillar.number}
-                  {...fadeProps(0.06 * (index + 1))}
-                  className="sm:border-l border-[#E5E7EB] dark:border-white/[0.09] sm:pl-6 space-y-1.5"
+                  {...fadeProps(0.08 * (idx + 1))}
+                  whileHover={reduceMotion ? undefined : { y: -4 }}
+                  className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 sm:p-7 flex flex-col justify-between space-y-5 transition-colors hover:border-[#76B900]/50"
                 >
-                  <span className="block font-serif text-3xl sm:text-[2.1rem] font-normal text-[#5E9400] dark:text-[#76B900] leading-none">
-                    {pillar.number}
-                  </span>
-                  <h3 className="text-xs sm:text-[13.5px] font-bold uppercase tracking-[0.12em] text-[#09090B] dark:text-[#FAF6F0] pt-1">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs sm:text-[12.5px] text-[#374151] dark:text-[#A39E98] font-light leading-relaxed">
-                    {pillar.description}
-                  </p>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-lg bg-[#76B900]/12 border border-[#76B900]/25 flex items-center justify-center text-[#5E9400] dark:text-[#8CE000]">
+                        <Icon size={18} strokeWidth={1.7} />
+                      </div>
+                      <span className="font-serif text-2xl text-[#5E9400] dark:text-[#76B900]">
+                        {pillar.number}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#09090B] dark:text-[#FAF6F0]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1 font-serif text-xl text-[#09090B] dark:text-[#FAF6F0]">
+                        {pillar.subtitle}
+                      </p>
+                    </div>
+
+                    <p className="text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98] font-light leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
                 </Motion.div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -432,11 +350,13 @@ const About = () => {
       {/* =================================================================== */}
       <section
         id="special-note"
-        className="scroll-mt-24 border-t border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#0D0E0D] transition-colors duration-300"
+        className="scroll-mt-24 bg-[#F8F9FA] dark:bg-[#0D0E0D] transition-colors duration-300"
       >
         <div className="max-w-4xl mx-auto px-6 sm:px-10 py-16 sm:py-20 flex flex-col items-center justify-center text-center gap-5">
           <Motion.div {...fadeProps(0)} className="flex flex-col items-center gap-5">
-            <Eyebrow label="A SPECIAL NOTE" />
+            <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+              A SPECIAL NOTE
+            </p>
 
             <EnvelopeCard
               title="Thank You"
@@ -452,17 +372,17 @@ const About = () => {
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/dashboard?mode=client"
+                to="/gallery"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] bg-[#76B900] hover:bg-[#86D100] text-[#09090B] font-semibold text-xs tracking-wide transition-colors"
               >
-                <span>Book a Service</span>
+                <span>View Our Portfolio</span>
                 <ArrowUpRight size={14} />
               </Link>
               <Link
-                to="/gallery"
+                to="/contact"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] border border-[#D1D5DB] dark:border-white/15 text-xs font-medium text-[#09090B] dark:text-[#FAF6F0] hover:border-[#76B900] transition-colors"
               >
-                <span>View Portfolio</span>
+                <span>Contact Studio</span>
               </Link>
             </div>
           </Motion.div>
