@@ -28,7 +28,7 @@ const DIVISIONS = [
     tagline: "4K Cinematic Wedding Films & Heritage Portraiture",
     description:
       "Preserving human emotion through 4K ProRes cinema cameras, aerial drone footage, and heirloom DaVinci color grading across the world.",
-    image: "/images/0f6a59c61160c0369b02a9eb93977763.jpg",
+    image: "/images/pillar-create-cinema.jpg",
     imageAlt: "Cinematic Marathi Wedding Ceremony",
     badge: "Cinema & Aerial",
     icon: Camera,
@@ -78,7 +78,7 @@ const DIVISIONS = [
     tagline: "Custom MERN Stack Web Applications & Digital Portals",
     description:
       "Modern, ultra-fast web architectures engineered for sub-second loads, automated lead generation, and Google search dominance.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&auto=format&fit=crop&q=85",
+    image: "/images/pillar-innovate-tech.jpg",
     imageAlt: "High Performance Web Development",
     badge: "MERN Stack • Speed",
     icon: Code2,
@@ -154,7 +154,7 @@ const DIVISIONS = [
     tagline: "Decentralized Orders with 10% Platform Fee & Escrow",
     description:
       "Post custom photoshoot orders worldwide or claim verified client gigs in your city. Keep 90% payout with zero upfront platform fees.",
-    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200&auto=format&fit=crop&q=85",
+    image: "/images/hero-creator-camera.jpg",
     imageAlt: "Creator Gig Marketplace",
     badge: "Live Gigs • 90% Pay",
     icon: Users2,

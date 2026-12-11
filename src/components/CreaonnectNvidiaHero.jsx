@@ -128,7 +128,6 @@ const CreaonnectNvidiaHero = () => {
   };
 
   const handlePrev = () => {
-    setProgress(0);
     setCurrentIdx((prev) => (prev === 0 ? SLIDES.length - 1 : prev - 1));
   };
 

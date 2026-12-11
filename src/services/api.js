@@ -10,10 +10,12 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  console.log("API →", (config.baseURL || "") + config.url);
-  return config;
-});
+if (import.meta.env.DEV) {
+  api.interceptors.request.use((config) => {
+    console.log("API →", (config.baseURL || "") + config.url);
+    return config;
+  });
+}
 
 // Request interceptor to add auth token
 api.interceptors.request.use(

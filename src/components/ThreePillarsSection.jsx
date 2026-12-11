@@ -31,10 +31,10 @@ const pillars = [
     accentIcon: Film,
     route: "/gallery",
     color: "#76B900",
-    mediaImage: "/images/0f6a59c61160c0369b02a9eb93977763.jpg",
+    mediaImage: "/images/pillar-create-cinema.jpg",
     mediaBadge: "4K Cinema & Film Studio",
     mediaHeadline: "Heirloom Stories Captured with Artistic Soul",
-    objectPosition: "center 28%",
+    objectPosition: "center 25%",
   },
   {
     id: "innovate",
@@ -53,10 +53,10 @@ const pillars = [
     accentIcon: Sparkles,
     route: "/services",
     color: "#76B900",
-    mediaImage: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&auto=format&fit=crop&q=85",
+    mediaImage: "/images/pillar-innovate-tech.jpg",
     mediaBadge: "Full-Stack Technology & SEO",
     mediaHeadline: "High-Performance Modern Web Systems",
-    objectPosition: "center 30%",
+    objectPosition: "center 45%",
   },
   {
     id: "connect",
@@ -75,10 +75,10 @@ const pillars = [
     accentIcon: Handshake,
     route: "/contact",
     color: "#76B900",
-    mediaImage: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&auto=format&fit=crop&q=85",
+    mediaImage: "/images/pillar-connect-ecosystem.jpg",
     mediaBadge: "Creative Consultation & Partnerships",
     mediaHeadline: "Connecting Passion, Vision & Community",
-    objectPosition: "center 25%",
+    objectPosition: "center 30%",
   },
 ];
 
@@ -210,11 +210,11 @@ const ThreePillarsSection = () => {
 
           {/* HORIZONTAL SLIDING TRACK: Containers slide smoothly to the side as you scroll */}
           <div className="pillars-slider-track" ref={sliderRef}>
-            {pillars.map((pillar, idx) => (
+            {pillars.map((pillar) => (
               <div key={pillar.id} className="pillars-card-shell">
                 {/* Left Column: Interactive Content Tabs */}
                 <div className="pillar-left-panel">
-                  {/* Step Navigation Pills & Status */}
+                  {/* Step Navigation Pills */}
                   <div className="pillar-pills-row">
                     <div className="pillar-pills-group">
                       {pillars.map((p, pIdx) => (
@@ -231,9 +231,6 @@ const ThreePillarsSection = () => {
                         </button>
                       ))}
                     </div>
-                    <span className="pillar-scroll-hint">
-                      0{idx + 1} / 03
-                    </span>
                   </div>
 
                   {/* Pillar Card Content */}
@@ -289,6 +286,7 @@ const ThreePillarsSection = () => {
                     <img
                       src={pillar.mediaImage}
                       alt={pillar.name}
+                      decoding="async"
                       className="pillar-media-img"
                       style={{ objectPosition: pillar.objectPosition || "center center" }}
                     />
@@ -316,6 +314,7 @@ const ThreePillarsSection = () => {
               <img
                 src={pillar.mediaImage}
                 alt={pillar.name}
+                decoding="async"
                 className="w-full h-full object-cover"
                 style={{ objectPosition: pillar.objectPosition || "center center" }}
               />

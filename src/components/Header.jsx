@@ -227,13 +227,23 @@ const Header = () => {
 
               {/* Quick Actions in Mobile Drawer */}
               <div className="pt-2 grid grid-cols-2 gap-2">
-                <NavLink
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
-                >
-                  Sign In
-                </NavLink>
+                {localStorage.getItem("token") ? (
+                  <NavLink
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
+                  >
+                    Dashboard
+                  </NavLink>
+                ) : (
+                  <NavLink
+                    to="/login"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
+                  >
+                    Sign In
+                  </NavLink>
+                )}
                 <NavLink
                   to="/contact"
                   onClick={() => setOpen(false)}

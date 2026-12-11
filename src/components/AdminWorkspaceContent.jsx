@@ -190,8 +190,12 @@ const AdminWorkspaceContent = ({
   const { adminCategories, adminTopCategory } = useMemo(() => {
     const counts = {};
     adminBookings.forEach(b => {
-      const cat = (b.eventType || b.category || "other").toLowerCase();
-      counts[cat] = (counts[cat] || 0) + 1;
+      const raw = `${b.eventType || ""} ${b.category || ""}`.toLowerCase();
+      let bucket = "other";
+      if (raw.includes("pre-wedding") || raw.includes("pre wedding")) bucket = "pre-wedding";
+      else if (raw.includes("wedding") || raw.includes("engagement") || raw.includes("roka") || raw.includes("haldi")) bucket = "wedding";
+      else if (raw.includes("commercial") || raw.includes("fashion") || raw.includes("brand") || raw.includes("product") || raw.includes("corporate") || raw.includes("digital")) bucket = "commercial";
+      counts[bucket] = (counts[bucket] || 0) + 1;
     });
     const total = adminBookings.length;
     const config = [
@@ -451,7 +455,7 @@ const AdminWorkspaceContent = ({
 
                 {/* Floating Category Tag */}
                 <div className="mt-3 px-3 py-1.5 rounded-xl bg-black dark:bg-[#1A1614] border border-[#333] text-center shadow-lg">
-                  <p className="text-[9px] uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] font-bold">Top Category</p>
+                  <p className="text-[9px] uppercase tracking-wider text-neutral-300 font-bold">Top Category</p>
                   <p className="text-xs font-black text-white">
                     {adminTopCategory.label} &bull; {adminTopCategory.percentage}%
                   </p>
@@ -1564,7 +1568,7 @@ const AdminWorkspaceContent = ({
       {/* VIEW 8: ADMIN PAYMENTS, ADVANCE ESCROW & CREATOR PAYOUT LEDGER */}
       {/* ========================================================================= */}
       {activeMenu === "admin-payments" && (
-        <main className="space-y-6">
+        <main className="p-6 md:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-black text-black dark:text-white flex items-center gap-2">

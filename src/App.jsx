@@ -9,8 +9,6 @@ import ToastContainer from "./components/ToastContainer";
 import Lenis from "lenis";
 import "./App.css";
 
-import Practice from "./pages/Practice";
-
 // Lazy loaded page components for optimal initial bundle sizes
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
@@ -173,7 +171,6 @@ const AppContent = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
-              <Route path="/practice" element={<Practice />} /> 
               <Route path="/services" element={<Services />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/contact" element={<Contact />} />
@@ -181,6 +178,7 @@ const AppContent = () => {
               <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
               <Route path="/dashboard" element={<UserDashboard />} />
               <Route path="/gigs" element={<UserDashboard />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </main>

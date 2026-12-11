@@ -292,19 +292,58 @@ const UserDashboard = () => {
     fetchServices();
   }, []);
 
+  const calculatePackagePrice = (service, duration) => {
+    if (!service) return 0;
+    const basePrice = Number(service.price || 0);
+    const cat = (service.category || "photography").toLowerCase();
+    const isShootCategory = cat === "photography" || cat === "videography";
+    if (!isShootCategory || !duration || duration === "Custom") return basePrice;
+
+    const getDurationMultiplier = (dur) => {
+      if (dur === "2 Days") return 1.6;
+      if (dur === "3 Days") return 2.2;
+      return 1;
+    };
+
+    const baseMultiplier = getDurationMultiplier(service.duration);
+    const targetMultiplier = getDurationMultiplier(duration);
+    return Math.max(basePrice, Math.round(basePrice * (targetMultiplier / baseMultiplier)));
+  };
+
   const handleServiceChange = (serviceName) => {
     const matched = catalogServices.find((s) => s.name === serviceName);
     if (matched) {
       setSelectedCatalogService(matched);
-      setPostFormData((prev) => ({
-        ...prev,
-        eventType: matched.name,
-        budget: matched.price || prev.budget,
-        eventDuration: matched.duration || prev.eventDuration
-      }));
+      setPostFormData((prev) => {
+        const nextDuration = matched.duration || prev.eventDuration;
+        const nextBudget =
+          nextDuration === "Custom"
+            ? prev.budget
+            : calculatePackagePrice(matched, nextDuration) || prev.budget;
+        return {
+          ...prev,
+          eventType: matched.name,
+          budget: nextBudget,
+          eventDuration: nextDuration
+        };
+      });
     } else {
       setPostFormData((prev) => ({ ...prev, eventType: serviceName }));
     }
+  };
+
+  const handleDurationChange = (nextDuration) => {
+    setPostFormData((prev) => {
+      const nextBudget =
+        nextDuration !== "Custom" && selectedCatalogService
+          ? calculatePackagePrice(selectedCatalogService, nextDuration)
+          : prev.budget;
+      return {
+        ...prev,
+        eventDuration: nextDuration,
+        budget: nextBudget
+      };
+    });
   };
 
   const isUnderBudget = Boolean(
@@ -723,6 +762,18 @@ const UserDashboard = () => {
     });
   };
 
+  // Sync saved payout profile when user loads
+  useEffect(() => {
+    if (user?.payoutDetails) {
+      setPayoutProfile({
+        upiId: user.payoutDetails.upiId || "",
+        accountHolderName: user.payoutDetails.accountHolderName || "",
+        accountNumber: user.payoutDetails.accountNumber || "",
+        ifscCode: user.payoutDetails.ifscCode || ""
+      });
+    }
+  }, [user]);
+
   // Authentication check & Initial Mode setup
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -737,11 +788,12 @@ const UserDashboard = () => {
       const parsedUser = JSON.parse(userStr);
       setUser(parsedUser);
 
-      // Set initial mode
+      // Set initial mode with role enforcement
       const params = new URLSearchParams(window.location.search);
       const urlMode = params.get("mode");
+      const isUserAdmin = parsedUser.role === "admin";
 
-      if (urlMode === "admin" || (parsedUser.role === "admin" && !urlMode)) {
+      if (isUserAdmin && (urlMode === "admin" || !urlMode)) {
         setDashboardMode("admin");
         setActiveMenu("admin-overview");
         loadAdminData();
@@ -759,9 +811,19 @@ const UserDashboard = () => {
         setActiveMenu("dashboard");
       }
 
-      if (parsedUser.role === "admin") {
+      if (isUserAdmin) {
         loadAdminData();
       }
+
+      // Refresh latest user profile (e.g. payoutDetails / earnings) in background
+      authService.getMe()
+        .then((meRes) => {
+          if (meRes?.data) {
+            setUser(meRes.data);
+            localStorage.setItem("user", JSON.stringify(meRes.data));
+          }
+        })
+        .catch(() => {});
     } catch {
       navigate("/login");
     }
@@ -771,7 +833,8 @@ const UserDashboard = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const urlMode = params.get("mode");
-    if (urlMode === "admin") {
+    if (!user) return;
+    if (urlMode === "admin" && user.role === "admin") {
       setDashboardMode("admin");
       setActiveMenu("admin-overview");
       loadAdminData();
@@ -782,7 +845,7 @@ const UserDashboard = () => {
       setDashboardMode("creator");
       setActiveMenu("dashboard");
     }
-  }, [location.search]);
+  }, [location.search, user]);
 
   // Mode Switcher Handler (Unified across Admin, Client, and Creator)
   const handleSwitchMode = (mode) => {
@@ -790,6 +853,7 @@ const UserDashboard = () => {
       return;
     }
     setDashboardMode(mode);
+    setMobileSidebarOpen(false);
     if (mode === "admin") {
       setActiveMenu("admin-overview");
       loadAdminData();
@@ -918,9 +982,10 @@ const UserDashboard = () => {
   // Handle Complete Order (Credits earnings)
   const handleCompleteOrder = async (orderId) => {
     try {
-      await bookingService.completeOrder(orderId);
-      setSuccessMsg("Order marked completed! Payout has been credited to take-home earnings.");
+      const res = await bookingService.completeOrder(orderId);
+      setSuccessMsg(res?.message || "Order marked completed! Payout has been credited.");
       loadDashboardData();
+      if (user?.role === "admin") loadAdminData();
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.message || "Failed to complete order.");
@@ -966,8 +1031,14 @@ const UserDashboard = () => {
     }
 
     try {
+      const isCustom = postFormData.eventDuration === "Custom" || !selectedCatalogService;
+      const finalBudget = isCustom
+        ? Number(postFormData.budget)
+        : calculatePackagePrice(selectedCatalogService, postFormData.eventDuration);
+
       await bookingService.postMarketplaceOrder({
         ...postFormData,
+        budget: finalBudget,
         category: selectedCatalogService?.category || "photography",
         service: selectedCatalogService?._id || undefined,
         customerName: user?.name,
@@ -976,19 +1047,26 @@ const UserDashboard = () => {
       });
 
       setSuccessMsg("Booking request submitted successfully! Creaonnect studio admin will review details and coordinate professional execution shortly.");
+      const resetService = catalogServices.find((s) => s.name.toLowerCase().includes("pre-wedding")) || catalogServices[0] || null;
+      setSelectedCatalogService(resetService);
       setPostFormData({
         title: "",
-        eventType: catalogServices[0]?.name || "Pre-Wedding Shoot",
+        eventType: resetService?.name || "Pre-Wedding Shoot",
         eventDate: "",
         eventLocation: "",
-        eventDuration: "Full Day",
+        eventDuration: resetService?.duration || "Full Day",
         guestCount: 2,
-        budget: catalogServices[0]?.price || 25000,
+        budget: resetService?.price || 25000,
         expiryHours: 24,
         message: ""
       });
       setShowPostModal(false);
-      setActiveMenu("my-orders"); // Switch to Client Orders (Posted) to view the new order
+      if (user?.role === "admin" || dashboardMode === "client") {
+        if (dashboardMode !== "client" && user?.role === "admin") {
+          setDashboardMode("client");
+        }
+        setActiveMenu("my-orders");
+      }
       loadDashboardData();
     } catch (err) {
       console.error(err);
@@ -1000,13 +1078,20 @@ const UserDashboard = () => {
 
   // Pre-fill Package for Instant 1-Click Booking
   const handlePreFillPackage = (title, category, budget, loc = "Lonavala / Alibaug") => {
-    setPostFormData({
-      ...postFormData,
+    const matched = catalogServices.find(
+      (s) =>
+        s.name.toLowerCase().includes(category.toLowerCase()) ||
+        (s.category || "").toLowerCase() === category.toLowerCase()
+    ) || null;
+    setSelectedCatalogService(null);
+    setPostFormData((prev) => ({
+      ...prev,
       title,
-      eventType: category,
+      eventType: matched ? matched.name : category,
+      eventDuration: "Custom",
       budget,
       eventLocation: loc
-    });
+    }));
     setShowPostModal(true);
   };
 
@@ -1083,8 +1168,14 @@ const UserDashboard = () => {
   const { dynamicCategories, topCategory } = useMemo(() => {
     const counts = {};
     allKnownOrders.forEach(o => {
-      const cat = (o.eventType || "other").toLowerCase();
-      counts[cat] = (counts[cat] || 0) + 1;
+      const raw = `${o.eventType || ""} ${o.category || ""}`.toLowerCase();
+      let bucket = "event";
+      if (raw.includes("pre-wedding") || raw.includes("pre wedding")) bucket = "pre-wedding";
+      else if (raw.includes("wedding") || raw.includes("engagement") || raw.includes("roka") || raw.includes("haldi")) bucket = "wedding";
+      else if (raw.includes("drone") || raw.includes("reel") || raw.includes("video") || raw.includes("cinema") || raw.includes("film")) bucket = "cinematography";
+      else if (raw.includes("fashion") || raw.includes("brand") || raw.includes("product") || raw.includes("corporate") || raw.includes("commercial") || raw.includes("digital")) bucket = "commercial";
+      else if (raw.includes("portrait") || raw.includes("maternity") || raw.includes("baby")) bucket = "portrait";
+      counts[bucket] = (counts[bucket] || 0) + 1;
     });
 
     const total = allKnownOrders.length;
@@ -1171,7 +1262,11 @@ const UserDashboard = () => {
   const filteredAvailableOrders = useMemo(() => {
     let list = [...availableOrders];
     if (filterCategory !== "all") {
-      list = list.filter(o => o.eventType === filterCategory);
+      const target = filterCategory.toLowerCase();
+      list = list.filter(o =>
+        (o.eventType || "").toLowerCase().includes(target) ||
+        (o.category || "").toLowerCase().includes(target)
+      );
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -1361,7 +1456,7 @@ const UserDashboard = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-overview")}
+                  onClick={() => { setActiveMenu("admin-overview"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-overview"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1376,7 +1471,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-bookings")}
+                  onClick={() => { setActiveMenu("admin-bookings"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-bookings"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1396,7 +1491,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-leads")}
+                  onClick={() => { setActiveMenu("admin-leads"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-leads"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1416,7 +1511,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-tasks")}
+                  onClick={() => { setActiveMenu("admin-tasks"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-tasks"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1436,7 +1531,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-staff")}
+                  onClick={() => { setActiveMenu("admin-staff"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-staff"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1452,7 +1547,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-cms")}
+                  onClick={() => { setActiveMenu("admin-cms"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-cms"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1467,7 +1562,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-services")}
+                  onClick={() => { setActiveMenu("admin-services"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-services"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1483,7 +1578,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-marketplace")}
+                  onClick={() => { setActiveMenu("admin-marketplace"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-marketplace"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -1499,7 +1594,7 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-payments")}
+                  onClick={() => { setActiveMenu("admin-payments"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-payments"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
@@ -2174,7 +2269,7 @@ const UserDashboard = () => {
                     }}
                     className="absolute -top-1 -right-2 bg-black text-white p-2.5 rounded-xl shadow-xl text-[11px] z-10 border border-[#333]"
                   >
-                    <div className="text-[#334155] dark:text-[#94A3B8] text-[9px] uppercase tracking-wider">Top Category</div>
+                    <div className="text-neutral-300 text-[9px] uppercase tracking-wider font-semibold">Top Category</div>
                     <div className="font-bold">{topCategory.label}</div>
                     <div className="font-extrabold text-[#76B900] text-xs">
                       {allKnownOrders.length > 0 ? `${topCategory.percentage}% of Shoots` : "0 Shoots"}
@@ -2988,6 +3083,15 @@ const UserDashboard = () => {
                         <div className="mt-4 w-full h-10 bg-[#F1F5F9] dark:bg-[#221B17] text-[#1F2937] dark:text-[#94A3B8] text-xs font-bold rounded flex items-center justify-center border border-[#E2E8F0] dark:border-[#333]">
                           Posted by You (Your Shoot)
                         </div>
+                      ) : dashboardMode === "client" ? (
+                        <button
+                          type="button"
+                          onClick={() => handlePreFillPackage(`Similar to: ${order.title}`, order.category || "photography", clientBudget, order.eventLocation || "Thane / Mumbai")}
+                          className="mt-4 w-full h-10 bg-[#76B900]/15 hover:bg-[#76B900] text-black dark:text-[#76B900] hover:text-black text-xs font-black rounded flex items-center justify-center gap-1.5 border border-[#76B900]/30 transition-all"
+                        >
+                          <PlusCircle size={13} />
+                          <span>Book Similar Service</span>
+                        </button>
                       ) : (
                         <div className="mt-4 space-y-2">
                           <div className="grid grid-cols-2 gap-2">
@@ -3572,7 +3676,20 @@ const UserDashboard = () => {
                       )}
 
                       <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
-                        {isOpen ? (
+                        {isPendingLaunch ? (
+                          <>
+                            <span className="text-[11px] text-[#334155] dark:text-[#94A3B8]">
+                              Requested {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelOrder(order._id)}
+                              className="px-3 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold"
+                            >
+                              Cancel Request
+                            </button>
+                          </>
+                        ) : isOpen ? (
                           <>
                             <OrderCountdown expiresAt={order.expiresAt} />
                             <button
@@ -4072,7 +4189,7 @@ const UserDashboard = () => {
                                 <select
                                   className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
                                   value={postFormData.eventDuration}
-                                  onChange={(e) => setPostFormData({ ...postFormData, eventDuration: e.target.value })}
+                                  onChange={(e) => handleDurationChange(e.target.value)}
                                 >
                                   <option value="Half Day">Half Day (4-5 hrs)</option>
                                   <option value="Full Day">Full Day (8-10 hrs)</option>
@@ -4126,72 +4243,128 @@ const UserDashboard = () => {
                             </div>
                           </div>
 
-                          {/* Right Column: Pricing Transparency & Studio Assurance */}
+                          {/* Right Column: Fixed Package Price, Payment Milestones & Studio Assurance */}
                           <div className="space-y-3.5 md:pl-6">
-                            {/* Budget & Live Catalog Reference */}
-                            <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white">
-                                  Your Estimated Budget (₹ INR) <span className="text-red-500">*</span>
-                                </label>
-                                {selectedCatalogService && (
-                                  <span className="text-[10px] font-black text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/25 flex items-center gap-1">
-                                    <Tag size={10} />
-                                    <span>Standard: ₹{(selectedCatalogService.price || 0).toLocaleString()}</span>
-                                  </span>
-                                )}
-                              </div>
+                            {(() => {
+                              const isCustomScope = postFormData.eventDuration === "Custom" || !selectedCatalogService;
+                              const baseCatalogPrice = Number(selectedCatalogService?.price || 0);
+                              const activePrice = isCustomScope
+                                ? Number(postFormData.budget) || 0
+                                : calculatePackagePrice(selectedCatalogService, postFormData.eventDuration);
+                              const isMultiDayScaled = !isCustomScope && activePrice > baseCatalogPrice;
+                              const estAdvance = Math.round(activePrice * 0.3);
+                              const estBalance = Math.max(0, activePrice - estAdvance);
 
-                              <div className="relative">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">
-                                  ₹
-                                </span>
-                                <input
-                                  type="number"
-                                  min="500"
-                                  step="500"
-                                  placeholder="15000"
-                                  className={`w-full h-10 pl-7 pr-3 rounded-xl border bg-white dark:bg-[#1F1A17] text-xs font-bold text-[#1E1B4B] dark:text-white outline-none transition-colors ${
-                                    isUnderBudget
-                                      ? "border-amber-500 focus:border-amber-500 text-amber-600 dark:text-amber-400"
-                                      : "border-[#CBD5E1] dark:border-[#382C24] focus:border-[#76B900]"
-                                  }`}
-                                  value={postFormData.budget}
-                                  onChange={(e) => setPostFormData({ ...postFormData, budget: e.target.value })}
-                                  required
-                                />
-                              </div>
+                              return (
+                                <>
+                                  <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white">
+                                        {isCustomScope ? "Target Budget (₹ INR)" : "Package Price (₹ INR)"} <span className="text-red-500">*</span>
+                                      </label>
+                                      {selectedCatalogService && (
+                                        <span className="text-[10px] font-black text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/25 flex items-center gap-1">
+                                          {isCustomScope ? <Tag size={10} /> : <Lock size={10} />}
+                                          <span>
+                                            {isCustomScope
+                                              ? `Min: ₹${(selectedCatalogService.minPrice || 0).toLocaleString()}`
+                                              : isMultiDayScaled
+                                                ? `Fixed • ${postFormData.eventDuration}`
+                                                : "Fixed Studio Rate"}
+                                          </span>
+                                        </span>
+                                      )}
+                                    </div>
 
-                              {/* Under-Budget Warning Guardrail */}
-                              {isUnderBudget && selectedCatalogService && (
-                                <div className="mt-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 leading-snug">
-                                  <AlertCircle size={13} className="shrink-0 text-amber-500" />
-                                  <span>
-                                    Minimum standard price is ₹{(selectedCatalogService.minPrice || 0).toLocaleString()} to cover verified creator rates and gear.
-                                  </span>
-                                </div>
-                              )}
-                            </div>
+                                    <div className="relative">
+                                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">
+                                        ₹
+                                      </span>
+                                      <input
+                                        type="number"
+                                        min="500"
+                                        step="500"
+                                        placeholder="15000"
+                                        disabled={!isCustomScope}
+                                        readOnly={!isCustomScope}
+                                        className={`w-full h-10 pl-7 pr-9 rounded-xl border text-xs font-bold outline-none transition-colors ${
+                                          !isCustomScope
+                                            ? "bg-[#F1F5F9] dark:bg-[#161311] border-[#CBD5E1] dark:border-[#2D2825] text-[#1E1B4B] dark:text-white cursor-not-allowed opacity-90"
+                                            : isUnderBudget
+                                              ? "bg-white dark:bg-[#1F1A17] border-amber-500 focus:border-amber-500 text-amber-600 dark:text-amber-400"
+                                              : "bg-white dark:bg-[#1F1A17] border-[#CBD5E1] dark:border-[#382C24] text-[#1E1B4B] dark:text-white focus:border-[#76B900]"
+                                        }`}
+                                        value={isCustomScope ? postFormData.budget : activePrice}
+                                        onChange={(e) => {
+                                          if (isCustomScope) {
+                                            setPostFormData({ ...postFormData, budget: e.target.value });
+                                          }
+                                        }}
+                                        required
+                                      />
+                                      {!isCustomScope && (
+                                        <Lock
+                                          size={13}
+                                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#334155] dark:text-[#94A3B8]"
+                                        />
+                                      )}
+                                    </div>
 
-                            {/* Transparent Service Package Summary */}
-                            <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#2D2825] rounded-xl space-y-2 text-xs">
-                              <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
-                                <span>Selected Service:</span>
-                                <span className="font-bold text-[#1E1B4B] dark:text-white truncate max-w-[190px]">
-                                  {postFormData.eventType}
-                                </span>
-                              </div>
-                              <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
-                                <span>Catalog Standard Price:</span>
-                                <span className="font-semibold text-[#1E1B4B] dark:text-white">
-                                  ₹{(selectedCatalogService?.price || Number(postFormData.budget) || 0).toLocaleString()}
-                                </span>
-                              </div>
-                              <div className="flex justify-between items-center font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5">
-                                <span>Your Proposed Budget:</span>
-                                <span className="text-sm">₹{(Number(postFormData.budget) || 0).toLocaleString()}</span>
-                              </div>
-                            </div>
+                                    {!isCustomScope && (
+                                      <p className="mt-1 text-[11px] text-[#334155] dark:text-[#94A3B8]">
+                                        {isMultiDayScaled ? (
+                                          <>
+                                            Includes multi-day coverage scaling ({postFormData.eventDuration}) from base ₹{baseCatalogPrice.toLocaleString()}. Select{" "}
+                                            <strong className="text-[#1E1B4B] dark:text-white">Custom Scope</strong> for bespoke budgets.
+                                          </>
+                                        ) : (
+                                          <>
+                                            Standard price is auto-set from the Studio Master. Select{" "}
+                                            <strong className="text-[#1E1B4B] dark:text-white">Custom Scope</strong> under Duration for custom budgets.
+                                          </>
+                                        )}
+                                      </p>
+                                    )}
+
+                                    {/* Under-Budget Warning Guardrail (Custom Scope) */}
+                                    {isCustomScope && isUnderBudget && selectedCatalogService && (
+                                      <div className="mt-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 leading-snug">
+                                        <AlertCircle size={13} className="shrink-0 text-amber-500" />
+                                        <span>
+                                          Minimum standard price is ₹{(selectedCatalogService.minPrice || 0).toLocaleString()} to cover verified creator rates and gear.
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Payment Milestone Preview */}
+                                  <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#2D2825] rounded-xl space-y-2 text-xs">
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Selected Service:</span>
+                                      <span className="font-bold text-[#1E1B4B] dark:text-white truncate max-w-[190px]">
+                                        {postFormData.eventType}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Booking Advance (30% on Approval):</span>
+                                      <span className="font-bold text-[#76B900]">
+                                        ₹{estAdvance.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Balance Due on Delivery (70%):</span>
+                                      <span className="font-semibold text-[#1E1B4B] dark:text-white">
+                                        ₹{estBalance.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5">
+                                      <span>Total Package Price:</span>
+                                      <span className="text-sm">₹{activePrice.toLocaleString()}</span>
+                                    </div>
+                                  </div>
+                                </>
+                              );
+                            })()}
 
                             {/* Creaonnect Managed Studio Guarantee Card */}
                             <div className="p-3.5 bg-[#76B900]/5 dark:bg-[#76B900]/10 border border-[#76B900]/25 rounded-xl space-y-2 text-xs">

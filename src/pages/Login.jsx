@@ -9,7 +9,8 @@ const Login = () => {
   const searchParams = new URLSearchParams(location.search);
   const modeParam = searchParams.get("mode");
 
-  const [isRegister, setIsRegister] = useState(modeParam ? true : false);
+  const isRegisterModeParam = ["client", "freelancer", "creator", "register"].includes(modeParam);
+  const [isRegister, setIsRegister] = useState(isRegisterModeParam);
   const [role, setRole] = useState(modeParam === "client" ? "client" : "freelancer"); // "freelancer" or "client"
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

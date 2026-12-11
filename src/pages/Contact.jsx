@@ -155,22 +155,29 @@ const Contact = () => {
                     setIsSubmitting(true);
                     
                     try {
-                      const leadData = {
-                        name: form.name,
-                        phone: form.phone,
-                        email: form.email || '',
+                      const snapshot = {
+                        name: form.name.trim(),
+                        phone: form.phone.trim(),
                         service: form.service,
-                        preferredDate: form.date,
-                        message: form.message,
+                        date: form.date,
+                        message: form.message.trim(),
+                      };
+
+                      const leadData = {
+                        name: snapshot.name,
+                        phone: snapshot.phone,
+                        service: snapshot.service || "General Inquiry",
+                        preferredDate: snapshot.date || undefined,
+                        message: snapshot.message,
                         source: 'website',
                         status: 'new'
                       };
                       
                       await leadService.createLead(leadData);
                       setSubmittedData({
-                        name: form.name,
-                        phone: form.phone,
-                        service: form.service || "our services"
+                        name: snapshot.name,
+                        phone: snapshot.phone,
+                        service: snapshot.service || "our services"
                       });
                       setSuccessMessage("Thank you for your enquiry!");
                       setForm({
@@ -184,20 +191,20 @@ const Contact = () => {
                       const base = "https://wa.me/918830331309?text=";
                       const lines = [
                         "New enquiry from CREAONNECT website:",
-                        `Name: ${form.name}`,
-                        `Mobile: ${form.phone}`,
-                        form.service ? `Interested in: ${form.service}` : "",
-                        form.date ? `Preferred date: ${form.date}` : "",
-                        form.message ? `Message: ${form.message}` : "",
+                        `Name: ${snapshot.name}`,
+                        `Mobile: ${snapshot.phone}`,
+                        snapshot.service ? `Interested in: ${snapshot.service}` : "",
+                        snapshot.date ? `Preferred date: ${snapshot.date}` : "",
+                        snapshot.message ? `Message: ${snapshot.message}` : "",
                       ]
                         .filter(Boolean)
                         .join("%0A");
                       const url = base + lines;
                       if (typeof window !== "undefined") {
-                        window.open(url, "_blank");
+                        window.open(url, "_blank", "noopener,noreferrer");
                       }
                     } catch (err) {
-                      setError("Failed to submit enquiry. Please contact us directly.");
+                      setError(err.response?.data?.message || "Failed to submit enquiry. Please contact us directly.");
                     } finally {
                       setIsSubmitting(false);
                     }

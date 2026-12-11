@@ -167,7 +167,10 @@ const AdminServicesMaster = () => {
   // Filtered Services
   const filteredServices = services.filter((srv) => {
     const matchesCategory =
-      selectedCategory === "all" || srv.category === selectedCategory;
+      selectedCategory === "all" ||
+      (selectedCategory === "digital"
+        ? srv.category === "digital" || srv.category === "printing"
+        : srv.category === selectedCategory);
     const matchesSearch =
       srv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (srv.description && srv.description.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -189,7 +192,7 @@ const AdminServicesMaster = () => {
   // Quick stats
   const photoCount = services.filter((s) => s.category === "photography").length;
   const videoCount = services.filter((s) => s.category === "videography").length;
-  const digitalCount = services.filter((s) => s.category === "digital").length;
+  const digitalCount = services.filter((s) => s.category === "digital" || s.category === "printing").length;
   const avgPrice = services.length
     ? Math.round(services.reduce((acc, s) => acc + (s.price || 0), 0) / services.length)
     : 0;
@@ -309,7 +312,7 @@ const AdminServicesMaster = () => {
             { id: "all", label: `All (${services.length})` },
             { id: "photography", label: `Photography (${photoCount})` },
             { id: "videography", label: `Videography (${videoCount})` },
-            { id: "digital", label: `Digital & Design (${digitalCount})` }
+            { id: "digital", label: `Digital & Print (${digitalCount})` }
           ].map((cat) => (
             <button
               key={cat.id}
