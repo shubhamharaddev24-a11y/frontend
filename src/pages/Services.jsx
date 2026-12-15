@@ -21,7 +21,7 @@ const DIVISIONS = [
       "Quiet glances caught in golden-hour light. 4K wedding cinema films, outdoor pre-weddings & heirloom portraits calibrated for timeless keepsakes.",
     tagline: "4K Cinematic Wedding Films & Heritage Portraiture",
     description:
-      "Preserving human emotion through 4K ProRes cinema cameras, aerial drone footage, and heirloom DaVinci color grading for weddings and family milestones.",
+      "Preserving real emotions through 4K wedding cameras, aerial drone footage, and natural color editing for weddings and family celebrations.",
     image: "/images/pillar-create-cinema.jpg",
     objectPosition: "center 22%",
     imageAlt: "Maharashtrian wedding couple in emerald silk walking under warm palace arches",
@@ -46,7 +46,7 @@ const DIVISIONS = [
       "Textured handmade papers, traditional Marathi Lagna-Patrika gold foil & commanding brand identity built with editorial restraint.",
     tagline: "High-Impact Print Media, Flex & Brand Identity",
     description:
-      "Visual identity systems, rally flex banners, traditional Marathi stationery, and corporate packaging designed with clean hierarchy and CMYK print precision.",
+      "Clean logos, event flex banners, traditional Marathi invitation stationery, and shop packaging ready for crisp printing.",
     image: "/images/service-design-atelier.jpg",
     objectPosition: "center center",
     imageAlt: "Luxury wedding invitation cotton cards with wax seal and swatches on basalt stone",
@@ -66,24 +66,24 @@ const DIVISIONS = [
     pillar: "INNOVATE",
     number: "03",
     categoryMatch: ["digital"],
-    title: "Web Development Division",
+    title: "Business Websites & Online Portals",
     poeticSummary:
-      "Fast, quiet software architecture. Custom MERN stack business platforms, interactive wedding RSVP portals & high-converting landing systems.",
-    tagline: "Custom MERN Stack Web Platforms & Digital Portals",
+      "Fast, mobile-friendly websites for shops and companies, interactive wedding invite pages, and custom online booking systems.",
+    tagline: "Custom Business Websites & Digital Invite Portals",
     description:
-      "Modern full-stack web architectures engineered for sub-second loading speeds, clean user journeys, and automated booking workflows.",
+      "Clean websites built so customers can quickly view your services, find your location on Google Maps, and enquire or book on WhatsApp.",
     image: "/images/pillar-innovate-tech.jpg",
     objectPosition: "center 45%",
-    imageAlt: "Dark luxury walnut engineering workstation with ultrawide UI monitor and cinema camera",
+    imageAlt: "Dark studio workspace with monitor showing custom website layout and camera",
     features: [
-      "Custom MongoDB, Express, React & Node web platforms",
-      "Corporate websites & high-converting service funnels",
-      "Interactive digital wedding invitations with Maps & RSVP",
-      "UPI / Razorpay checkout integration & admin portals",
-      "Core Web Vitals speed tuning & cloud Vercel deployment",
-      "Ongoing maintenance, backups & security hardening"
+      "Custom websites for businesses, shops, schools & clinics",
+      "Fast mobile-friendly pages built to convert visitors into calls",
+      "Digital wedding invitation web pages with Google Maps & RSVP",
+      "Online UPI / card payment integration & admin dashboards",
+      "Domain name, hosting setup & speed optimization included",
+      "Ongoing updates, backups & friendly local support"
     ],
-    ctaText: "Commission Web Project",
+    ctaText: "Book Website Project",
     ctaLink: "/dashboard?mode=client"
   },
   {
@@ -91,22 +91,22 @@ const DIVISIONS = [
     pillar: "INNOVATE",
     number: "04",
     categoryMatch: ["digital", "videography"],
-    title: "Digital Marketing & Local SEO",
+    title: "Google Maps & Social Media Promotion",
     poeticSummary:
-      "Cinematic studio Reels paired with #1 Google Map Pack ranking—turning neighborhood searches into steady studio enquiries.",
-    tagline: "#1 Google Search Pack & Reels Growth Campaigns",
+      "Engaging promotional Reels paired with top Google Maps visibility—turning nearby mobile searches into daily shop calls.",
+    tagline: "Google Map Visibility & Promotional Video Reels",
     description:
-      "Targeted short-form production and local SEO engineering tailored to establish market authority across Thane, Murbad, and Mumbai.",
+      "Short promotional videos and Google search setup designed to help businesses across Murbad, Thane, and Mumbai get more walk-ins and calls.",
     image: "/images/service-reels-cinema.jpg",
     objectPosition: "center 20%",
-    imageAlt: "Cinematographer and director operating a 4K gimbal camera rig in a lit fashion studio",
+    imageAlt: "Cinematographer and director operating a 4K gimbal camera rig in a lit studio",
     features: [
-      "Google Business Profile #1 Local Map Pack ranking",
-      "On-page & regional SEO search growth campaigns",
-      "High-retention Instagram Reels & YouTube Shorts shoots",
-      "Precision Meta & Google search ad campaign funnels",
-      "Automated WhatsApp lead routing workflows",
-      "Reputation & verified client review growth"
+      "Google Business & Map setup so nearby customers find you first",
+      "Higher visibility when customers search on Google",
+      "Short Instagram Reels & YouTube Shorts shoots for your brand",
+      "Targeted Facebook, Instagram & Google local ads",
+      "Direct WhatsApp inquiry button & lead follow-up setup",
+      "Authentic customer review growth for local trust"
     ],
     ctaText: "Start Growth Campaign",
     ctaLink: "/contact"
@@ -144,20 +144,20 @@ const DIVISIONS = [
     categoryMatch: ["photography", "videography"],
     title: "Verified Creator Network",
     poeticSummary:
-      "Curated studio assignments for vetted cinematographers, photographers & drone pilots—with custom quotations and escrow payouts.",
-    tagline: "Studio-Supervised Assignments & Guaranteed Escrow",
+      "Real shoot opportunities for skilled photographers, videographers & drone operators—send your price quote and get guaranteed payout.",
+    tagline: "Studio-Verified Shoot Jobs & Guaranteed Payouts",
     description:
-      "Every opportunity is screened by CREAONNECT Admin first. Approved creators submit competitive quotes, maintain client privacy, and earn reliably on delivery.",
+      "Every booking is reviewed by CREAONNECT first. Approved creators view real requirements, quote their own price, keep client privacy safe, and get paid reliably on completion.",
     image: "/images/hero-creator-camera.jpg",
     objectPosition: "center center",
     imageAlt: "Matte black cinema camera and prime lenses resting on dark slate surface",
     features: [
-      "Admin-vetted client bookings with locked advance escrow",
-      "Submit custom payout quotations & camera gear details",
-      "Customer contact details protected until confirmation",
-      "Transparent milestone settlements via UPI / Bank UTR",
-      "Zero unsolicited spam leads or race-to-the-bottom fees",
-      "Open to verified creators across Thane, Mumbai & Pune"
+      "Studio-verified bookings with safe locked customer payment",
+      "Submit your own price quote & camera/lens gear details",
+      "Customer phone numbers kept private until order confirmation",
+      "Direct, clear payments sent via UPI or Bank transfer",
+      "No spam leads or unpaid trial work",
+      "Open to skilled creators across Thane, Murbad, Mumbai & Pune"
     ],
     ctaText: "Join Creator Network",
     ctaLink: "/login?mode=creator"
@@ -280,7 +280,7 @@ const Services = () => {
             transition={{ duration: 0.55, delay: 0.26 }}
             className="text-xs sm:text-sm text-neutral-200 font-light max-w-lg mx-auto leading-relaxed"
           >
-            Bespoke cinema portraiture, full-stack engineering &amp; archival print commissions. Crafted for those who value the irreplaceable.
+            Wedding films, invitation &amp; banner printing, business websites &amp; Google promotion — transparently priced for customers and creators.
           </Motion.p>
         </Motion.div>
       </section>
@@ -408,7 +408,7 @@ const Services = () => {
             Enquire About Your Day
           </h2>
           <p className="text-xs sm:text-sm text-[#374151] dark:text-[#9A9590] font-light leading-relaxed">
-            Reserve fixed-rate photography, design, or web packages with 100% escrow supervision — or apply as a verified creator.
+            Book transparent photography, printing, or website packages with safe payment protection — or apply to join as a verified creator.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link

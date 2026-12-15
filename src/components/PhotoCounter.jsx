@@ -92,7 +92,7 @@ const PhotoCounter = () => {
             Decades of Craft. Built for Today.
           </h2>
           <p className="text-xs sm:text-sm text-brandTextMuted font-light leading-relaxed">
-            Grounded in 25+ years of studio reliability and expanded into software engineering, digital marketing, and verified creator execution.
+            Grounded in 25+ years of studio reliability and expanded into custom websites, Google business promotion, and verified creator shoot opportunities.
           </p>
         </Motion.div>
 

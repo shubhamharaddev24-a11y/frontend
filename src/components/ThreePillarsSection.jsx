@@ -18,66 +18,66 @@ const pillars = [
     id: "create",
     number: "01",
     name: "CREATE",
-    badge: "Media Studio • Visual Arts",
-    tagline: "Photography • Films • Traditional Design",
-    desc: "Preserving human emotion and heritage through cinematic wedding films, portraiture, and high-impact traditional and modern graphic art.",
+    badge: "Photo, Video & Print Studio",
+    tagline: "Photography • Wedding Films • Card & Banner Design",
+    desc: "Capturing real family emotions through wedding films and portraits, alongside beautiful invitation cards and shop signage.",
     points: [
-      "Cinematic 4K Wedding Films & Drone Cinematography",
-      "Sunset Outdoor Pre-Wedding & Candid Couple Portraits",
-      "Traditional Marathi Lagna-Patrika, Banners & Flex Design",
-      "Studio Portraits, Passport Printing & Archival Framing",
+      "Wedding Films, Candid Photography & Aerial Drone Shots",
+      "Outdoor Pre-Wedding & Family Portrait Shoots",
+      "Traditional Marathi Lagna-Patrika, Flex & Shop Banners",
+      "Instant Passport Photos, Photo Scanning & Framing",
     ],
     icon: Camera,
     accentIcon: Film,
     route: "/gallery",
     color: "#76B900",
     mediaImage: "/images/pillar-create-cinema.jpg",
-    mediaBadge: "4K Cinema & Film Studio",
-    mediaHeadline: "Heirloom Stories Captured with Artistic Soul",
+    mediaBadge: "Photography, Films & Print",
+    mediaHeadline: "Memorable Stories Captured With Heart",
     objectPosition: "center 25%",
   },
   {
     id: "innovate",
     number: "02",
     name: "INNOVATE",
-    badge: "Tech Division • Software Systems",
-    tagline: "Web Development • AI • Digital Solutions • Marketing",
-    desc: "Architecting modern full-stack web applications, AI-assisted tools, local SEO ranking, and data-driven lead generation.",
+    badge: "Websites & Business Growth",
+    tagline: "Business Websites • Google Maps • Social Media Reels",
+    desc: "Helping local shops, companies, and events grow online with fast mobile websites, Google Maps visibility, and engaging video ads.",
     points: [
-      "Custom MERN Stack Web Applications with sub-second loads",
-      "Local SEO Optimization & Google Business Profile #1 Rank",
-      "Targeted Social Media Ad Production (Reels & Shorts)",
-      "Interactive Digital Wedding Invitation Portals with RSVP",
+      "Custom Business Websites that work cleanly on phones & laptops",
+      "Google Business & Map Setup so local customers find your shop",
+      "Instagram Reels & Short Promotional Videos for Your Brand",
+      "Digital Wedding Invitation Web Pages with Map & RSVP",
     ],
     icon: Code2,
     accentIcon: Sparkles,
     route: "/services",
     color: "#76B900",
     mediaImage: "/images/pillar-innovate-tech.jpg",
-    mediaBadge: "Full-Stack Technology & SEO",
-    mediaHeadline: "High-Performance Modern Web Systems",
+    mediaBadge: "Websites & Digital Growth",
+    mediaHeadline: "Websites That Bring Real Customer Enquiries",
     objectPosition: "center 45%",
   },
   {
     id: "connect",
     number: "03",
     name: "CONNECT",
-    badge: "Ecosystem • Marketplace Exchange",
-    tagline: "Marketplace • Creators • Businesses • Cyber Desk",
-    desc: "Bridging local talent with commercial demand through verified freelancer matching, milestone escrow protection, and community cyber support.",
+    badge: "Trusted Network & Local Shops",
+    tagline: "Verified Creators • Safe Payments • Walk-In Studio Help",
+    desc: "Bringing together customers and skilled photographers with clear pricing, safe payments, and trusted walk-in studio service.",
     points: [
-      "Decentralized Creator Exchange connecting clients with talent",
-      "100% Secure Milestone Escrow Payments with zero early fees",
-      "Cyber Desk & DTP Services (Biodata, CVs & E-Governance)",
-      "Collaborative creator studios for Thane & Murbad artists",
+      "Direct Shoot Opportunities for Verified Photographers & Creators",
+      "100% Safe Payment Protection released upon project completion",
+      "Everyday Studio Help (Resumes, Biodata, Forms & Prints)",
+      "Walk-in support at our two Saralgaon studios anytime",
     ],
     icon: Users2,
     accentIcon: Handshake,
     route: "/contact",
     color: "#76B900",
     mediaImage: "/images/pillar-connect-ecosystem.jpg",
-    mediaBadge: "Creative Consultation & Partnerships",
-    mediaHeadline: "Connecting Passion, Vision & Community",
+    mediaBadge: "Customers, Creators & Local Studios",
+    mediaHeadline: "Connecting People, Talent & Trust",
     objectPosition: "center 30%",
   },
 ];
@@ -187,13 +187,13 @@ const ThreePillarsSection = () => {
       {/* 1. Framework Intro Header */}
       <div className="pillars-intro">
         <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/25 mb-3">
-          The CREAONNECT Framework • (CREATE + CONNECT)
+          How CREAONNECT Works For You
         </span>
         <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1A1A1A] dark:text-[#F2EDE4] font-normal leading-tight">
-          Three Pillars of Modern Excellence
+          One Studio for Media, Websites &amp; Creators
         </h2>
         <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#A1A1AA] font-light leading-relaxed mt-3 max-w-2xl mx-auto">
-          We bring together artistic imagination, cutting-edge software engineering, and authentic community connections under one unified creative ecosystem.
+          Whether you are booking a family shoot, growing your business online, or looking for creative shoot work — everything runs smoothly in three clear ways.
         </p>
       </div>
 

@@ -49,8 +49,8 @@ const TESTIMONIALS = [
     weddingDate: "September 2024",
     thumbnail: "/images/pillar-innovate-tech.jpg",
     objectPosition: "center 40%",
-    serviceType: "MERN Web Portal & Local SEO",
-    deliverables: "Custom Service Site + Google Business #1 Setup",
+    serviceType: "Business Website & Google Maps Setup",
+    deliverables: "Mobile Business Website + Google Map Pin + Call Tracking",
     quote:
       "CREAONNECT modernized our digital presence with a fast website and Google local SEO overhaul. Our direct phone leads doubled within eight weeks.",
     rating: 5,

@@ -9,28 +9,28 @@ gsap.registerPlugin(ScrollTrigger);
 const cardVisuals = [
   {
     image: "/images/pillar-innovate-tech.jpg",
-    badge: "MERN Stack • Architecture",
-    heading: "High-Performance Modern Web Systems",
+    badge: "Websites • Business Systems",
+    heading: "Fast & Clean Websites for Shops and Companies",
   },
   {
     image: "/images/service-reels-cinema.jpg",
-    badge: "Google Business • Local Map SEO",
-    heading: "Rank #1 & Drive Targeted Local Traffic",
+    badge: "Google Maps & Reels Promotion",
+    heading: "Help Local Customers Find You First",
   },
   {
     image: "/images/wedding-varmala-moment.png",
-    badge: "Cinematography & Studio Framing",
-    heading: "Preserving Authentic Celebrations",
+    badge: "Wedding Photography & Films",
+    heading: "Preserving Every Treasured Celebration",
   },
   {
     image: "/images/service-design-atelier.jpg",
-    badge: "Brand Identity • Print & Flex",
-    heading: "Visuals That Command Attention",
+    badge: "Print Cards • Banners • Branding",
+    heading: "Invitation Cards & Signage That Stand Out",
   },
   {
     image: "/images/service-print-desk.jpg",
-    badge: "CREAONNECT Print & Utility Desk",
-    heading: "Archival Framing & Digital Desk Services",
+    badge: "Saralgaon Studios & Print Desk",
+    heading: "Walk-In Photo Prints, Framing & Help Desk",
   },
 ];
 
@@ -91,13 +91,13 @@ const GSAPStackedCards = ({ services = [], onSelectService }) => {
       <div className="stacked-cards-intro">
         <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900] mb-2 flex items-center justify-center gap-1.5">
           <Sparkles size={14} />
-          Full Capabilities
+          Everything We Do
         </p>
         <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#09090B] dark:text-[#FAF6F0] font-normal leading-tight">
-          Media, Technology &amp; Digital Divisions
+          Photography, Printing, Websites &amp; Growth
         </h2>
         <p className="text-sm sm:text-base text-[#374151] dark:text-[#A39E98] font-light leading-relaxed mt-3">
-          From high-end wedding films and portraits to full-stack web applications, local SEO, and print designs.
+          Clear services built for families, local shops, businesses, and verified creative talent.
         </p>
       </div>
 

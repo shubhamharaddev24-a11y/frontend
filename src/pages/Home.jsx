@@ -35,11 +35,11 @@ const Home = () => {
   const servicesList = useMemo(() => [
     {
       id: "division-web-dev",
-      name: "Web Development Division",
+      name: "Business Websites & Online Invites",
       points: [
-        "Custom Full-Stack web applications (MERN)",
-        "Corporate portfolio websites & high-converting landing pages",
-        "Digital wedding invitation sites with RSVP and maps",
+        "Custom mobile-friendly websites for shops, companies & clinics",
+        "Fast websites built to bring real customer phone enquiries",
+        "Digital wedding invitation web pages with Google Maps & RSVP",
       ],
       mainIcon: Code,
       themeColor: "#76B900",
@@ -47,11 +47,11 @@ const Home = () => {
     },
     {
       id: "division-digital-marketing",
-      name: "Digital Marketing & SEO",
+      name: "Google Maps & Social Media Growth",
       points: [
-        "Google Business Profile optimization and local map ranking",
-        "On-page & Off-page SEO to drive organic Google search traffic",
-        "Social media growth & production (Instagram Reels & YouTube)",
+        "Google Business & Map setup so nearby customers find you first",
+        "Improve Google search rankings for your local services",
+        "Promotional Instagram Reels & YouTube Shorts video shoots",
       ],
       mainIcon: TrendingUp,
       themeColor: "#76B900",
@@ -59,11 +59,11 @@ const Home = () => {
     },
     {
       id: "division-media-studio",
-      name: "Media Division (CREAONNECT Studio)",
+      name: "Wedding Photography & Films",
       points: [
-        "Cinematic wedding films, trailers, and traditional photography",
-        "Scenic sunset outdoor pre-wedding & baby portraits",
-        "Instant passport printing, photo scanning & framing in Murbad",
+        "4K wedding cinema films, highlights, and candid photography",
+        "Sunset outdoor pre-wedding, engagement & family portraits",
+        "Instant passport printing, photo scanning & framing in Saralgaon",
       ],
       mainIcon: Camera,
       themeColor: "#76B900",
@@ -71,11 +71,11 @@ const Home = () => {
     },
     {
       id: "division-graphic-design",
-      name: "Graphic Design & Branding",
+      name: "Invitation Cards, Banners & Printing",
       points: [
-        "Political campaign banners, rally posters & flex designs",
-        "Marathi Lagna-Patrika and event cards (traditional & modern)",
-        "Visiting cards, brochures, and corporate brand designs",
+        "Event hoardings, shop flex boards & campaign banner designs",
+        "Traditional Marathi Lagna-Patrika and custom wedding invitation cards",
+        "Visiting cards, brochures, menus & shop branding kits",
       ],
       mainIcon: Palette,
       themeColor: "#76B900",
@@ -83,11 +83,11 @@ const Home = () => {
     },
     {
       id: "division-cyber-desk",
-      name: "Cyber Desk & Print Services",
+      name: "Walk-In Studio Help & Print Desk",
       points: [
-        "Professional biodata and marriage resume creation",
-        "Student CV/resumes and online job applications",
-        "Archival photo prints, framing, and document assistance",
+        "Professional marriage biodata and job resumes",
+        "Student college admissions, applications & online forms",
+        "Framed family photos, lamination & everyday document prints",
       ],
       mainIcon: Laptop,
       themeColor: "#76B900",
@@ -106,17 +106,17 @@ const Home = () => {
           {/* Left Column Text */}
           <div className="lg:col-span-6 space-y-5">
             <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900]">
-              CREAONNECT &bull; MANAGED STUDIO &amp; DIGITAL HOUSE
+              CREAONNECT &bull; FOR FAMILIES, BUSINESSES &amp; CREATORS
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#09090B] dark:text-[#FAF6F0] leading-tight font-normal">
-              Where timeless visual storytelling meets modern digital engineering.
+              Photography, Printing &amp; Business Websites Under One Roof.
             </h2>
             <div className="space-y-4 text-sm sm:text-base text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
               <p>
-                Built from 25+ years of trusted studio craft, <strong>CREAONNECT</strong> preserves life&rsquo;s milestone celebrations through 4K wedding cinematography and portraiture while building fast MERN web platforms, print branding, and search growth for modern businesses.
+                Built from 25+ years of trusted studio experience, <strong>CREAONNECT</strong> makes it easy for families to book reliable wedding photography, invitation printing, and framing, while helping shops and businesses grow online with websites and Google Maps promotion.
               </p>
               <p>
-                Every booking is vetted and coordinated by our core studio team—combining in-house precision with verified specialist creators backed by milestone escrow protection.
+                Every order is personally checked by our studio team—so customers enjoy clear pricing with safe payment protection, and verified photographers get genuine local shoot opportunities.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -387,7 +387,7 @@ const Home = () => {
                 </a>
               </div>
               <span className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-brandTextMuted">
-                Walk-In Welcome &bull; Online Escrow Bookings Open
+                Walk-In Welcome &bull; Safe Online Bookings Open
               </span>
             </div>
           </div>

@@ -32,7 +32,7 @@ const TickerItemOne = () => (
     >
       book a creative service
     </NavLink>
-    <span className="text-black ml-1">with 100% escrow protection.</span>
+    <span className="text-black ml-1">with 100% safe payment protection.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
   </div>
 );
@@ -40,14 +40,14 @@ const TickerItemOne = () => (
 const TickerItemTwo = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
     <span className="mr-2 text-xs leading-none select-none">✦</span>
-    <span className="text-black">Managed photography, cinema, design & full-stack web solutions — </span>
+    <span className="text-black">Photography, wedding films, invitation printing &amp; business websites — </span>
     <NavLink
       to="/services"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
       explore services
     </NavLink>
-    <span className="text-black ml-1">with verified quality supervision.</span>
+    <span className="text-black ml-1">managed end-to-end by our studio.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
   </div>
 );

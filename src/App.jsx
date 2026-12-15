@@ -76,10 +76,10 @@ const AppContent = () => {
     switch (pathname) {
       case "/":
         return {
-          title: "CREAONNECT | Create • Innovate • Connect",
-          description: "CREAONNECT delivers custom MERN stack websites, local SEO marketing, graphic branding, and premium wedding cinematography across three pillars: Create, Innovate, Connect.",
+          title: "CREAONNECT | Wedding Photography, Printing & Business Websites",
+          description: "CREAONNECT offers wedding photography & 4K films, invitation cards & banners, business websites, Google Map promotion, and verified creator shoot opportunities.",
           canonical: baseUrl,
-          keywords: "creaonnect, create innovate connect, web development Murbad, digital marketing Thane, wedding cinematography, photo studio Saralgaon, local SEO, graphic design",
+          keywords: "creaonnect, create innovate connect, business website Murbad, Google Maps promotion Thane, wedding photography Saralgaon, Shubham Photos Studio, Vighnahartha Photo Studio",
           type: "website"
         };
 
@@ -94,10 +94,10 @@ const AppContent = () => {
 
       case "/services":
         return {
-          title: "Web Development, Marketing & Media Services",
-          description: "Explore our divisions: full-stack web applications, local SEO & marketing campaigns, custom print designs, and professional wedding photography (Shubham Photos Studio).",
+          title: "Photography, Printing, Websites & Google Growth Services",
+          description: "Explore our services: wedding films & pre-weddings, invitation printing & flex banners, business websites, Google promotion, walk-in studio help, and verified creator work.",
           canonical: `${baseUrl}/services`,
-          keywords: "MERN stack development, local SEO optimization, wedding photographer Murbad, banner printing, cyber desk services",
+          keywords: "business website development, Google Maps ranking, wedding photographer Murbad, banner printing, Saralgaon photo studio",
           type: "website"
         };
 
@@ -112,10 +112,10 @@ const AppContent = () => {
 
       case "/contact":
         return {
-          title: "Contact Us - Hire Developers & Book Photographers",
-          description: "Get in touch with us for full-stack web design, search marketing campaigns, or premium event shoots. Call +91 88303 31309 or chat on WhatsApp.",
+          title: "Contact Us - Visit Our Saralgaon Studios or Message Us",
+          description: "Visit Shubham Photos Studio & Vighnahartha Photo Studio in Saralgaon, Murbad, or message us for photography, printing, business websites, or creator enquiries.",
           canonical: `${baseUrl}/contact`,
-          keywords: "contact web developer Murbad, hire digital marketing Thane, book wedding photographer, phone number",
+          keywords: "contact CREAONNECT Murbad, Shubham Photos Studio, Vighnahartha Photo Studio, Saralgaon phone number",
           type: "website"
         };
 
@@ -149,10 +149,10 @@ const AppContent = () => {
 
       default:
         return {
-          title: "Professional Digital & Media Solutions",
-          description: "Creative digital agency in Thane offering MERN development, local SEO, and cinematic wedding photography.",
+          title: "CREAONNECT Photography, Printing & Digital Studio",
+          description: "Creative photography, invitation printing, custom business websites, and Google Map growth across Saralgaon, Murbad & Thane.",
           canonical: baseUrl,
-          keywords: "digital solutions, web development, photography studio, marketing Thane",
+          keywords: "digital solutions, business websites, photography studio, marketing Thane",
           type: "website"
         };
     }

@@ -22,11 +22,11 @@ const Footer = () => {
           <div className="space-y-4 md:col-span-5">
             <Logo />
             <p className="text-xs sm:text-sm text-[#374151] dark:text-[#A39E98] leading-relaxed max-w-sm font-light">
-              CREAONNECT unites 25+ years of studio portraiture and print craft with modern full-stack web engineering, local SEO campaigns, and verified creator fulfillment.
+              CREAONNECT brings together 25+ years of photography, framing, and printing experience with custom business websites, Google promotion, and verified local creator shoots.
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#76B900]/30 bg-[#76B900]/10 text-[10.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#76B900]" />
-              <span>Managed Studio &bull; Escrow Protected</span>
+              <span>Managed Studio &bull; Safe Payments</span>
             </div>
           </div>
 

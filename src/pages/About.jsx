@@ -27,23 +27,23 @@ const CRAFT_MOSAIC = [
   },
   {
     src: "/images/pillar-innovate-tech.jpg",
-    alt: "Full-stack web development workstation building modern software platforms",
-    tag: "Web Engineering",
-    caption: "Custom MERN Apps & Portals",
+    alt: "Clean workspace building websites for local shops and businesses",
+    tag: "Business Websites",
+    caption: "Websites & Online Invites",
     objectPosition: "center center"
   },
   {
     src: "/images/service-design-atelier.jpg",
-    alt: "Graphic branding stationery, paper swatches, and bespoke print foil craft",
+    alt: "Invitation cards, stationery, paper swatches, and bespoke print foil craft",
     tag: "Design & Print",
-    caption: "Branding, Flex & Invitations",
+    caption: "Lagna-Patrika, Flex & Cards",
     objectPosition: "center center"
   },
   {
     src: "/images/service-reels-cinema.jpg",
-    alt: "On-set cinema and digital social reel production workflow",
-    tag: "Cinema & Growth",
-    caption: "4K Films, Reels & Local SEO",
+    alt: "On-set cinema camera and promotional reels video shoot",
+    tag: "Cinema & Promotion",
+    caption: "4K Films, Reels & Google Setup",
     objectPosition: "center top"
   }
 ];
@@ -52,17 +52,17 @@ const TIMELINE_MILESTONES = [
   {
     era: "1990s",
     title: "Shubham Studio Foundations",
-    detail: "Began as a dedicated local portrait, wedding, and archival photo-print business built on personal relationships."
+    detail: "Began as a trusted family photo, wedding, and album-printing shop built on personal relationships in Saralgaon."
   },
   {
     era: "2000s–2010s",
-    title: "Printing, Flex & Digital Seva",
-    detail: "Expanded into traditional Marathi Lagna-Patrika, commercial flex signage, urgent documentation prints, and event videography."
+    title: "Printing, Flex & Digital Help",
+    detail: "Expanded into Marathi Lagna-Patrika, shop flex banners, urgent form & document printouts, and event videography."
   },
   {
     era: "Today",
-    title: "CREAONNECT Multidisciplinary Studio",
-    detail: "Evolved into a unified studio blending visual arts, full-stack web engineering, SEO growth, and supervised creator fulfillment."
+    title: "CREAONNECT Connected Studio",
+    detail: "Uniting two local studios with photography bookings, custom business websites, Google promotion, and verified local creators."
   }
 ];
 
@@ -70,25 +70,25 @@ const PILLARS = [
   {
     number: "01",
     title: "CREATE",
-    subtitle: "Visual Arts, Cinema & Print",
+    subtitle: "Photography, Films & Printing",
     description:
-      "4K wedding cinema, outdoor pre-weddings, archival studio framing, traditional Marathi Lagna-Patrika, and commercial flex branding.",
+      "4K wedding films, outdoor pre-weddings, photo framing, traditional Marathi Lagna-Patrika, visiting cards, and commercial flex banners.",
     icon: Camera
   },
   {
     number: "02",
     title: "INNOVATE",
-    subtitle: "Full-Stack Web & Digital Growth",
+    subtitle: "Business Websites & Google Growth",
     description:
-      "Fast MERN web platforms, custom business websites, interactive digital invitations, local SEO rankings, and targeted campaign reels.",
+      "Fast mobile-friendly websites for shops and companies, digital wedding invite pages, Google Map visibility, and promotional video reels.",
     icon: Code2
   },
   {
     number: "03",
     title: "CONNECT",
-    subtitle: "Supervised Studio & Creators",
+    subtitle: "Safe Payments & Verified Creators",
     description:
-      "Every commission is vetted in-house—executed by our core studio team or matched with verified creators under milestone escrow protection.",
+      "Every booking is supervised by our studio team—completed in-house or assigned to trusted creators with safe, guaranteed payments.",
     icon: ShieldCheck
   }
 ];
@@ -151,7 +151,7 @@ const About = () => {
             transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal text-[#09090B] dark:text-[#FAF6F0] tracking-tight leading-[1.1] max-w-3xl mx-auto"
           >
-            Built from a 25+ year family studio. Evolved into a connected creative &amp; digital agency.
+            Built from a 25+ year family studio. Now connecting customers, businesses &amp; creators.
           </Motion.h1>
 
           <Motion.p
@@ -160,7 +160,7 @@ const About = () => {
             transition={{ duration: 0.55, delay: 0.22 }}
             className="mt-5 text-sm sm:text-base text-[#374151] dark:text-[#B5B0A8] font-light leading-relaxed max-w-2xl mx-auto"
           >
-            We exist at the intersection of human storytelling and practical technology &mdash; serving families with timeless weddings, portraits, and prints while building modern websites, branding, SEO campaigns, and supervised creator workflows for growing businesses.
+            We help families capture weddings, prints, and portraits through our local Saralgaon studios, build clear websites and Google presence for shops and businesses, and create safe paid shoot opportunities for talented local creators.
           </Motion.p>
 
           {/* Factual Anchor Bar */}
