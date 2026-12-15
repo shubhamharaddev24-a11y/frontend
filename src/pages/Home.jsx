@@ -12,7 +12,11 @@ import {
   TrendingUp,
   Camera,
   Palette,
-  Laptop
+  Laptop,
+  MapPin,
+  Clock,
+  Phone,
+  Store
 } from "lucide-react";
 
 const Home = () => {
@@ -280,42 +284,111 @@ const Home = () => {
       {/* 8. Video Testimonials */}
       <VideoTestimonials />
 
-      {/* 9. Contact / Visit Studio Section */}
+      {/* 9. Our Local Studios in Saralgaon (Cross-Promoting Both Shops + CREAONNECT) */}
       <section className="py-20 px-6 max-w-7xl mx-auto">
         <div className="group relative rounded-2xl border border-[#E5E7EB] dark:border-white/[0.1] bg-brandSurface shadow-xl transition-all duration-500 hover:border-[#76B900]/55 overflow-hidden">
-          <div className="relative p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#76B900] to-transparent opacity-80" />
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#76B900] to-transparent opacity-80" />
 
-            <div className="space-y-4 relative z-10">
-              <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900] flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#76B900]" />
-                Visit Our Studio Desk
-              </p>
-              <h3 className="font-serif text-2xl sm:text-3xl text-brandTextPrimary font-normal">
-                CREAONNECT Studio &amp; Digital Center
-              </h3>
-              <p className="text-sm text-brandTextMuted leading-relaxed font-light">
-                Main bazaar road near bus stand, opposite Saralgaon Police Chowki, Murbad. Open daily from 9:00 AM &ndash; 8:00 PM for studio bookings, digital services, and custom project consultations.
-              </p>
-              <p className="text-sm font-medium text-brandTextPrimary">
-                Phone / WhatsApp:{" "}
-                <span className="font-semibold text-[#5E9400] dark:text-[#76B900]">+91 88303 31309</span>
-              </p>
+          <div className="relative p-7 sm:p-11 space-y-8">
+            {/* Top Header */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900] flex items-center gap-2">
+                  <span className="inline-block w-2 h-2 rounded-full bg-[#76B900]" />
+                  OUR SARALGAON STUDIOS &bull; BACKED BY REAL LOCAL SHOPS
+                </p>
+                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-brandTextPrimary font-normal">
+                  Visit Our Two Trusted Studios in Saralgaon
+                </h3>
+                <p className="text-sm text-brandTextMuted leading-relaxed font-light">
+                  CREAONNECT is powered on the ground by our two physical creative studios in Saralgaon, Murbad—serving walk-in customers for urgent prints, frames, and event bookings while coordinating online studio projects.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleBookRoute}
+                  className="px-7 py-3 bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold uppercase tracking-[0.16em] text-center rounded-full shadow-md hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+                >
+                  Book Online in Portal
+                </button>
+                <Link
+                  to="/contact"
+                  className="px-7 py-3 border border-brandBorder !text-brandTextPrimary text-xs font-bold uppercase tracking-[0.16em] text-center rounded-full hover:border-[#76B900] hover:!text-[#76B900] transition-all !no-underline inline-block"
+                >
+                  Studio Map &amp; Details
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4 justify-end relative z-10">
-              <button
-                type="button"
-                onClick={handleBookRoute}
-                className="px-8 py-3.5 bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold uppercase tracking-[0.18em] text-center rounded-full shadow-md hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
-              >
-                Book in Client Portal
-              </button>
-              <Link
-                to="/contact"
-                className="px-8 py-3.5 border border-brandBorder !text-brandTextPrimary text-xs font-bold uppercase tracking-[0.18em] text-center rounded-full hover:border-[#76B900] hover:!text-[#76B900] transition-all !no-underline inline-block"
-              >
-                Studio Contact Details
-              </Link>
+
+            {/* Side-by-Side Advertisement Cards for Both Local Shops */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Shop 1: Shubham Photos Studio */}
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 space-y-3 hover:border-[#76B900]/50 transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#76B900]/12 border border-[#76B900]/25 text-[10px] font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                    <Store size={12} />
+                    <span>Studio 01 &bull; Saralgaon</span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brandTextMuted">
+                    Murbad
+                  </span>
+                </div>
+                <h4 className="font-serif text-xl sm:text-2xl text-brandTextPrimary font-normal">
+                  Shubham Photos Studio
+                </h4>
+                <p className="text-xs sm:text-[13px] text-brandTextMuted font-light leading-relaxed">
+                  4K wedding cinema, pre-wedding shoots, heirloom photo albums, Marathi Lagna-Patrika, studio framing, instant passport photos &amp; web/digital consultations.
+                </p>
+                <p className="flex items-start gap-1.5 text-xs text-brandTextPrimary font-medium pt-1">
+                  <MapPin size={14} className="text-[#76B900] shrink-0 mt-0.5" />
+                  <span>Main Bazaar Road, Near Bus Stand, Opp. Saralgaon Police Chowki</span>
+                </p>
+              </div>
+
+              {/* Shop 2: Vighnahartha Photo Studio */}
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 space-y-3 hover:border-[#76B900]/50 transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#76B900]/12 border border-[#76B900]/25 text-[10px] font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                    <Store size={12} />
+                    <span>Studio 02 &bull; Saralgaon</span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brandTextMuted">
+                    Murbad
+                  </span>
+                </div>
+                <h4 className="font-serif text-xl sm:text-2xl text-brandTextPrimary font-normal">
+                  Vighnahartha Photo Studio
+                </h4>
+                <p className="text-xs sm:text-[13px] text-brandTextMuted font-light leading-relaxed">
+                  Walk-in studio portraits, family &amp; ceremony photography, urgent document printing, flex &amp; event banner designs, photo restoration &amp; Cyber Desk services.
+                </p>
+                <p className="flex items-start gap-1.5 text-xs text-brandTextPrimary font-medium pt-1">
+                  <MapPin size={14} className="text-[#76B900] shrink-0 mt-0.5" />
+                  <span>Saralgaon Market Center, Tal. Murbad, Dist. Thane</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Unified Hours & Direct Studio Contact Strip */}
+            <div className="pt-4 border-t border-[#E5E7EB] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs text-brandTextMuted">
+              <div className="flex flex-wrap items-center gap-5">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={14} className="text-[#76B900]" />
+                  <span>Open Daily: <strong className="text-brandTextPrimary font-medium">9:00 AM &ndash; 8:00 PM</strong></span>
+                </span>
+                <a
+                  href="tel:8830331309"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#5E9400] dark:text-[#8CE000] hover:underline !no-underline"
+                >
+                  <Phone size={13} />
+                  <span>+91 88303 31309 (Both Studios &amp; CREAONNECT Desk)</span>
+                </a>
+              </div>
+              <span className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-brandTextMuted">
+                Walk-In Welcome &bull; Online Escrow Bookings Open
+              </span>
             </div>
           </div>
         </div>

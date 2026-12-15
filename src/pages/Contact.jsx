@@ -175,7 +175,7 @@ const Contact = () => {
                     Studio Address
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-brandTextMuted">
-                    Main bazaar road near bus stand, opposite Saralgaon Police Chowki, Murbad.
+                    <strong>Shubham Photos Studio</strong> &amp; <strong>Vighnahartha Photo Studio</strong> &mdash; Main bazaar road near bus stand, opposite Saralgaon Police Chowki, Murbad.
                   </p>
                 </div>
               </div>
