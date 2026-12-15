@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion as Motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { X, ChevronLeft, ChevronRight, Expand, ArrowRight } from "lucide-react";
 import { useContent } from "../contexts/ContentContext";
 
@@ -14,49 +14,50 @@ const categories = [
 const DEFAULT_IMAGES = [
   {
     category: "wedding",
-    imageUrl: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=720&auto=format&fit=crop&q=80",
-    title: "Grand Indian wedding mandap ceremony.",
+    imageUrl: "/images/wedding-varmala-moment.png",
+    title: "Traditional Marathi Varmala & sacred wedding celebration.",
     aspectRatio: "4/5",
     objectPosition: "center 20%",
   },
   {
     category: "wedding",
-    imageUrl: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=720&auto=format&fit=crop&q=80",
-    title: "Bride getting ready in traditional gold attire & saree.",
+    imageUrl: "/images/wedding-marathi-couple.png",
+    title: "Intimate golden-hour bridal & couple portrait.",
     aspectRatio: "4/5",
-    objectPosition: "center 20%",
+    objectPosition: "center 18%",
   },
   {
     category: "wedding",
-    imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=720&auto=format&fit=crop&q=80",
-    title: "Evening wedding rituals under golden festive lights.",
+    imageUrl: "/images/marathi-wedding-ritual.jpg",
+    title: "Evening wedding rituals under festive studio lights.",
     aspectRatio: "4/5",
     objectPosition: "center 20%",
   },
   {
     category: "prewedding",
-    imageUrl: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=720&auto=format&fit=crop&q=80",
-    title: "Sunset pre-wedding shoot by open fields.",
+    imageUrl: "/images/prewedding-palace-arch.jpg",
+    title: "Architectural palace archway pre-wedding session.",
     aspectRatio: "4/5",
     objectPosition: "center 20%",
   },
   {
     category: "prewedding",
-    imageUrl: "https://images.unsplash.com/photo-1525286116112-b59af11adad1?w=720&auto=format&fit=crop&q=80",
-    title: "Candid couple walk in natural landscape.",
+    imageUrl: "/images/prewedding-temple-steps.jpg",
+    title: "Candid twilight pre-wedding shoot on heritage stone steps.",
     aspectRatio: "4/5",
     objectPosition: "center 20%",
   },
   {
     category: "banner",
-    imageUrl: "https://images.unsplash.com/photo-1526498460520-4c246339dccb?w=720&auto=format&fit=crop&q=80",
-    title: "Colourful flex banners for local events & political branding.",
+    imageUrl: "/images/service-design-atelier.jpg",
+    title: "Bespoke stationery, Marathi Lagna-Patrika & brand print craft.",
     aspectRatio: "4/5",
-    objectPosition: "center 20%",
+    objectPosition: "center center",
   },
 ];
 
 const Gallery = () => {
+  const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState("all");
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -140,7 +141,7 @@ const Gallery = () => {
                 }}
                 className={`relative px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] rounded-full transition-colors cursor-pointer ${
                   isActive
-                    ? "!text-brandBg dark:!text-[#0C0A09] font-bold"
+                    ? "!text-black font-bold"
                     : "bg-brandSurface border border-brandBorder/60 text-brandTextMuted hover:text-brandTextPrimary"
                 }`}
               >
@@ -148,7 +149,7 @@ const Gallery = () => {
                   <Motion.span
                     layoutId="galleryActiveFilterPill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-brandTextPrimary dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] shadow-md"
+                    className="absolute inset-0 rounded-full bg-[#76B900] shadow-md shadow-[#76B900]/20"
                   />
                 )}
                 <span className="relative z-10">{cat.label}</span>
@@ -263,13 +264,21 @@ const Gallery = () => {
                     {filteredImages[lightboxIdx].title || "CREAONNECT Curated Work"}
                   </p>
                 </div>
-                <Link
-                  to="/dashboard"
-                  className="px-4 py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black !no-underline flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxIdx(null);
+                    if (localStorage.getItem("token") && localStorage.getItem("user")) {
+                      navigate("/dashboard?mode=client");
+                    } else {
+                      navigate("/login?redirect=%2Fdashboard%3Fmode%3Dclient");
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black flex items-center gap-1.5 shrink-0 transition-transform active:scale-95 cursor-pointer"
                 >
                   <span>Book Similar Shoot</span>
                   <ArrowRight size={13} />
-                </Link>
+                </button>
               </div>
             </Motion.div>
           </Motion.div>
