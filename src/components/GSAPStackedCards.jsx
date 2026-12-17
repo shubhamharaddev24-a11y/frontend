@@ -8,29 +8,29 @@ gsap.registerPlugin(ScrollTrigger);
 
 const cardVisuals = [
   {
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80",
-    badge: "MERN Stack • Architecture",
-    heading: "High-Performance Modern Web Systems",
+    image: "/images/pillar-innovate-tech.jpg",
+    badge: "Websites • Business Systems",
+    heading: "Fast & Clean Websites for Shops and Companies",
   },
   {
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80",
-    badge: "Google Business • Local Map SEO",
-    heading: "Rank #1 & Drive Targeted Local Traffic",
+    image: "/images/service-reels-cinema.jpg",
+    badge: "Google Maps & Reels Promotion",
+    heading: "Help Local Customers Find You First",
   },
   {
     image: "/images/wedding-varmala-moment.png",
-    badge: "Cinematography & Studio Framing",
-    heading: "Preserving Authentic Celebrations",
+    badge: "Wedding Photography & Films",
+    heading: "Preserving Every Treasured Celebration",
   },
   {
-    image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=1200&auto=format&fit=crop&q=80",
-    badge: "Brand Identity • Print & Flex",
-    heading: "Visuals That Command Unmatched Attention",
+    image: "/images/service-design-atelier.jpg",
+    badge: "Print Cards • Banners • Branding",
+    heading: "Invitation Cards & Signage That Stand Out",
   },
   {
-    image: "https://images.unsplash.com/photo-1450133064473-71024230f91b?w=1200&auto=format&fit=crop&q=80",
-    badge: "Saralgaon Digital Desk",
-    heading: "Essential Citizen & e-Governance Services",
+    image: "/images/service-print-desk.jpg",
+    badge: "Saralgaon Studios & Print Desk",
+    heading: "Walk-In Photo Prints, Framing & Help Desk",
   },
 ];
 
@@ -89,15 +89,15 @@ const GSAPStackedCards = ({ services = [], onSelectService }) => {
     <section className="stacked-cards-section border-t border-[#E0D7CC]/60 dark:border-[#3D342E]/60">
       {/* Section Header */}
       <div className="stacked-cards-intro">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A67C6B] dark:text-[#D4AF37] mb-2 flex items-center justify-center gap-1.5">
+        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900] mb-2 flex items-center justify-center gap-1.5">
           <Sparkles size={14} />
-          Full Capabilities
+          Everything We Do
         </p>
-        <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1A1A1A] dark:text-[#F2EDE4] font-normal leading-tight">
-          Media, Technology & Digital Divisions
+        <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#09090B] dark:text-[#FAF6F0] font-normal leading-tight">
+          Photography, Printing, Websites &amp; Growth
         </h2>
-        <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#B8ABA0] font-light leading-relaxed mt-3">
-          From high-end wedding films and portraits to full-stack web applications, local SEO, and print designs.
+        <p className="text-sm sm:text-base text-[#374151] dark:text-[#A39E98] font-light leading-relaxed mt-3">
+          Clear services built for families, local shops, businesses, and verified creative talent.
         </p>
       </div>
 

@@ -33,9 +33,12 @@ import {
   taskService
 } from "../services";
 import AdminCMSManager from "../components/AdminCMSManager";
+import ConfirmModal from "../components/ConfirmModal";
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("bookings"); // bookings, leads, staff, or tasks
+  const [dialogModal, setDialogModal] = useState(null);
+  const [dialogLoading, setDialogLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [leads, setLeads] = useState([]);
   const [staff, setStaff] = useState([]);
@@ -174,7 +177,7 @@ const AdminDashboard = () => {
       }));
     } catch (err) {
       console.error(err);
-      alert("Failed to assign booking.");
+      setDialogModal({ title: "Action Failed", message: "Failed to assign booking.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
   };
 
@@ -190,7 +193,7 @@ const AdminDashboard = () => {
       }));
     } catch (err) {
       console.error(err);
-      alert("Failed to assign lead.");
+      setDialogModal({ title: "Action Failed", message: "Failed to assign lead.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
   };
 
@@ -211,8 +214,36 @@ const AdminDashboard = () => {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to update status.");
+      setDialogModal({ title: "Action Failed", message: "Failed to update booking status.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
+  };
+
+  const handleDeleteBooking = (bookingId) => {
+    setDialogModal({
+      title: "Delete Order",
+      message: "Are you sure you want to delete this order?",
+      confirmLabel: "Delete",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await bookingService.deleteBooking(bookingId);
+          const list = bookings.filter(b => b._id !== bookingId);
+          setBookings(list);
+          setStats(prev => ({
+            ...prev,
+            bookings: {
+              total: list.length,
+              confirmed: list.filter(b => b.status === "confirmed").length,
+              pending: list.filter(b => b.status === "pending").length
+            }
+          }));
+          setDialogModal(null);
+        } catch (err) {
+          console.error(err);
+          setDialogModal({ title: "Action Failed", message: "Failed to delete order.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
+        }
+      }
+    });
   };
 
   const handleUpdateLeadStatus = async (leadId, status) => {
@@ -231,7 +262,7 @@ const AdminDashboard = () => {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to update status.");
+      setDialogModal({ title: "Action Failed", message: "Failed to update lead status.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
   };
 
@@ -306,7 +337,7 @@ const AdminDashboard = () => {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to update task status.");
+      setDialogModal({ title: "Action Failed", message: "Failed to update task status.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
   };
 
@@ -322,31 +353,37 @@ const AdminDashboard = () => {
       }));
     } catch (err) {
       console.error(err);
-      alert("Failed to assign task.");
+      setDialogModal({ title: "Action Failed", message: "Failed to assign task.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Are you sure you want to delete this task?")) {
-      return;
-    }
-    try {
-      await taskService.deleteTask(taskId);
-      const list = tasks.filter(t => t._id !== taskId);
-      setTasks(list);
-      setStats(prev => ({
-        ...prev,
-        tasks: {
-          total: list.length,
-          todo: list.filter(t => t.status === "todo").length,
-          in_progress: list.filter(t => t.status === "in_progress").length,
-          completed: list.filter(t => t.status === "completed").length
+  const handleDeleteTask = (taskId) => {
+    setDialogModal({
+      title: "Delete Task",
+      message: "Are you sure you want to delete this task?",
+      confirmLabel: "Delete Task",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await taskService.deleteTask(taskId);
+          const list = tasks.filter(t => t._id !== taskId);
+          setTasks(list);
+          setStats(prev => ({
+            ...prev,
+            tasks: {
+              total: list.length,
+              todo: list.filter(t => t.status === "todo").length,
+              in_progress: list.filter(t => t.status === "in_progress").length,
+              completed: list.filter(t => t.status === "completed").length
+            }
+          }));
+          setDialogModal(null);
+        } catch (err) {
+          console.error(err);
+          setDialogModal({ title: "Action Failed", message: "Failed to delete task.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
         }
-      }));
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete task.");
-    }
+      }
+    });
   };
 
   const handleRegisterStaff = async (e) => {
@@ -370,17 +407,23 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleDeleteStaff = async (staffId) => {
-    if (!window.confirm("Delete this staff member? All their assignments will show as unassigned.")) {
-      return;
-    }
-    try {
-      await authService.deleteUser(staffId);
-      setStaff(prev => prev.filter(s => s._id !== staffId));
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete staff.");
-    }
+  const handleDeleteStaff = (staffId) => {
+    setDialogModal({
+      title: "Delete Staff Member",
+      message: "Delete this staff member? All their assignments will show as unassigned.",
+      confirmLabel: "Delete Staff",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await authService.deleteUser(staffId);
+          setStaff(prev => prev.filter(s => s._id !== staffId));
+          setDialogModal(null);
+        } catch (err) {
+          console.error(err);
+          setDialogModal({ title: "Action Failed", message: "Failed to delete staff.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
+        }
+      }
+    });
   };
 
   const formatDate = (dateStr) => {
@@ -691,7 +734,7 @@ const AdminDashboard = () => {
                               <td className="py-3 pr-3 text-right space-x-1">
                                 {ord.status !== "completed" && (
                                   <button
-                                    onClick={() => handleUpdateStatus(ord._id, "completed")}
+                                    onClick={() => handleUpdateBookingStatus(ord._id, "completed")}
                                     className="px-2.5 py-1 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-bold transition-all"
                                     title="Mark Completed & Settle Commission"
                                   >
@@ -1226,6 +1269,28 @@ const AdminDashboard = () => {
         </div>
 
       </section>
+
+      <ConfirmModal
+        isOpen={Boolean(dialogModal)}
+        title={dialogModal?.title}
+        message={dialogModal?.message}
+        confirmLabel={dialogModal?.confirmLabel}
+        variant={dialogModal?.variant || "primary"}
+        hideCancel={Boolean(dialogModal?.hideCancel)}
+        loading={dialogLoading}
+        onConfirm={async () => {
+          if (!dialogModal?.onConfirm) return;
+          setDialogLoading(true);
+          try {
+            await dialogModal.onConfirm();
+          } finally {
+            setDialogLoading(false);
+          }
+        }}
+        onCancel={() => {
+          if (!dialogLoading) setDialogModal(null);
+        }}
+      />
     </div>
   );
 };

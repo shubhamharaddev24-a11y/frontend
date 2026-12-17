@@ -6,8 +6,8 @@
   --light-surface: #FFFFFF;     /* Elevated pure white card surface */
   --light-surface-soft: #F5F6F8;/* Clean light metallic grey container like NVIDIA */
   --light-border: #E5E7EB;      /* Crisp subtle border */
-  --light-text-primary: #000000;/* Bold pitch black typography */
-  --light-text-muted: #4B5563;  /* Professional muted grey text */
+  --light-text-primary: #09090B;/* Deep pitch black typography */
+  --light-text-muted: #1F2937;  /* Crisp dark charcoal for high-contrast readability */
   --light-accent: #76B900;      /* NVIDIA Signature Electric Green */
   --light-accent-soft: #68A500; /* Darker green hover state */
 

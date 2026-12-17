@@ -1,10 +1,7 @@
-import React, { useMemo, useState, useRef } from "react";
-import { motion, useReducedMotion, AnimatePresence, useInView } from "framer-motion";
-import { Link } from "react-router-dom";
-import { useMotionVariants } from "../utils/motion";
+import React, { useMemo, useState } from "react";
+import { motion as Motion, AnimatePresence } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
 import CreaonnectNvidiaHero from "../components/CreaonnectNvidiaHero";
-import MarketplaceNetworkSection from "../components/MarketplaceNetworkSection";
-import RevealOnScroll from "../components/RevealOnScroll";
 import PhotoCounter from "../components/PhotoCounter";
 import VideoTestimonials from "../components/VideoTestimonials";
 import ThreePillarsSection from "../components/ThreePillarsSection";
@@ -16,77 +13,85 @@ import {
   Camera,
   Palette,
   Laptop,
-  ArrowRight
+  MapPin,
+  Clock,
+  Phone,
+  Store
 } from "lucide-react";
 
 const Home = () => {
+  const navigate = useNavigate();
   const [activeService, setActiveService] = useState(null);
-  const reduceMotion = useReducedMotion();
-  const variants = useMotionVariants();
-  const gridRef = useRef(null);
-  const isGridInView = useInView(gridRef, { once: true, amount: 0.15 });
   const { getSection, formatImageUrl } = useContent();
+
+  const handleBookRoute = () => {
+    if (localStorage.getItem("token") && localStorage.getItem("user")) {
+      navigate("/dashboard?mode=client");
+    } else {
+      navigate("/login?redirect=%2Fdashboard%3Fmode%3Dclient");
+    }
+  };
 
   const servicesList = useMemo(() => [
     {
       id: "division-web-dev",
-      name: "Web Development Division",
+      name: "Business Websites & Online Invites",
       points: [
-        "Custom Full-Stack web applications (MERN)",
-        "Corporate portfolio websites & high-converting landing pages",
-        "Digital wedding invitation sites with RSVP and maps",
+        "Custom mobile-friendly websites for shops, companies & clinics",
+        "Fast websites built to bring real customer phone enquiries",
+        "Digital wedding invitation web pages with Google Maps & RSVP",
       ],
       mainIcon: Code,
-      themeColor: "#A67C6B",
-      shadowColor: "rgba(166, 124, 107, 0.2)"
+      themeColor: "#76B900",
+      shadowColor: "rgba(118, 185, 0, 0.2)"
     },
     {
       id: "division-digital-marketing",
-      name: "Digital Marketing & SEO",
+      name: "Google Maps & Social Media Growth",
       points: [
-        "Google Business Profile optimization and local map ranking",
-        "On-page & Off-page SEO to drive organic Google search traffic",
-        "Social media growth & production (Instagram Reels & YouTube)",
+        "Google Business & Map setup so nearby customers find you first",
+        "Improve Google search rankings for your local services",
+        "Promotional Instagram Reels & YouTube Shorts video shoots",
       ],
       mainIcon: TrendingUp,
-      themeColor: "#A67C6B",
-      shadowColor: "rgba(166, 124, 107, 0.2)"
+      themeColor: "#76B900",
+      shadowColor: "rgba(118, 185, 0, 0.2)"
     },
     {
       id: "division-media-studio",
-      name: "Media Division (Shubham Photos Studio)",
+      name: "Wedding Photography & Films",
       points: [
-        "Cinematic wedding films, trailers, and traditional photography",
-        "Scenic sunset outdoor pre-wedding & baby portraits",
+        "4K wedding cinema films, highlights, and candid photography",
+        "Sunset outdoor pre-wedding, engagement & family portraits",
         "Instant passport printing, photo scanning & framing in Saralgaon",
       ],
       mainIcon: Camera,
-      themeColor: "#A67C6B",
-      shadowColor: "rgba(166, 124, 107, 0.2)"
+      themeColor: "#76B900",
+      shadowColor: "rgba(118, 185, 0, 0.2)"
     },
     {
       id: "division-graphic-design",
-      name: "Graphic Design & Branding",
+      name: "Invitation Cards, Banners & Printing",
       points: [
-        "Political campaign banners, rally posters & flex designs",
-        "Marathi Lagna-Patrika and event cards (traditional & modern)",
-        "Visiting cards, brochures, and corporate brand designs",
+        "Event hoardings, shop flex boards & campaign banner designs",
+        "Traditional Marathi Lagna-Patrika and custom wedding invitation cards",
+        "Visiting cards, brochures, menus & shop branding kits",
       ],
       mainIcon: Palette,
-      themeColor: "#A67C6B",
-      shadowColor: "rgba(166, 124, 107, 0.2)"
+      themeColor: "#76B900",
+      shadowColor: "rgba(118, 185, 0, 0.2)"
     },
     {
       id: "division-cyber-desk",
-      name: "Cyber Desk & DTP Services",
+      name: "Walk-In Studio Help & Print Desk",
       points: [
-        "Professional biodata and marriage resume creation",
-        "Student CV/resumes and online job applications",
-        "Aadhaar, PAN, and local e-governance service support",
+        "Professional marriage biodata and job resumes",
+        "Student college admissions, applications & online forms",
+        "Framed family photos, lamination & everyday document prints",
       ],
       mainIcon: Laptop,
-      themeColor: "#A67C6B",
-      shadowColor: "rgba(166, 124, 107, 0.2)"
+      themeColor: "#76B900",
+      shadowColor: "rgba(118, 185, 0, 0.2)"
     }
   ], []);
 
@@ -95,27 +100,39 @@ const Home = () => {
       {/* 1. CREAONNECT NVIDIA-Style Progress Hero (Auto-advancing progress tabs) */}
       <CreaonnectNvidiaHero />
 
-      {/* 2. Philosophy & Welcome Intro Section (2-Column Layout matching Viya Films screenshot 2) */}
+      {/* 2. Studio Philosophy & Heritage Overview */}
       <section className="py-20 md:py-28 px-6 sm:px-12 lg:px-20 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column Text */}
-          <div className="lg:col-span-6 space-y-6">
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1A1A1A] dark:text-[#F2EDE4] leading-tight font-normal">
-              Preserving your legacy of love.
+          <div className="lg:col-span-6 space-y-5">
+            <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900]">
+              CREAONNECT &bull; FOR FAMILIES, BUSINESSES &amp; CREATORS
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#09090B] dark:text-[#FAF6F0] leading-tight font-normal">
+              Photography, Printing &amp; Business Websites Under One Roof.
             </h2>
-            <div className="space-y-5 text-sm sm:text-base text-[#4A4A4A] dark:text-[#B8ABA0] font-light leading-relaxed">
+            <div className="space-y-4 text-sm sm:text-base text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
               <p>
-                Welcome to CREAONNECT, where we turn your most meaningful celebrations into lasting visual treasures and power your business through modern digital solutions. We are dedicated to documenting the authentic connection, joy, and unique chemistry of every project and couple we work with.
-              </p>
-              <p>
-                Our approach is focused on real storytelling. We capture the genuine, unscripted moments—the quiet glances, the loud laughter, and the heartfelt tears—that make your wedding day uniquely yours, whether it's a grand multi-day celebration or an intimate family gathering.
+                Built from 25+ years of trusted studio experience, <strong>CREAONNECT</strong> makes it easy for families to book reliable wedding photography, invitation printing, and framing, while helping shops and businesses grow online with websites and Google Maps promotion.
               </p>
               <p>
-                Explore our portfolio to see the couples, families, and milestones we've had the honor of documenting. Every chapter we capture is treated with the care, creativity, and editorial precision it deserves. Let us preserve your beautiful beginning.
+                Every order is personally checked by our studio team—so customers enjoy clear pricing with safe payment protection, and verified photographers get genuine local shoot opportunities.
               </p>
-              <p className="pt-2 italic font-serif text-[#1A1A1A] dark:text-[#F2EDE4]">
-                Enter a space where memory meets cinema, and every photograph is a legacy to cherish.
-              </p>
+            </div>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleBookRoute}
+                className="px-6 py-2.5 rounded-full bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer"
+              >
+                Book in Client Portal
+              </button>
+              <Link
+                to="/about"
+                className="px-6 py-2.5 rounded-full border border-brandBorder text-brandTextPrimary hover:border-[#76B900] text-xs font-semibold uppercase tracking-wider transition-colors !no-underline"
+              >
+                Our 25-Year Story
+              </Link>
             </div>
           </div>
 
@@ -157,19 +174,19 @@ const Home = () => {
         {(() => {
           const defaultPortraits = [
             {
-              imageUrl: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=1000&auto=format&fit=crop&q=85",
-              objectPosition: "center 25%",
-              title: "Groom and bride standing together at sunset"
+              imageUrl: "/images/prewedding-temple-steps.jpg",
+              objectPosition: "center 20%",
+              title: "Groom and bride standing together at twilight stone steps"
             },
             {
-              imageUrl: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1000&auto=format&fit=crop&q=85",
-              objectPosition: "center 20%",
-              title: "Candid playful close portrait of couple laughing"
+              imageUrl: "/images/wedding-marathi-couple.png",
+              objectPosition: "center 18%",
+              title: "Intimate Marathi bridal portrait in golden-hour light"
             },
             {
-              imageUrl: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=1000&auto=format&fit=crop&q=85",
+              imageUrl: "/images/marathi-wedding-ritual.jpg",
               objectPosition: "center 20%",
-              title: "Romantic couple embrace portrait at golden hour"
+              title: "Sacred wedding ceremony documentation in natural warm light"
             }
           ];
 
@@ -234,7 +251,7 @@ const Home = () => {
               link: "/gallery"
             },
             {
-              title: "BOOK US",
+              title: "CONTACT",
               subtitle: "CONNECT WITH US",
               link: "/contact"
             }
@@ -267,47 +284,111 @@ const Home = () => {
       {/* 8. Video Testimonials */}
       <VideoTestimonials />
 
-      {/* 9. Contact / Visit Studio Section */}
+      {/* 9. Our Local Studios in Saralgaon (Cross-Promoting Both Shops + CREAONNECT) */}
       <section className="py-20 px-6 max-w-7xl mx-auto">
-        <div className="group relative p-[2px] rounded-2xl bg-gradient-to-r from-[#A67C6B]/40 via-[#D4AF37]/60 to-[#A67C6B]/40 shadow-xl transition-all duration-500 hover:shadow-2xl hover:shadow-[#D4AF37]/15">
-          <div className="relative bg-brandSurface border border-brandBorder p-8 sm:p-12 rounded-[14px] grid grid-cols-1 lg:grid-cols-2 gap-8 items-center overflow-hidden">
-            {/* Ornate Decorative Corner Elements with Interactive Expand-on-Hover */}
-            <div className="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-brandAccent/60 pointer-events-none transition-all duration-300 group-hover:top-2 group-hover:left-2 group-hover:border-brandAccent" />
-            <div className="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-brandAccent/60 pointer-events-none transition-all duration-300 group-hover:top-2 group-hover:right-2 group-hover:border-brandAccent" />
-            <div className="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-brandAccent/60 pointer-events-none transition-all duration-300 group-hover:bottom-2 group-hover:left-2 group-hover:border-brandAccent" />
-            <div className="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-brandAccent/60 pointer-events-none transition-all duration-300 group-hover:bottom-2 group-hover:right-2 group-hover:border-brandAccent" />
+        <div className="group relative rounded-2xl border border-[#E5E7EB] dark:border-white/[0.1] bg-brandSurface shadow-xl transition-all duration-500 hover:border-[#76B900]/55 overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#76B900] to-transparent opacity-80" />
 
-            {/* Subtle Gradient Glow Accent Top Line */}
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-80" />
+          <div className="relative p-7 sm:p-11 space-y-8">
+            {/* Top Header */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900] flex items-center gap-2">
+                  <span className="inline-block w-2 h-2 rounded-full bg-[#76B900]" />
+                  OUR SARALGAON STUDIOS &bull; BACKED BY REAL LOCAL SHOPS
+                </p>
+                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-brandTextPrimary font-normal">
+                  Visit Our Two Trusted Studios in Saralgaon
+                </h3>
+                <p className="text-sm text-brandTextMuted leading-relaxed font-light">
+                  CREAONNECT is powered on the ground by our two physical creative studios in Saralgaon, Murbad—serving walk-in customers for urgent prints, frames, and event bookings while coordinating online studio projects.
+                </p>
+              </div>
 
-            <div className="space-y-4 relative z-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brandAccent flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37]" />
-                Visit Our Studio
-              </p>
-              <h3 className="font-serif text-2xl sm:text-3xl text-brandTextPrimary">
-                Shubham Photos Studio & Digital Center
-              </h3>
-              <p className="text-sm text-brandTextMuted leading-relaxed">
-                Located on the main bazaar road near the bus stand, opposite Saralgaon Police Chowki, Murbad. Open daily from 9:00 AM – 8:00 PM for photography bookings, digital services, and consultations.
-              </p>
-              <p className="text-sm font-medium text-brandTextPrimary">
-                Phone / WhatsApp: <span className="font-semibold text-brandAccent">+91 88303 31309</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleBookRoute}
+                  className="px-7 py-3 bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold uppercase tracking-[0.16em] text-center rounded-full shadow-md hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+                >
+                  Book Online in Portal
+                </button>
+                <Link
+                  to="/contact"
+                  className="px-7 py-3 border border-brandBorder !text-brandTextPrimary text-xs font-bold uppercase tracking-[0.16em] text-center rounded-full hover:border-[#76B900] hover:!text-[#76B900] transition-all !no-underline inline-block"
+                >
+                  Studio Map &amp; Details
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4 justify-end relative z-10">
-              <Link
-                to="/contact"
-                className="px-8 py-3.5 bg-brandTextPrimary !text-brandBg dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] dark:!text-[#0C0A09] text-xs font-bold uppercase tracking-[0.2em] text-center rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all !no-underline inline-block"
-              >
-                Book Us / Contact
-              </Link>
-              <a
-                href="tel:8830331309"
-                className="px-8 py-3.5 border border-brandBorder !text-brandTextPrimary text-xs font-bold uppercase tracking-[0.2em] text-center rounded-xl hover:border-brandAccent hover:!text-brandAccent transition-all !no-underline inline-block"
-              >
-                Call Studio
-              </a>
+
+            {/* Side-by-Side Advertisement Cards for Both Local Shops */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Shop 1: Shubham Photos Studio */}
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 space-y-3 hover:border-[#76B900]/50 transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#76B900]/12 border border-[#76B900]/25 text-[10px] font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                    <Store size={12} />
+                    <span>Studio 01 &bull; Saralgaon</span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brandTextMuted">
+                    Murbad
+                  </span>
+                </div>
+                <h4 className="font-serif text-xl sm:text-2xl text-brandTextPrimary font-normal">
+                  Shubham Photos Studio
+                </h4>
+                <p className="text-xs sm:text-[13px] text-brandTextMuted font-light leading-relaxed">
+                  4K wedding cinema, pre-wedding shoots, heirloom photo albums, Marathi Lagna-Patrika, studio framing, instant passport photos &amp; web/digital consultations.
+                </p>
+                <p className="flex items-start gap-1.5 text-xs text-brandTextPrimary font-medium pt-1">
+                  <MapPin size={14} className="text-[#76B900] shrink-0 mt-0.5" />
+                  <span>Main Bazaar Road, Near Bus Stand, Opp. Saralgaon Police Chowki</span>
+                </p>
+              </div>
+
+              {/* Shop 2: Vighnahartha Photo Studio */}
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 space-y-3 hover:border-[#76B900]/50 transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#76B900]/12 border border-[#76B900]/25 text-[10px] font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                    <Store size={12} />
+                    <span>Studio 02 &bull; Saralgaon</span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brandTextMuted">
+                    Murbad
+                  </span>
+                </div>
+                <h4 className="font-serif text-xl sm:text-2xl text-brandTextPrimary font-normal">
+                  Vighnahartha Photo Studio
+                </h4>
+                <p className="text-xs sm:text-[13px] text-brandTextMuted font-light leading-relaxed">
+                  Walk-in studio portraits, family &amp; ceremony photography, urgent document printing, flex &amp; event banner designs, photo restoration &amp; Cyber Desk services.
+                </p>
+                <p className="flex items-start gap-1.5 text-xs text-brandTextPrimary font-medium pt-1">
+                  <MapPin size={14} className="text-[#76B900] shrink-0 mt-0.5" />
+                  <span>Saralgaon Market Center, Tal. Murbad, Dist. Thane</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Unified Hours & Direct Studio Contact Strip */}
+            <div className="pt-4 border-t border-[#E5E7EB] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs text-brandTextMuted">
+              <div className="flex flex-wrap items-center gap-5">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={14} className="text-[#76B900]" />
+                  <span>Open Daily: <strong className="text-brandTextPrimary font-medium">9:00 AM &ndash; 8:00 PM</strong></span>
+                </span>
+                <a
+                  href="tel:8830331309"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#5E9400] dark:text-[#8CE000] hover:underline !no-underline"
+                >
+                  <Phone size={13} />
+                  <span>+91 88303 31309 (Both Studios &amp; CREAONNECT Desk)</span>
+                </a>
+              </div>
+              <span className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-brandTextMuted">
+                Walk-In Welcome &bull; Safe Online Bookings Open
+              </span>
             </div>
           </div>
         </div>
@@ -318,40 +399,51 @@ const Home = () => {
         {activeService && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
             <div className="absolute inset-0" onClick={() => setActiveService(null)} />
-            <motion.div
+            <Motion.div
               layoutId={`service-card-${activeService.name}`}
-              className="relative w-full max-w-lg rounded-2xl border border-[#E0D7CC] bg-white dark:bg-[#221C19] p-8 shadow-2xl z-10 text-[#1A1A1A] dark:text-[#F2EDE4]"
+              className="relative w-full max-w-lg rounded-2xl border border-[#E5E7EB] dark:border-white/15 bg-white dark:bg-[#121312] p-8 shadow-2xl z-10 text-[#09090B] dark:text-[#FAF6F0]"
             >
               <button
+                type="button"
                 onClick={() => setActiveService(null)}
-                className="absolute top-4 right-4 p-2 rounded-full hover:bg-[#FAF6F0] dark:hover:bg-[#2C2521] text-[#4A4A4A]"
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-neutral-500 cursor-pointer"
                 aria-label="Close modal"
               >
                 ✕
               </button>
               <div className="space-y-4">
-                <h3 className="font-serif text-2xl font-normal text-[#1A1A1A] dark:text-[#F2EDE4]">
+                <h3 className="font-serif text-2xl font-normal text-[#09090B] dark:text-[#FAF6F0]">
                   {activeService.name}
                 </h3>
-                <hr className="border-[#E0D7CC]/60" />
-                <ul className="space-y-3 text-sm text-[#4A4A4A] dark:text-[#B8ABA0]">
+                <hr className="border-[#E5E7EB] dark:border-white/10" />
+                <ul className="space-y-3 text-sm text-[#374151] dark:text-[#A8A39B]">
                   {activeService.points.map((pt, i) => (
                     <li key={i} className="flex gap-2 items-start">
-                      <span className="text-[#A67C6B]">•</span>
+                      <span className="text-[#76B900] font-bold">•</span>
                       <span>{pt}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="pt-4 flex gap-4">
-                  <Link
-                    to="/contact"
-                    className="flex-1 py-3 bg-[#1A1A1A] text-white text-xs font-bold uppercase tracking-wider text-center"
+                <div className="pt-4 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveService(null);
+                      handleBookRoute();
+                    }}
+                    className="flex-1 py-3 rounded-full bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer"
                   >
-                    Inquire Now
+                    Book This Division
+                  </button>
+                  <Link
+                    to="/services"
+                    className="px-5 py-3 rounded-full border border-[#E5E7EB] dark:border-white/15 text-xs font-bold uppercase tracking-wider text-center !no-underline text-brandTextPrimary hover:border-[#76B900]"
+                  >
+                    Pricing
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         )}
       </AnimatePresence>

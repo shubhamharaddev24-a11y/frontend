@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
-import { Phone, Menu, X, ArrowUpRight } from "lucide-react";
-import { useMotionVariants, useReducedMotionProps } from "../utils/motion";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { motion as Motion, AnimatePresence } from "framer-motion";
+import { Phone, Menu, X } from "lucide-react";
+import { useMotionVariants } from "../utils/motion";
 import ThemeToggle from "./ThemeToggle";
 import Logo from "./Logo";
 
@@ -17,52 +17,64 @@ const navItems = [
 // Clean & minimal announcement marquee ticker matching GSAP style (1-2 clean lines, comfortable height, no bold)
 const TickerItemOne = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
-    <span className="mr-2 text-sm leading-none select-none">📢</span>
-    <span className="text-black">CREAONNECT is now live worldwide — </span>
+    <span className="mr-2 text-xs leading-none select-none">✦</span>
+    <span className="text-black">CREAONNECT Managed Studio is live — </span>
     <NavLink
       to="/dashboard"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
-      earn with creative gigs
+      join our creator network
     </NavLink>
     <span className="text-black/75 mx-1">or</span>
     <NavLink
       to="/dashboard"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
-      book a photoshoot order
+      book a creative service
     </NavLink>
-    <span className="text-black ml-1">with 100% escrow protection.</span>
+    <span className="text-black ml-1">with 100% safe payment protection.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
   </div>
 );
 
 const TickerItemTwo = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
-    <span className="mr-2 text-sm leading-none select-none">✦</span>
-    <span className="text-black">On-demand photography, reels, design & digital services worldwide — </span>
+    <span className="mr-2 text-xs leading-none select-none">✦</span>
+    <span className="text-black">Photography, wedding films, invitation printing &amp; business websites — </span>
     <NavLink
       to="/services"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
     >
       explore services
     </NavLink>
-    <span className="text-black ml-1">with 10% flat platform fee.</span>
+    <span className="text-black ml-1">managed end-to-end by our studio.</span>
     <span className="mx-10 sm:mx-14 text-black/35 font-light select-none">•</span>
   </div>
 );
 
 const Header = () => {
-  const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const variants = useMotionVariants();
+  const open = openPath === location.pathname;
+  const setOpen = (next) =>
+    setOpenPath((prev) => {
+      const currentOpen = prev === location.pathname;
+      const shouldOpen = typeof next === "function" ? next(currentOpen) : Boolean(next);
+      return shouldOpen ? location.pathname : null;
+    });
+  const isAuthenticated = Boolean(localStorage.getItem("token") && localStorage.getItem("user"));
 
-  // Close mobile menu on route change
-  useEffect(() => {
+  const handleBookShoot = () => {
     setOpen(false);
-  }, [location.pathname]);
+    if (localStorage.getItem("token") && localStorage.getItem("user")) {
+      navigate("/dashboard?mode=client");
+    } else {
+      navigate("/login?redirect=%2Fdashboard%3Fmode%3Dclient");
+    }
+  };
 
   // RAF-throttled scroll state for header (prevents re-render churn at top point)
   useEffect(() => {
@@ -83,7 +95,7 @@ const Header = () => {
   }, []);
 
   return (
-    <motion.header
+    <Motion.header
       className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 backdrop-blur-md ${
         scrolled
           ? "bg-white/95 dark:bg-[#0C0A09]/95 border-b border-[#E5E7EB] dark:border-[#362B24]/70 shadow-sm"
@@ -118,7 +130,7 @@ const Header = () => {
           {/* Navigation - desktop (Spaced exactly like GSAP: Tools, Showcase, Community, ...) */}
           <nav className="hidden md:flex items-center gap-6 lg:gap-7 shrink-0">
             {navItems.map((item) => (
-              <motion.div key={item.to} {...variants.navLinkHover} className="shrink-0">
+              <Motion.div key={item.to} {...variants.navLinkHover} className="shrink-0">
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
@@ -132,7 +144,7 @@ const Header = () => {
                     <>
                       <span>{item.label}</span>
                       {isActive && (
-                        <motion.div
+                        <Motion.div
                           className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#76B900]"
                           layoutId="activeNavIndicator"
                           initial={false}
@@ -142,7 +154,7 @@ const Header = () => {
                     </>
                   )}
                 </NavLink>
-              </motion.div>
+              </Motion.div>
             ))}
           </nav>
         </div>
@@ -155,7 +167,7 @@ const Header = () => {
           </div>
 
           {/* Clean text link: Dashboard or Sign In (Matching 'Login/Create Account') */}
-          {localStorage.getItem("token") ? (
+          {isAuthenticated ? (
             <NavLink
               to="/dashboard"
               className="hidden sm:inline-flex items-center text-xs sm:text-[13px] font-medium text-stone-600 dark:text-[#A1A1AA] hover:text-black dark:hover:text-white transition-colors !no-underline"
@@ -171,16 +183,17 @@ const Header = () => {
             </NavLink>
           )}
 
-          {/* Primary Action Button: Pill Button (Matching 'Get GSAP') */}
-          <NavLink
-            to="/contact"
-            className="hidden sm:inline-flex items-center justify-center rounded-full px-4 sm:px-5 py-1.5 text-xs font-semibold border border-black/80 dark:border-white/80 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all whitespace-nowrap shrink-0 !no-underline select-none"
+          {/* Primary Action Button: Redirects to Dashboard when signed in, else Login */}
+          <button
+            type="button"
+            onClick={handleBookShoot}
+            className="hidden sm:inline-flex items-center justify-center rounded-full px-4 sm:px-5 py-1.5 text-xs font-semibold border border-black/80 dark:border-white/80 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all whitespace-nowrap shrink-0 select-none cursor-pointer"
           >
             <span>Book Shoot</span>
-          </NavLink>
+          </button>
 
           {/* Mobile menu toggle */}
-          <motion.button
+          <Motion.button
             type="button"
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brandBorder bg-brandSurface text-brandTextPrimary md:hidden"
             aria-label="Toggle navigation"
@@ -188,14 +201,14 @@ const Header = () => {
             {...variants.buttonTap}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
-          </motion.button>
+          </Motion.button>
         </div>
       </div>
 
       {/* Mobile menu panel */}
       <AnimatePresence>
         {open && (
-          <motion.div
+          <Motion.div
             className="border-t border-brandBorder bg-brandSurface/95 px-4 pb-4 pt-3 text-sm text-brandTextPrimary md:hidden"
             variants={variants.mobileMenuContent}
             initial="initial"
@@ -204,7 +217,7 @@ const Header = () => {
           >
             <nav className="mx-auto flex max-w-6xl flex-col gap-2">
               {navItems.map((item, index) => (
-                <motion.div
+                <Motion.div
                   key={item.to}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -222,25 +235,35 @@ const Header = () => {
                   >
                     {item.label}
                   </NavLink>
-                </motion.div>
+                </Motion.div>
               ))}
 
               {/* Quick Actions in Mobile Drawer */}
               <div className="pt-2 grid grid-cols-2 gap-2">
-                <NavLink
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
-                >
-                  Sign In
-                </NavLink>
-                <NavLink
-                  to="/contact"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center h-10 rounded-xl bg-[#76B900] text-black text-xs font-black uppercase !no-underline"
+                {isAuthenticated ? (
+                  <NavLink
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
+                  >
+                    Dashboard
+                  </NavLink>
+                ) : (
+                  <NavLink
+                    to="/login"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center h-10 rounded-xl border border-brandBorder bg-brandSurfaceSoft text-xs font-bold text-brandTextPrimary !no-underline"
+                  >
+                    Sign In
+                  </NavLink>
+                )}
+                <button
+                  type="button"
+                  onClick={handleBookShoot}
+                  className="flex items-center justify-center h-10 rounded-xl bg-[#76B900] text-black text-xs font-black uppercase cursor-pointer"
                 >
                   Book Shoot
-                </NavLink>
+                </button>
               </div>
 
               {/* Theme Mode Switcher in mobile drawer */}
@@ -250,7 +273,7 @@ const Header = () => {
               </div>
 
               {/* Call & WhatsApp actions inside mobile menu */}
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navItems.length * 0.05, duration: 0.3 }}
@@ -280,12 +303,12 @@ const Header = () => {
                   </svg>
                   <span>WhatsApp</span>
                 </a>
-              </motion.div>
+              </Motion.div>
             </nav>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </Motion.header>
   );
 };
 

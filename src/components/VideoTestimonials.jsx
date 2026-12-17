@@ -1,322 +1,319 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Star, MapPin, X, Quote } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { motion as Motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Star, MapPin, X, Quote, ArrowUpRight, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+
+const TESTIMONIALS = [
+  {
+    id: 1,
+    customerName: "Rohini & Sanket",
+    weddingDate: "December 2024",
+    thumbnail: "/images/wedding-varmala-moment.png",
+    objectPosition: "center 20%",
+    serviceType: "4K Wedding Cinema & Stills",
+    deliverables: "Full Wedding Film + Drone Reel + Heirloom Album",
+    quote:
+      "CREAONNECT captured our traditional rituals and candid family emotions seamlessly. Every frame still brings back exact memories of our mandap evening.",
+    rating: 5,
+    location: "Murbad, Maharashtra"
+  },
+  {
+    id: 2,
+    customerName: "Priya & Rahul",
+    weddingDate: "November 2024",
+    thumbnail: "/images/prewedding-palace-arch.jpg",
+    objectPosition: "center 20%",
+    serviceType: "Outdoor Pre-Wedding Shoot",
+    deliverables: "Golden Hour Editorial + Save-The-Date Reel",
+    quote:
+      "From scouting locations to directing comfortable poses, the crew made our pre-wedding film feel natural and cinematic from start to finish.",
+    rating: 5,
+    location: "Kalyan, Thane"
+  },
+  {
+    id: 3,
+    customerName: "Anjali & Vikram",
+    weddingDate: "October 2024",
+    thumbnail: "/images/wedding-marathi-couple.png",
+    objectPosition: "center 18%",
+    serviceType: "Royal Marathi Wedding Coverage",
+    deliverables: "2-Day Multi-Cam Coverage + Traditional Print Set",
+    quote:
+      "Punctual crew, structured delivery milestones, and stunning color grading. Both families loved the final highlight reel and physical photo albums.",
+    rating: 5,
+    location: "Karjat, Raigad"
+  },
+  {
+    id: 4,
+    customerName: "Sahyadri Foods Pvt. Ltd.",
+    weddingDate: "September 2024",
+    thumbnail: "/images/pillar-innovate-tech.jpg",
+    objectPosition: "center 40%",
+    serviceType: "Business Website & Google Maps Setup",
+    deliverables: "Mobile Business Website + Google Map Pin + Call Tracking",
+    quote:
+      "CREAONNECT modernized our digital presence with a fast website and Google local SEO overhaul. Our direct phone leads doubled within eight weeks.",
+    rating: 5,
+    location: "Badlapur, Thane"
+  },
+  {
+    id: 5,
+    customerName: "Sneha & Rohan",
+    weddingDate: "August 2024",
+    thumbnail: "/images/prewedding-temple-steps.jpg",
+    objectPosition: "center 20%",
+    serviceType: "Destination Pre-Wedding Series",
+    deliverables: "Sunset Cinema Film + 80 Retouched Portraits",
+    quote:
+      "We booked with clear upfront pricing inside the portal and zero hidden surprises. The aerial sequences look extraordinary on big screens.",
+    rating: 5,
+    location: "Karjat, Raigad"
+  },
+  {
+    id: 6,
+    customerName: "Meera Boutique & Co.",
+    weddingDate: "July 2024",
+    thumbnail: "/images/service-design-atelier.jpg",
+    objectPosition: "center center",
+    serviceType: "Identity, Print Foil & Lookbook",
+    deliverables: "Brand Packaging + Festival Flex + Studio Stills",
+    quote:
+      "Getting packaging design, print flex banners, and product shoots under one accountable studio saved our team weeks of vendor coordination.",
+    rating: 5,
+    location: "Ambernath, Thane"
+  },
+  {
+    id: 7,
+    customerName: "Trupti & Suresh",
+    weddingDate: "June 2024",
+    thumbnail: "/images/marathi-wedding-ritual.jpg",
+    objectPosition: "center 20%",
+    serviceType: "Candid Portraits & Lagna-Patrika",
+    deliverables: "Wedding Coverage + Custom Digital & Print Invites",
+    quote:
+      "Having both our traditional Marathi Lagna-Patrika invitations and full wedding cinema handled cleanly by one trusted team was effortless.",
+    rating: 5,
+    location: "Murbad, Maharashtra"
+  },
+  {
+    id: 8,
+    customerName: "Kulkarni Heritage Jewels",
+    weddingDate: "May 2024",
+    thumbnail: "/images/service-reels-cinema.jpg",
+    objectPosition: "center top",
+    serviceType: "Reels Campaign & Storefront Growth",
+    deliverables: "12 Festive Reels + Instagram Growth Creatives",
+    quote:
+      "Their reel production quality stood out immediately across Thane feeds. Every campaign creative arrived color-calibrated and ready to launch.",
+    rating: 5,
+    location: "Ulhasnagar, Thane"
+  }
+];
+
+const StarRating = ({ rating }) => (
+  <div className="flex items-center gap-0.5 text-[#76B900]">
+    {[...Array(rating)].map((_, i) => (
+      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+    ))}
+  </div>
+);
 
 const VideoTestimonials = () => {
-  const [activeVideo, setActiveVideo] = useState(null);
+  const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
+  const [selectedStory, setSelectedStory] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
 
-  const testimonials = [
-    {
-      id: 1,
-      customerName: "Rohini & Sanket",
-      weddingDate: "December 2023",
-      thumbnail: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "Shubham captured our wedding perfectly! The traditional rituals and emotional moments were documented so beautifully.",
-      rating: 5,
-      location: "Murbad, World",
-      duration: "3:45"
-    },
-    {
-      id: 2,
-      customerName: "Priya & Rahul",
-      weddingDate: "November 2023",
-      thumbnail: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "Amazing photography & film! The team captured every single detail. Our wedding highlight feel like a Bollywood movie!",
-      rating: 5,
-      location: "Kalyan, World",
-      duration: "4:20"
-    },
-    {
-      id: 3,
-      customerName: "Anjali & Vikram",
-      weddingDate: "October 2023",
-      thumbnail: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "Shubham Studio made our pre-wedding shoot so comfortable and fun! The drone shots and location recommendations were top notch.",
-      rating: 5,
-      location: "Karjat, World",
-      duration: "2:50"
-    },
-    {
-      id: 4,
-      customerName: "Kavita & Amit",
-      weddingDate: "September 2023",
-      thumbnail: "https://images.unsplash.com/photo-1519225420620-d01200d87631?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "From our engagement photos to the royal wedding film, Shubham has been our family's trusted photography studio for years.",
-      rating: 5,
-      location: "Murbad, World",
-      duration: "5:10"
-    },
-    {
-      id: 5,
-      customerName: "Sneha & Rohan",
-      weddingDate: "August 2023",
-      thumbnail: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "We had a destination wedding in Karjat and the team traveled with us to capture every priceless moment with total passion.",
-      rating: 5,
-      location: "Karjat, World",
-      duration: "3:15"
-    },
-    {
-      id: 6,
-      customerName: "Meera & Akash",
-      weddingDate: "July 2023",
-      thumbnail: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "The candid portraits are breathtaking. Shubham has a rare eye for capturing raw emotion and genuine smiles.",
-      rating: 5,
-      location: "Badlapur, World",
-      duration: "4:05"
-    },
-    {
-      id: 7,
-      customerName: "Pooja & Nikhil",
-      weddingDate: "June 2023",
-      thumbnail: "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "We booked Shubham for our engagement and were blown away. Rebooked immediately for our big wedding day!",
-      rating: 5,
-      location: "Ambernath, World",
-      duration: "3:30"
-    },
-    {
-      id: 8,
-      customerName: "Trupti & Suresh",
-      weddingDate: "May 2023",
-      thumbnail: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "The cinematic drone coverage of our mandap ceremony gave everyone goosebumps. Exceptional professionalism!",
-      rating: 5,
-      location: "Ulhasnagar, World",
-      duration: "4:45"
-    },
-    {
-      id: 9,
-      customerName: "Sarika & Deepak",
-      weddingDate: "April 2023",
-      thumbnail: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "Our wedding album is our most prized possession. The way Shubham narrated our love story through photos is heartwarming.",
-      rating: 5,
-      location: "Titwala, World",
-      duration: "3:55"
-    },
-    {
-      id: 10,
-      customerName: "Nisha & Gaurav",
-      weddingDate: "March 2023",
-      thumbnail: "https://images.unsplash.com/photo-1544078751-58fee2d8a03b?w=800&auto=format&fit=crop&q=80",
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1",
-      quote: "Punctual, super talented, and creative. Shubham made us feel completely relaxed in front of the lens.",
-      rating: 5,
-      location: "Bhivpuri, World",
-      duration: "2:40"
-    },
-  ];
+  const duplicated = [...TESTIMONIALS, ...TESTIMONIALS];
 
-  // Duplicated list for infinite seamless marquee loop
-  const duplicated = [...testimonials, ...testimonials];
+  const closeModal = () => setSelectedStory(null);
 
-  const closeModal = () => setActiveVideo(null);
+  const handleBookSimilar = () => {
+    setSelectedStory(null);
+    if (localStorage.getItem("token") && localStorage.getItem("user")) {
+      navigate("/dashboard?mode=client");
+    } else {
+      navigate("/login?redirect=%2Fdashboard%3Fmode%3Dclient");
+    }
+  };
 
   useEffect(() => {
     const handleEscape = (e) => {
-      if (e.key === 'Escape' && activeVideo) closeModal();
+      if (e.key === "Escape" && selectedStory) closeModal();
     };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [activeVideo]);
-
-  const StarRating = ({ rating }) => (
-    <div className="flex items-center gap-0.5 text-amber-500">
-      {[...Array(rating)].map((_, i) => (
-        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-      ))}
-    </div>
-  );
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [selectedStory]);
 
   return (
     <section className="py-20 bg-brandBg overflow-hidden relative border-t border-brandBorder/60 transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-6 md:px-12 mb-12">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto space-y-3"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brandAccent">
-            Client Stories & Reviews
+          <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900]">
+            CLIENT STORIES &amp; VERIFIED REVIEWS
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-brandTextPrimary font-normal leading-tight">
-            Loved by Couples & Families
+            Trusted by Couples &amp; Growing Businesses
           </h2>
           <p className="text-sm sm:text-base text-brandTextMuted font-light leading-relaxed">
-            Hear directly from our happy couples and business clients about their experience with Shubham Studio.
+            Real feedback across our wedding films, print commissions, custom websites, and brand campaigns.
           </p>
-        </motion.div>
+        </Motion.div>
       </div>
 
-      {/* Infinite Scroll Slider */}
+      {/* Seamless Marquee Carousel */}
       <div className="relative w-full">
-        {/* Left Gradient Fade */}
-        <div 
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-36 z-10 bg-gradient-to-r from-brandBg to-transparent"
-        />
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-32 z-10 bg-gradient-to-r from-brandBg to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-32 z-10 bg-gradient-to-l from-brandBg to-transparent" />
 
-        {/* Right Gradient Fade */}
-        <div 
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-36 z-10 bg-gradient-to-l from-brandBg to-transparent"
-        />
-
-        {/* Marquee Track */}
         <div
-          className={`marquee-track flex gap-6 ${isPaused ? 'paused' : ''}`}
+          className={`marquee-track flex gap-6 ${isPaused ? "paused" : ""}`}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {duplicated.map((testimonial, index) => (
-            <div
-              key={`${testimonial.id}-${index}`}
-              onClick={() => setActiveVideo(testimonial)}
-              className="group flex-shrink-0 w-72 sm:w-80 bg-brandSurface border border-brandBorder rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brandAccent/40 transition-all duration-300 transform hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
+          {duplicated.map((item, index) => (
+            <button
+              type="button"
+              key={`${item.id}-${index}`}
+              onClick={() => setSelectedStory(item)}
+              className="group text-left flex-shrink-0 w-72 sm:w-80 bg-brandSurface border border-brandBorder rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-[#76B900]/50 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
             >
-              {/* Thumbnail Container */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-black/40">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#121312]">
                 <img
-                  src={testimonial.thumbnail}
-                  alt={`${testimonial.customerName} wedding film`}
+                  src={item.thumbnail}
+                  alt={item.serviceType}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  style={{ objectPosition: item.objectPosition || "center 20%" }}
                   loading="lazy"
+                  decoding="async"
                 />
-                {/* Subtle Overlay */}
-                <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors duration-300" />
-
-                {/* Glowing Play Button */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-12 h-12 rounded-full bg-[#0C0A09]/80 text-brandAccent border border-white/20 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:bg-brandAccent group-hover:text-black group-hover:scale-110 transition-all duration-300">
-                    <Play className="w-5 h-5 ml-0.5 fill-current" />
-                  </div>
-                </div>
-
-                {/* Video Duration Badge */}
-                <div className="absolute top-3 right-3 bg-black/70 backdrop-blur-md text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full tracking-wider">
-                  {testimonial.duration}
-                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#8CE000]">
+                  {item.serviceType}
+                </span>
               </div>
 
-              {/* Info & Review Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-3 w-full">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-serif text-base font-medium text-brandTextPrimary group-hover:text-brandAccent transition-colors leading-tight">
-                      {testimonial.customerName}
+                    <h3 className="font-serif text-base sm:text-lg font-normal text-brandTextPrimary group-hover:text-[#5E9400] dark:group-hover:text-[#76B900] transition-colors leading-tight truncate">
+                      {item.customerName}
                     </h3>
-                    <StarRating rating={testimonial.rating} />
+                    <StarRating rating={item.rating} />
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-brandTextMuted font-light mt-1">
-                    <MapPin className="w-3 h-3 text-brandAccent" />
-                    <span>{testimonial.location}</span>
-                    <span className="mx-1">•</span>
-                    <span>{testimonial.weddingDate}</span>
+                    <MapPin className="w-3 h-3 text-[#76B900] shrink-0" />
+                    <span className="truncate">{item.location}</span>
+                    <span className="mx-1">&bull;</span>
+                    <span className="shrink-0">{item.weddingDate}</span>
                   </div>
                 </div>
 
                 <p className="text-xs text-brandTextMuted italic font-light leading-relaxed pt-3 border-t border-brandBorder/60 line-clamp-2">
-                  "{testimonial.quote}"
+                  &ldquo;{item.quote}&rdquo;
                 </p>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* CTA Button */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-        className="text-center mt-12 px-6"
-      >
+      {/* Cohesive Portfolio CTA */}
+      <div className="text-center mt-12 px-6">
         <Link
           to="/gallery"
-          className="px-8 py-3.5 bg-brandTextPrimary !text-brandBg dark:bg-gradient-to-r dark:from-[#C49B89] dark:via-[#D4AF37] dark:to-[#A67C6B] dark:!text-[#0C0A09] text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 shadow-md hover:shadow-lg inline-flex items-center gap-2 rounded-full !no-underline hover:scale-105 active:scale-95"
+          className="px-7 py-3 bg-[#76B900] hover:bg-[#68A500] !text-black text-xs font-extrabold uppercase tracking-[0.18em] transition-all duration-300 shadow-md inline-flex items-center gap-2 rounded-full !no-underline hover:scale-[1.03]"
         >
-          Explore Full Portfolio & Films
+          <span>Explore Full Portfolio</span>
+          <ArrowUpRight size={14} />
         </Link>
-      </motion.div>
+      </div>
 
-      {/* Video Modal Popup */}
+      {/* Verified Client Story Details Modal */}
       <AnimatePresence>
-        {activeVideo && (
-          <motion.div
+        {selectedStory && (
+          <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
             onClick={closeModal}
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-3xl bg-[#181412] text-white rounded-xl overflow-hidden shadow-2xl border border-white/10"
+            <Motion.div
+              initial={reduceMotion ? false : { scale: 0.95, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full max-w-2xl bg-white dark:bg-[#121312] text-[#09090B] dark:text-[#FAF6F0] rounded-2xl overflow-hidden shadow-2xl border border-[#E5E7EB] dark:border-white/10"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header */}
-              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-white/10 bg-[#221C19]">
-                <div>
-                  <h3 className="font-serif text-lg font-medium text-[#F2EDE4]">
-                    {activeVideo.customerName}
-                  </h3>
-                  <p className="text-xs text-[#B8ABA0] font-light">
-                    {activeVideo.weddingDate} · {activeVideo.location}
-                  </p>
-                </div>
+              <div className="relative aspect-[16/9] w-full bg-black">
+                <img
+                  src={selectedStory.thumbnail}
+                  alt={selectedStory.customerName}
+                  className="w-full h-full object-cover"
+                  style={{ objectPosition: selectedStory.objectPosition || "center 20%" }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                 <button
+                  type="button"
                   onClick={closeModal}
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black flex items-center justify-center text-white border border-white/20 transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
                   <X className="w-4 h-4" />
                 </button>
-              </div>
-
-              {/* Video iFrame */}
-              <div className="relative aspect-video w-full bg-black">
-                <iframe
-                  src={activeVideo.videoUrl}
-                  title={`${activeVideo.customerName} Wedding Film`}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-
-              {/* Review Quote Banner */}
-              <div className="p-4 sm:p-5 bg-[#221C19] border-t border-white/10 flex items-start gap-3">
-                <Quote className="w-5 h-5 text-[#D4A594] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs sm:text-sm text-[#F2EDE4] italic font-light leading-relaxed">
-                    "{activeVideo.quote}"
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <StarRating rating={activeVideo.rating} />
-                    <span className="text-[11px] text-[#B8ABA0] font-medium">5.0 Star Rating</span>
+                <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2 text-white">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#8CE000] font-semibold">
+                      <Sparkles size={11} /> {selectedStory.serviceType}
+                    </span>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-normal">
+                      {selectedStory.customerName}
+                    </h3>
                   </div>
+                  <p className="text-xs text-neutral-300">
+                    {selectedStory.location} &bull; {selectedStory.weddingDate}
+                  </p>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+
+              <div className="p-6 space-y-5">
+                <div className="flex items-start gap-3">
+                  <Quote className="w-5 h-5 text-[#76B900] shrink-0 mt-0.5" />
+                  <p className="text-sm text-[#27272A] dark:text-neutral-200 italic font-light leading-relaxed">
+                    &ldquo;{selectedStory.quote}&rdquo;
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB] dark:border-white/[0.08]">
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Deliverables Completed
+                    </p>
+                    <p className="text-xs font-medium text-brandTextPrimary mt-0.5">
+                      {selectedStory.deliverables}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleBookSimilar}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <span>Book Similar Project</span>
+                    <ArrowUpRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </Motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </section>

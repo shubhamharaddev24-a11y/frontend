@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { Camera, Briefcase, ShieldCheck, ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { authService } from "../services";
 
@@ -8,14 +8,18 @@ const Login = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const modeParam = searchParams.get("mode");
+  const redirectParam = searchParams.get("redirect");
 
-  const [isRegister, setIsRegister] = useState(modeParam ? true : false);
-  const [role, setRole] = useState(modeParam === "client" ? "client" : "freelancer"); // "freelancer" or "client"
+  const isRegisterModeParam = ["client", "freelancer", "creator", "register"].includes(modeParam);
+  const [isRegister, setIsRegister] = useState(isRegisterModeParam);
+  const [role, setRole] = useState(
+    modeParam === "client" || redirectParam?.includes("mode=client") ? "client" : "freelancer"
+  ); // "freelancer" or "client"
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [city, setCity] = useState("Mumbai / Thane");
+  const city = "Mumbai / Thane";
   const [skills, setSkills] = useState("Pre-Wedding, Cinematography");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -71,7 +75,14 @@ const Login = () => {
         localStorage.setItem("token", data.data.token);
         localStorage.setItem("user", JSON.stringify(data.data.user));
 
-        if (data.data.user.role === "admin") {
+        const safeRedirect =
+          redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+            ? redirectParam
+            : null;
+
+        if (safeRedirect) {
+          navigate(safeRedirect);
+        } else if (data.data.user.role === "admin") {
           navigate("/dashboard?mode=admin");
         } else {
           navigate("/dashboard");
@@ -96,7 +107,7 @@ const Login = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-brandBg px-4 py-24 text-brandTextPrimary sm:pt-28">
-      <motion.div
+      <Motion.div
         className="w-full max-w-lg space-y-6 rounded-3xl border border-brandBorder bg-brandSurface/90 p-6 shadow-2xl backdrop-blur-xl sm:p-8"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -146,20 +157,20 @@ const Login = () => {
 
         {/* Error Alert */}
         {error && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-400"
           >
             {error}
-          </motion.div>
+          </Motion.div>
         )}
 
         <form className="space-y-4" onSubmit={handleAuth}>
           {/* Role selection if Registering */}
           <AnimatePresence mode="wait">
             {isRegister && (
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
@@ -243,7 +254,7 @@ const Login = () => {
                     />
                   </div>
                 )}
-              </motion.div>
+              </Motion.div>
             )}
           </AnimatePresence>
 
@@ -281,7 +292,7 @@ const Login = () => {
           </div>
 
           {/* Submit CTA */}
-          <motion.button
+          <Motion.button
             type="submit"
             disabled={loading}
             className="group flex w-full items-center justify-center gap-2 rounded-full bg-[#76B900] py-3 text-sm font-extrabold text-black shadow-lg shadow-[#76B900]/25 hover:bg-[#68A500] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
@@ -295,11 +306,11 @@ const Login = () => {
                 : "Sign In to Dashboard"}
             </span>
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-          </motion.button>
+          </Motion.button>
         </form>
 
 
-      </motion.div>
+      </Motion.div>
     </div>
   );
 };

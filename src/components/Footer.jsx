@@ -1,61 +1,125 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Phone, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import Logo from "./Logo";
 
 const Footer = () => {
+  const navigate = useNavigate();
+
+  const handleBookClick = () => {
+    if (localStorage.getItem("token") && localStorage.getItem("user")) {
+      navigate("/dashboard?mode=client");
+    } else {
+      navigate("/login?redirect=%2Fdashboard%3Fmode%3Dclient");
+    }
+  };
+
   return (
-    <footer className="border-t border-[#E0D7CC]/80 dark:border-[#3D342E]/80 bg-[#FAF6F0] dark:bg-[#181412] text-[#1A1A1A] dark:text-[#F2EDE4] py-16">
+    <footer className="border-t border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#090A09] text-[#09090B] dark:text-[#FAF6F0] py-16 transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-6 md:px-12">
-        <div className="grid gap-12 md:grid-cols-4">
-          <div className="space-y-4 md:col-span-2">
+        <div className="grid gap-10 md:grid-cols-12">
+          {/* Brand Column */}
+          <div className="space-y-4 md:col-span-5">
             <Logo />
-            <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#B8ABA0] leading-relaxed max-w-md font-light">
-              Preserving raw emotions, timeless love stories, cinematic wedding films, and powering business growth with custom software engineering, digital marketing, and branding.
+            <p className="text-xs sm:text-sm text-[#374151] dark:text-[#A39E98] leading-relaxed max-w-sm font-light">
+              CREAONNECT brings together 25+ years of photography, framing, and printing experience with custom business websites, Google promotion, and verified local creator shoots.
             </p>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#76B900]/30 bg-[#76B900]/10 text-[10.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#76B900]" />
+              <span>Managed Studio &bull; Safe Payments</span>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#76B900]">
-              Navigation
+          {/* Explore Studio */}
+          <div className="space-y-3 md:col-span-2">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#5E9400] dark:text-[#76B900]">
+              Explore
             </p>
-            <nav className="flex flex-col gap-2 text-xs sm:text-sm text-[#4A4A4A] dark:text-[#B8ABA0] uppercase tracking-[0.15em]">
-              <Link to="/" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
+            <nav className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98]">
+              <Link to="/" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
                 Home
               </Link>
-              <Link to="/about" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
-                About Us
+              <Link to="/services" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Services &amp; Pricing
               </Link>
-              <Link to="/gallery" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
-                Portfolio & Gallery
+              <Link to="/gallery" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Work Portfolio
               </Link>
-              <Link to="/services" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
-                Divisions & Services
+              <Link to="/about" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                About CREAONNECT
               </Link>
-              <Link to="/contact" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
-                Book Us / Contact
-              </Link>
-              <Link to="/login" className="hover:text-[#1A1A1A] dark:hover:text-white transition-colors">
-                Staff Portal
+              <Link to="/contact" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Contact Desk
               </Link>
             </nav>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#76B900]">
-              Connect & Visit
+          {/* Platform & Portals */}
+          <div className="space-y-3 md:col-span-2">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#5E9400] dark:text-[#76B900]">
+              Platform
             </p>
-            <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#B8ABA0] font-light leading-relaxed">
-              Main bazaar road near bus stand, opposite Saralgaon Police Chowki, Murbad.
+            <nav className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98]">
+              <button
+                type="button"
+                onClick={handleBookClick}
+                className="text-left hover:text-[#5E9400] dark:hover:text-[#76B900] transition-colors cursor-pointer"
+              >
+                Book a Shoot
+              </button>
+              <Link to="/dashboard" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Gig Market
+              </Link>
+              <Link to="/login?mode=creator" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Join Creator Network
+              </Link>
+              <Link to="/login" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
+                Account Sign In
+              </Link>
+            </nav>
+          </div>
+
+          {/* Studio HQ Contact */}
+          <div className="space-y-3 md:col-span-3">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#5E9400] dark:text-[#76B900]">
+              Studio Desk
             </p>
-            <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#B8ABA0]">
-              Direct: <span className="font-semibold text-[#1A1A1A] dark:text-[#F2EDE4]">+91 88303 31309</span>
-            </p>
+            <div className="space-y-2.5 text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98] font-light">
+              <p className="flex items-start gap-2 leading-relaxed">
+                <MapPin size={14} className="text-[#76B900] shrink-0 mt-0.5" />
+                <span>Main bazaar road near bus stand, opposite Saralgaon Police Chowki, Murbad.</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock size={14} className="text-[#76B900] shrink-0" />
+                <span>Daily: 9:00 AM &ndash; 8:00 PM</span>
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="tel:8830331309"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#09090B] dark:text-white hover:text-[#76B900] !no-underline"
+                >
+                  <Phone size={13} className="text-[#76B900]" />
+                  <span>+91 88303 31309</span>
+                </a>
+                <a
+                  href="https://wa.me/918830331309?text=Hi%20CREAONNECT%20Studio%2C%20I%20would%20like%20to%20enquire."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#5E9400] dark:text-[#8CE000] hover:underline !no-underline"
+                >
+                  <span>WhatsApp</span>
+                  <ArrowUpRight size={12} />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E0D7CC]/60 dark:border-[#3D342E]/60 pt-6 text-xs text-[#4A4A4A] dark:text-[#B8ABA0] sm:flex-row">
-          <p>© {new Date().getFullYear()} CREAONNECT. All rights reserved.</p>
-          <p className="font-sans uppercase tracking-[0.2em] text-black dark:text-neutral-300 text-[11px] font-bold">Create • Innovate • Connect</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E5E7EB] dark:border-white/[0.08] pt-6 text-xs text-[#374151] dark:text-[#A39E98] sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} CREAONNECT. All rights reserved.</p>
+          <p className="font-mono uppercase tracking-[0.22em] text-[#09090B] dark:text-neutral-300 text-[10.5px] font-semibold">
+            Create &bull; Innovate &bull; Connect
+          </p>
         </div>
       </div>
     </footer>
@@ -63,4 +127,3 @@ const Footer = () => {
 };
 
 export default Footer;
-

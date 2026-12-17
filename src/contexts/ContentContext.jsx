@@ -33,14 +33,20 @@ export const ContentProvider = ({ children }) => {
     fetchContent();
   }, [fetchContent]);
 
-  // Helper to format uploaded image URLs properly
+  // Helper to format uploaded image URLs properly (normalizes accidental localhost upload URLs in prod)
   const formatImageUrl = (url) => {
     if (!url) return '';
+    const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+    const origin = baseURL.replace(/\/api\/?$/, '');
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/uploads\//i.test(url)) {
+      return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, origin);
+    }
     if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
       return url;
     }
-    const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    const origin = baseURL.replace(/\/api\/?$/, '');
+    if (url.startsWith('/images/') || url.startsWith('/logo')) {
+      return url;
+    }
     return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 

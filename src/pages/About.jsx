@@ -1,88 +1,395 @@
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { useMotionVariants } from "../utils/motion";
+import { Link } from "react-router-dom";
+import { motion as Motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Camera,
+  Code2,
+  ShieldCheck
+} from "lucide-react";
 import EnvelopeCard from "../components/EnvelopeCard";
+
+const STUDIO_METRICS = [
+  { value: "1990s", label: "Family Studio Roots" },
+  { value: "25+ Yrs", label: "Community Trust" },
+  { value: "6 Divisions", label: "Media, Print & Tech" },
+  { value: "3 Pillars", label: "Create · Innovate · Connect" }
+];
+
+const CRAFT_MOSAIC = [
+  {
+    src: "/images/about-vintage-heritage.jpg",
+    alt: "1990s family studio photography heritage on classic medium-format film",
+    tag: "Heritage Photography",
+    caption: "25+ Years of Portrait Craft",
+    objectPosition: "center top"
+  },
+  {
+    src: "/images/pillar-innovate-tech.jpg",
+    alt: "Clean workspace building websites for local shops and businesses",
+    tag: "Business Websites",
+    caption: "Websites & Online Invites",
+    objectPosition: "center center"
+  },
+  {
+    src: "/images/service-design-atelier.jpg",
+    alt: "Invitation cards, stationery, paper swatches, and bespoke print foil craft",
+    tag: "Design & Print",
+    caption: "Lagna-Patrika, Flex & Cards",
+    objectPosition: "center center"
+  },
+  {
+    src: "/images/service-reels-cinema.jpg",
+    alt: "On-set cinema camera and promotional reels video shoot",
+    tag: "Cinema & Promotion",
+    caption: "4K Films, Reels & Google Setup",
+    objectPosition: "center top"
+  }
+];
+
+const TIMELINE_MILESTONES = [
+  {
+    era: "1990s",
+    title: "Shubham Studio Foundations",
+    detail: "Began as a trusted family photo, wedding, and album-printing shop built on personal relationships in Saralgaon."
+  },
+  {
+    era: "2000s–2010s",
+    title: "Printing, Flex & Digital Help",
+    detail: "Expanded into Marathi Lagna-Patrika, shop flex banners, urgent form & document printouts, and event videography."
+  },
+  {
+    era: "Today",
+    title: "CREAONNECT Connected Studio",
+    detail: "Uniting two local studios with photography bookings, custom business websites, Google promotion, and verified local creators."
+  }
+];
+
+const PILLARS = [
+  {
+    number: "01",
+    title: "CREATE",
+    subtitle: "Photography, Films & Printing",
+    description:
+      "4K wedding films, outdoor pre-weddings, photo framing, traditional Marathi Lagna-Patrika, visiting cards, and commercial flex banners.",
+    icon: Camera
+  },
+  {
+    number: "02",
+    title: "INNOVATE",
+    subtitle: "Business Websites & Google Growth",
+    description:
+      "Fast mobile-friendly websites for shops and companies, digital wedding invite pages, Google Map visibility, and promotional video reels.",
+    icon: Code2
+  },
+  {
+    number: "03",
+    title: "CONNECT",
+    subtitle: "Safe Payments & Verified Creators",
+    description:
+      "Every booking is supervised by our studio team—completed in-house or assigned to trusted creators with safe, guaranteed payments.",
+    icon: ShieldCheck
+  }
+];
 
 const About = () => {
   const reduceMotion = useReducedMotion();
-  const variants = useMotionVariants();
+
+  const fadeProps = (delay = 0) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, amount: 0.18 },
+          transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }
+        };
 
   return (
-    <div className="bg-brandBg text-brandTextPrimary min-h-screen pb-20 pt-32 px-6 sm:px-12">
-      <section className="mx-auto max-w-5xl space-y-12">
-        <motion.div
-          className="space-y-4 text-center max-w-3xl mx-auto"
-          initial={reduceMotion ? "show" : "hidden"}
-          animate="show"
-          variants={variants.fadeUp}
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brandAccent">
-            ABOUT CREAONNECT
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-brandTextPrimary font-normal leading-tight">
-            A creative & digital agency powered by three pillars of excellence.
-          </h1>
-          <p className="text-sm sm:text-base text-brandTextMuted font-light leading-relaxed pt-2">
-            <strong>CREAONNECT</strong> brings together high-end photography, cinematic wedding films, modern software engineering, and community-driven digital services. Built on the three pillars of <strong>CREATE</strong>, <strong>INNOVATE</strong>, and <strong>CONNECT</strong>, we serve families with timeless memories while empowering businesses with modern digital tools.
-          </p>
-        </motion.div>
+    <div className="pt-[88px] sm:pt-[92px] bg-white dark:bg-[#090A09] text-[#09090B] dark:text-[#FAF6F0] min-h-screen transition-colors duration-300 overflow-x-clip">
+      {/* =================================================================== */}
+      {/* 1. EDITORIAL ABOUT US HEADER (WHO WE ARE — NOT A HOME LANDING HERO) */}
+      {/* =================================================================== */}
+      <section className="relative overflow-hidden border-b border-[#E5E7EB] dark:border-white/[0.08] bg-gradient-to-b from-[#F4F7EE] via-white to-white dark:from-[#12160D] dark:via-[#0B0C0A] dark:to-[#090A09]">
+        {/* Subtle Ambient Emerald Wash at Top Center */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-36 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full bg-[#76B900]/15 dark:bg-[#76B900]/12 blur-[110px]"
+        />
 
-        <motion.div
-          className="grid gap-8 md:grid-cols-2"
-          initial={reduceMotion ? "show" : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={variants.staggerContainer}
+        {/* Delicate Architectural Curve */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 320"
+          fill="none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-40 opacity-35 dark:opacity-25"
         >
-          <motion.div className="space-y-3 rounded-2xl border border-brandBorder bg-brandSurface p-8 text-sm text-brandTextMuted font-light leading-relaxed shadow-sm" variants={variants.fadeUpShort}>
-            <h2 className="font-serif text-xl font-normal text-brandTextPrimary">
-              Our Story & Evolution
-            </h2>
-            <p>
-              We began with a passion for visual storytelling and community trust. Over the years, we captured hundreds of traditional Indian weddings, Marathi rituals, and family milestones, earning the lifelong confidence of our clients.
-            </p>
-            <p>
-              As technology evolved, we expanded our creative studio into <strong>CREAONNECT</strong>: integrating modern full-stack web development, search engine marketing, and digital branding to act as a single point of contact for families needing priceless memories and businesses demanding digital growth.
-            </p>
-          </motion.div>
-          <motion.div className="space-y-3 rounded-2xl border border-brandBorder bg-brandSurface p-8 text-sm text-brandTextMuted font-light leading-relaxed shadow-sm" variants={variants.fadeUpShort}>
-            <h2 className="font-serif text-xl font-normal text-brandTextPrimary">
-              The Three Pillars Philosophy
-            </h2>
-            <ul className="space-y-2">
-              <li>• <strong>CREATE:</strong> Preserving raw emotions and authentic milestones with cinematic clarity and timeless visual art.</li>
-              <li>• <strong>INNOVATE:</strong> Architecting fast web applications, clean codebases, and local SEO strategies that drive measurable results.</li>
-              <li>• <strong>CONNECT:</strong> Building a seamless bridge between clients, creative directors, and growing enterprises with total transparency.</li>
-            </ul>
-          </motion.div>
-        </motion.div>
-
-        {/* Centered Thank You Envelope Section */}
-        <motion.div
-          className="mt-16 flex flex-col items-center justify-center text-center gap-5"
-          variants={variants.fadeUp}
-          initial={reduceMotion ? "show" : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, amount: 0.15 }}
-        >
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#A67C6B]">
-            A Special Note
-          </p>
-          <EnvelopeCard
-            title="Thank You"
-            subtitle="It's so nice that you took the time to read our story."
-            body="Wishing you a fantastic day ahead!"
-            signature="CREAONNECT"
-            useLogoSeal={true}
+          <Motion.path
+            d="M 0 280 Q 420 120 1200 220"
+            stroke="#76B900"
+            strokeWidth="1"
+            initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 1.35, ease: "easeOut" }}
           />
-          <p className="text-xs text-[#88796E] dark:text-[#B8ABA0] italic font-light">
-            Hover or tap the envelope seal to open the letter.
-          </p>
-        </motion.div>
+        </svg>
+
+        <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pt-14 sm:pt-20 pb-14 sm:pb-16 text-center">
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+            className="text-[11px] font-mono font-semibold uppercase tracking-[0.26em] text-[#5E9400] dark:text-[#8CE000]"
+          >
+            ABOUT CREAONNECT
+          </Motion.p>
+
+          <Motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal text-[#09090B] dark:text-[#FAF6F0] tracking-tight leading-[1.1] max-w-3xl mx-auto"
+          >
+            Built from a 25+ year family studio. Now connecting customers, businesses &amp; creators.
+          </Motion.h1>
+
+          <Motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.22 }}
+            className="mt-5 text-sm sm:text-base text-[#374151] dark:text-[#B5B0A8] font-light leading-relaxed max-w-2xl mx-auto"
+          >
+            We help families capture weddings, prints, and portraits through our local Saralgaon studios, build clear websites and Google presence for shops and businesses, and create safe paid shoot opportunities for talented local creators.
+          </Motion.p>
+
+          {/* Factual Anchor Bar */}
+          <Motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.3 }}
+            className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-px rounded-xl overflow-hidden bg-[#E5E7EB] dark:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/[0.08]"
+          >
+            {STUDIO_METRICS.map((item) => (
+              <div
+                key={item.value}
+                className="bg-white/95 dark:bg-[#101110]/95 px-4 py-5 text-center"
+              >
+                <p className="font-serif text-xl sm:text-2xl text-[#5E9400] dark:text-[#8CE000]">
+                  {item.value}
+                </p>
+                <p className="mt-1 text-[11px] font-mono uppercase tracking-[0.14em] text-[#374151] dark:text-[#A39E98]">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </Motion.div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* 2. OUR STORY, TIMELINE & MULTIDISCIPLINARY CRAFT MOSAIC             */}
+      {/* =================================================================== */}
+      <section className="bg-[#FAFAFA] dark:bg-[#0D0E0D] border-b border-[#E5E7EB] dark:border-white/[0.08] transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+            {/* Left Column: Narrative + Vertical Timeline */}
+            <div className="lg:col-span-6 space-y-8">
+              <Motion.div {...fadeProps(0)} className="space-y-4">
+                <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+                  OUR STORY &amp; EVOLUTION
+                </p>
+                <h2 className="font-serif text-3xl sm:text-[2.25rem] font-normal text-[#09090B] dark:text-[#FAF6F0] leading-[1.14] tracking-tight">
+                  More than cameras &mdash; one studio across media, design, printing &amp; web engineering.
+                </h2>
+                <p className="text-sm text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
+                  What started in Murbad as our family&rsquo;s trusted photography counter and digital print shop grew organically alongside the people we served. Families returned for milestones; local shops needed hoardings, invitations, digital menus, websites, and online reach.
+                </p>
+                <p className="text-sm text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
+                  <strong>CREAONNECT</strong> brings all of those disciplines into a single managed platform: in-house craftsmanship backed by curated specialists, clear studio pricing, and end-to-end accountability.
+                </p>
+              </Motion.div>
+
+              {/* Compact Vertical Timeline */}
+              <div className="relative pl-7 space-y-6 pt-2">
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[4.5px] top-2 bottom-2 w-px bg-[#D1D5DB] dark:bg-white/[0.14]"
+                />
+                {TIMELINE_MILESTONES.map((step, idx) => (
+                  <Motion.div
+                    key={step.era}
+                    {...fadeProps(0.08 * (idx + 1))}
+                    className="relative"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-7 top-1.5 w-2.5 h-2.5 rounded-full bg-[#76B900] ring-4 ring-[#76B900]/20"
+                    />
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000]">
+                        {step.era}
+                      </span>
+                      <span className="text-sm font-medium text-[#09090B] dark:text-[#FAF6F0]">
+                        {step.title}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98] font-light leading-relaxed">
+                      {step.detail}
+                    </p>
+                  </Motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column: 2x2 Multidisciplinary Visual Mosaic */}
+            <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+              {CRAFT_MOSAIC.map((tile, idx) => (
+                <Motion.figure
+                  key={tile.tag}
+                  {...fadeProps(0.08 * idx)}
+                  whileHover={reduceMotion ? undefined : { y: -4 }}
+                  className={`group relative overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#141514] shadow-sm transition-shadow hover:shadow-xl ${
+                    idx % 2 === 1 ? "sm:translate-y-4" : ""
+                  }`}
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#121110]">
+                    <img
+                      src={tile.src}
+                      alt={tile.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      style={{ objectPosition: tile.objectPosition }}
+                    />
+                  </div>
+                  <figcaption className="px-3.5 py-3 border-t border-[#E5E7EB] dark:border-white/[0.06]">
+                    <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000] font-semibold">
+                      {tile.tag}
+                    </span>
+                    <span className="mt-0.5 block font-serif text-sm sm:text-[15px] text-[#09090B] dark:text-[#FAF6F0]">
+                      {tile.caption}
+                    </span>
+                  </figcaption>
+                </Motion.figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* 3. HOW WE WORK — THREE PILLARS CARDS                                */}
+      {/* =================================================================== */}
+      <section className="bg-white dark:bg-[#090A09] border-b border-[#E5E7EB] dark:border-white/[0.08] transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-20 space-y-10">
+          <Motion.div
+            {...fadeProps(0)}
+            className="flex flex-col md:flex-row md:items-end justify-between gap-4"
+          >
+            <div className="space-y-2.5 max-w-xl">
+              <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+                OUR OPERATING MODEL
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#09090B] dark:text-[#FAF6F0] tracking-tight">
+                Three disciplines. One accountable team.
+              </h2>
+            </div>
+
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#5E9400] dark:text-[#8CE000] hover:underline shrink-0"
+            >
+              <span>Explore All 6 Service Divisions</span>
+              <ArrowRight size={14} />
+            </Link>
+          </Motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              return (
+                <Motion.div
+                  key={pillar.number}
+                  {...fadeProps(0.08 * (idx + 1))}
+                  whileHover={reduceMotion ? undefined : { y: -4 }}
+                  className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#121312] p-6 sm:p-7 flex flex-col justify-between space-y-5 transition-colors hover:border-[#76B900]/50"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-lg bg-[#76B900]/12 border border-[#76B900]/25 flex items-center justify-center text-[#5E9400] dark:text-[#8CE000]">
+                        <Icon size={18} strokeWidth={1.7} />
+                      </div>
+                      <span className="font-serif text-2xl text-[#5E9400] dark:text-[#76B900]">
+                        {pillar.number}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#09090B] dark:text-[#FAF6F0]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1 font-serif text-xl text-[#09090B] dark:text-[#FAF6F0]">
+                        {pillar.subtitle}
+                      </p>
+                    </div>
+
+                    <p className="text-xs sm:text-[13px] text-[#374151] dark:text-[#A39E98] font-light leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </Motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* 4. PRESERVED SPECIAL NOTE ENVELOPE SECTION                          */}
+      {/* =================================================================== */}
+      <section
+        id="special-note"
+        className="scroll-mt-24 bg-[#F8F9FA] dark:bg-[#0D0E0D] transition-colors duration-300"
+      >
+        <div className="max-w-4xl mx-auto px-6 sm:px-10 py-16 sm:py-20 flex flex-col items-center justify-center text-center gap-5">
+          <Motion.div {...fadeProps(0)} className="flex flex-col items-center gap-5">
+            <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#5E9400] dark:text-[#8CE000]">
+              A SPECIAL NOTE
+            </p>
+
+            <EnvelopeCard
+              title="Thank You"
+              subtitle="It's so nice that you took the time to read our story."
+              body="Wishing you a fantastic day ahead!"
+              signature="CREAONNECT"
+              useLogoSeal={true}
+            />
+
+            <p className="text-xs text-[#374151] dark:text-[#B8ABA0] italic font-light">
+              Hover or tap the envelope seal to open the letter.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/gallery"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] bg-[#76B900] hover:bg-[#86D100] text-[#09090B] font-semibold text-xs tracking-wide transition-colors"
+              >
+                <span>View Our Portfolio</span>
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] border border-[#D1D5DB] dark:border-white/15 text-xs font-medium text-[#09090B] dark:text-[#FAF6F0] hover:border-[#76B900] transition-colors"
+              >
+                <span>Contact Studio</span>
+              </Link>
+            </div>
+          </Motion.div>
+        </div>
       </section>
     </div>
   );
 };
 
 export default About;
-

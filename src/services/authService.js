@@ -25,6 +25,12 @@ export const authService = {
     return response.data;
   },
 
+  // Alias for getCurrentUser
+  getMe: async () => {
+    const response = await api.get('/auth/me');
+    return response.data;
+  },
+
   // Update user profile
   updateProfile: async (userData) => {
     const response = await api.put('/auth/profile', userData);

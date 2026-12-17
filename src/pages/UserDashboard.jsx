@@ -59,6 +59,8 @@ import {
 import { bookingService, authService, leadService, taskService, serviceService } from "../services";
 import AdminWorkspaceContent from "../components/AdminWorkspaceContent";
 import ThemeToggle from "../components/ThemeToggle";
+import ConfirmModal from "../components/ConfirmModal";
+import toast from "../utils/toast";
 
 // Helper component for live real-time countdown timer
 const OrderCountdown = ({ expiresAt, onExpired }) => {
@@ -163,7 +165,7 @@ const CircularTrustGauge = ({ percentage, label, color, textColor, size = "md", 
         <span className={`font-black ${size === "lg" ? "text-base" : "text-sm"} ${textColor}`}>
           {percentage}%
         </span>
-        <span className="text-[9px] font-semibold text-[#64748B] dark:text-neutral-300">
+        <span className="text-[9px] font-semibold text-[#1F2937] dark:text-neutral-300">
           {label}
         </span>
       </div>
@@ -188,6 +190,15 @@ const UserDashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  // Trigger bottom-right green toast on every validation error or success message
+  useEffect(() => {
+    if (successMsg) toast.success(successMsg);
+  }, [successMsg]);
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
 
   // Data states
   const [availableOrders, setAvailableOrders] = useState([]);
@@ -230,6 +241,11 @@ const UserDashboard = () => {
     ifscCode: user?.payoutDetails?.ifscCode || ""
   });
   const [savingPayoutProfile, setSavingPayoutProfile] = useState(false);
+
+  // Reusable Branded Confirmation Modal State
+  const [confirmDialog, setConfirmDialog] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [receiptModalOrder, setReceiptModalOrder] = useState(null);
 
   // Post Order Form State
   const [postFormData, setPostFormData] = useState({
@@ -276,19 +292,58 @@ const UserDashboard = () => {
     fetchServices();
   }, []);
 
+  const calculatePackagePrice = (service, duration) => {
+    if (!service) return 0;
+    const basePrice = Number(service.price || 0);
+    const cat = (service.category || "photography").toLowerCase();
+    const isShootCategory = cat === "photography" || cat === "videography";
+    if (!isShootCategory || !duration || duration === "Custom") return basePrice;
+
+    const getDurationMultiplier = (dur) => {
+      if (dur === "2 Days") return 1.6;
+      if (dur === "3 Days") return 2.2;
+      return 1;
+    };
+
+    const baseMultiplier = getDurationMultiplier(service.duration);
+    const targetMultiplier = getDurationMultiplier(duration);
+    return Math.max(basePrice, Math.round(basePrice * (targetMultiplier / baseMultiplier)));
+  };
+
   const handleServiceChange = (serviceName) => {
     const matched = catalogServices.find((s) => s.name === serviceName);
     if (matched) {
       setSelectedCatalogService(matched);
-      setPostFormData((prev) => ({
-        ...prev,
-        eventType: matched.name,
-        budget: matched.price || prev.budget,
-        eventDuration: matched.duration || prev.eventDuration
-      }));
+      setPostFormData((prev) => {
+        const nextDuration = matched.duration || prev.eventDuration;
+        const nextBudget =
+          nextDuration === "Custom"
+            ? prev.budget
+            : calculatePackagePrice(matched, nextDuration) || prev.budget;
+        return {
+          ...prev,
+          eventType: matched.name,
+          budget: nextBudget,
+          eventDuration: nextDuration
+        };
+      });
     } else {
       setPostFormData((prev) => ({ ...prev, eventType: serviceName }));
     }
+  };
+
+  const handleDurationChange = (nextDuration) => {
+    setPostFormData((prev) => {
+      const nextBudget =
+        nextDuration !== "Custom" && selectedCatalogService
+          ? calculatePackagePrice(selectedCatalogService, nextDuration)
+          : prev.budget;
+      return {
+        ...prev,
+        eventDuration: nextDuration,
+        budget: nextBudget
+      };
+    });
   };
 
   const isUnderBudget = Boolean(
@@ -545,7 +600,7 @@ const UserDashboard = () => {
       setSuccessMsg(res.message || "Payment submitted successfully!");
       setPaymentModalOrder(null);
       loadDashboardData();
-      if (isAdmin) loadAdminData();
+      if (user?.role === "admin") loadAdminData();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to submit payment.");
     } finally {
@@ -653,15 +708,22 @@ const UserDashboard = () => {
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Delete this development task?")) return;
-    try {
-      await taskService.deleteTask(taskId);
-      setAdminTasks(prev => prev.filter(t => t._id !== taskId));
-      setSuccessMsg("Task removed.");
-    } catch {
-      setError("Failed to delete task.");
-    }
+  const handleDeleteTask = (taskId) => {
+    setConfirmDialog({
+      title: "Delete Development Task",
+      message: "Are you sure you want to delete this development task? This action cannot be undone.",
+      confirmLabel: "Delete Task",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await taskService.deleteTask(taskId);
+          setAdminTasks(prev => prev.filter(t => t._id !== taskId));
+          setSuccessMsg("Task removed.");
+        } catch {
+          setError("Failed to delete task.");
+        }
+      }
+    });
   };
 
   const handleRegisterStaff = async (e) => {
@@ -682,16 +744,35 @@ const UserDashboard = () => {
     }
   };
 
-  const handleDeleteStaff = async (staffId) => {
-    if (!window.confirm("Remove this staff member?")) return;
-    try {
-      await authService.deleteUser(staffId);
-      setAdminStaff(prev => prev.filter(s => s._id !== staffId));
-      setSuccessMsg("Staff member removed.");
-    } catch {
-      setError("Failed to remove staff member.");
-    }
+  const handleDeleteStaff = (staffId) => {
+    setConfirmDialog({
+      title: "Remove Staff Member",
+      message: "Are you sure you want to remove this staff member? All their assignments will show as unassigned.",
+      confirmLabel: "Remove Staff",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await authService.deleteUser(staffId);
+          setAdminStaff(prev => prev.filter(s => s._id !== staffId));
+          setSuccessMsg("Staff member removed.");
+        } catch {
+          setError("Failed to remove staff member.");
+        }
+      }
+    });
   };
+
+  // Sync saved payout profile when user loads
+  useEffect(() => {
+    if (user?.payoutDetails) {
+      setPayoutProfile({
+        upiId: user.payoutDetails.upiId || "",
+        accountHolderName: user.payoutDetails.accountHolderName || "",
+        accountNumber: user.payoutDetails.accountNumber || "",
+        ifscCode: user.payoutDetails.ifscCode || ""
+      });
+    }
+  }, [user]);
 
   // Authentication check & Initial Mode setup
   useEffect(() => {
@@ -703,45 +784,60 @@ const UserDashboard = () => {
       return;
     }
 
+    let parsedUser;
     try {
-      const parsedUser = JSON.parse(userStr);
-      setUser(parsedUser);
-
-      // Set initial mode
-      const params = new URLSearchParams(window.location.search);
-      const urlMode = params.get("mode");
-
-      if (urlMode === "admin" || (parsedUser.role === "admin" && !urlMode)) {
-        setDashboardMode("admin");
-        setActiveMenu("admin-overview");
-        loadAdminData();
-      } else if (urlMode === "client" || urlMode === "customer") {
-        setDashboardMode("client");
-        setActiveMenu("client-dashboard");
-      } else if (urlMode === "creator") {
-        setDashboardMode("creator");
-        setActiveMenu("dashboard");
-      } else if (parsedUser.role === "client") {
-        setDashboardMode("client");
-        setActiveMenu("client-dashboard");
-      } else {
-        setDashboardMode("creator");
-        setActiveMenu("dashboard");
-      }
-
-      if (parsedUser.role === "admin") {
-        loadAdminData();
-      }
+      parsedUser = JSON.parse(userStr);
     } catch {
       navigate("/login");
+      return;
     }
+
+    setUser(parsedUser);
+
+    // Set initial mode with role enforcement
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = params.get("mode");
+    const isUserAdmin = parsedUser.role === "admin";
+
+    if (isUserAdmin && (urlMode === "admin" || !urlMode)) {
+      setDashboardMode("admin");
+      setActiveMenu("admin-overview");
+      loadAdminData();
+    } else if (urlMode === "client" || urlMode === "customer") {
+      setDashboardMode("client");
+      setActiveMenu("client-dashboard");
+    } else if (urlMode === "creator") {
+      setDashboardMode("creator");
+      setActiveMenu("dashboard");
+    } else if (parsedUser.role === "client") {
+      setDashboardMode("client");
+      setActiveMenu("client-dashboard");
+    } else {
+      setDashboardMode("creator");
+      setActiveMenu("dashboard");
+    }
+
+    if (isUserAdmin) {
+      loadAdminData();
+    }
+
+    // Refresh latest user profile (e.g. payoutDetails / earnings) in background
+    authService.getCurrentUser()
+      .then((meRes) => {
+        if (meRes?.data) {
+          setUser(meRes.data);
+          localStorage.setItem("user", JSON.stringify(meRes.data));
+        }
+      })
+      .catch(() => {});
   }, [navigate]);
 
   // React to URL query search params (?mode=admin / client / creator)
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const urlMode = params.get("mode");
-    if (urlMode === "admin") {
+    if (!user) return;
+    if (urlMode === "admin" && user.role === "admin") {
       setDashboardMode("admin");
       setActiveMenu("admin-overview");
       loadAdminData();
@@ -752,7 +848,7 @@ const UserDashboard = () => {
       setDashboardMode("creator");
       setActiveMenu("dashboard");
     }
-  }, [location.search]);
+  }, [location.search, user]);
 
   // Mode Switcher Handler (Unified across Admin, Client, and Creator)
   const handleSwitchMode = (mode) => {
@@ -760,6 +856,7 @@ const UserDashboard = () => {
       return;
     }
     setDashboardMode(mode);
+    setMobileSidebarOpen(false);
     if (mode === "admin") {
       setActiveMenu("admin-overview");
       loadAdminData();
@@ -843,21 +940,27 @@ const UserDashboard = () => {
   };
 
   // Handle Client Accepting a Provider Quotation
-  const handleAcceptQuotation = async (orderId, quoteId, providerName, price) => {
-    if (!window.confirm(`Accept quotation from ${providerName} for ₹${Number(price).toLocaleString()}? This confirms the booking and unlocks direct phone & WhatsApp contacts.`)) return;
-    setAcceptingQuoteId(quoteId);
-    setError("");
-
-    try {
-      await bookingService.acceptQuotation(orderId, quoteId);
-      setSuccessMsg(`Quotation accepted! Booking confirmed with ${providerName}. Contact details unlocked!`);
-      loadDashboardData();
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Failed to accept quotation.");
-    } finally {
-      setAcceptingQuoteId(null);
-    }
+  const handleAcceptQuotation = (orderId, quoteId, providerName, price) => {
+    setConfirmDialog({
+      title: "Accept Creator Quotation",
+      message: `Accept quotation from ${providerName} for ₹${Number(price).toLocaleString()}? This confirms the booking and unlocks direct phone & WhatsApp contacts.`,
+      confirmLabel: "Accept & Confirm Booking",
+      variant: "primary",
+      onConfirm: async () => {
+        setAcceptingQuoteId(quoteId);
+        setError("");
+        try {
+          await bookingService.acceptQuotation(orderId, quoteId);
+          setSuccessMsg(`Quotation accepted! Booking confirmed with ${providerName}. Contact details unlocked!`);
+          loadDashboardData();
+        } catch (err) {
+          console.error(err);
+          setError(err.response?.data?.message || "Failed to accept quotation.");
+        } finally {
+          setAcceptingQuoteId(null);
+        }
+      }
+    });
   };
 
   const handleConfirmClaim = async () => {
@@ -882,9 +985,10 @@ const UserDashboard = () => {
   // Handle Complete Order (Credits earnings)
   const handleCompleteOrder = async (orderId) => {
     try {
-      await bookingService.completeOrder(orderId);
-      setSuccessMsg("Order marked completed! Payout has been credited to take-home earnings.");
+      const res = await bookingService.completeOrder(orderId);
+      setSuccessMsg(res?.message || "Order marked completed! Payout has been credited.");
       loadDashboardData();
+      if (user?.role === "admin") loadAdminData();
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.message || "Failed to complete order.");
@@ -892,16 +996,23 @@ const UserDashboard = () => {
   };
 
   // Handle Cancel Client Order
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm("Are you sure you want to cancel this shoot order?")) return;
-    try {
-      await bookingService.cancelOrder(orderId);
-      setSuccessMsg("Order cancelled successfully.");
-      loadDashboardData();
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Failed to cancel order.");
-    }
+  const handleCancelOrder = (orderId) => {
+    setConfirmDialog({
+      title: "Cancel Shoot Order",
+      message: "Are you sure you want to cancel this shoot order? It will be removed from the live marketplace.",
+      confirmLabel: "Yes, Cancel Order",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await bookingService.cancelOrder(orderId);
+          setSuccessMsg("Order cancelled successfully.");
+          loadDashboardData();
+        } catch (err) {
+          console.error(err);
+          setError(err.response?.data?.message || "Failed to cancel order.");
+        }
+      }
+    });
   };
 
   // Handle Post Order Submit
@@ -923,8 +1034,14 @@ const UserDashboard = () => {
     }
 
     try {
+      const isCustom = postFormData.eventDuration === "Custom" || !selectedCatalogService;
+      const finalBudget = isCustom
+        ? Number(postFormData.budget)
+        : calculatePackagePrice(selectedCatalogService, postFormData.eventDuration);
+
       await bookingService.postMarketplaceOrder({
         ...postFormData,
+        budget: finalBudget,
         category: selectedCatalogService?.category || "photography",
         service: selectedCatalogService?._id || undefined,
         customerName: user?.name,
@@ -933,19 +1050,26 @@ const UserDashboard = () => {
       });
 
       setSuccessMsg("Booking request submitted successfully! Creaonnect studio admin will review details and coordinate professional execution shortly.");
+      const resetService = catalogServices.find((s) => s.name.toLowerCase().includes("pre-wedding")) || catalogServices[0] || null;
+      setSelectedCatalogService(resetService);
       setPostFormData({
         title: "",
-        eventType: catalogServices[0]?.name || "Pre-Wedding Shoot",
+        eventType: resetService?.name || "Pre-Wedding Shoot",
         eventDate: "",
         eventLocation: "",
-        eventDuration: "Full Day",
+        eventDuration: resetService?.duration || "Full Day",
         guestCount: 2,
-        budget: catalogServices[0]?.price || 25000,
+        budget: resetService?.price || 25000,
         expiryHours: 24,
         message: ""
       });
       setShowPostModal(false);
-      setActiveMenu("my-orders"); // Switch to Client Orders (Posted) to view the new order
+      if (user?.role === "admin" || dashboardMode === "client") {
+        if (dashboardMode !== "client" && user?.role === "admin") {
+          setDashboardMode("client");
+        }
+        setActiveMenu("my-orders");
+      }
       loadDashboardData();
     } catch (err) {
       console.error(err);
@@ -957,13 +1081,20 @@ const UserDashboard = () => {
 
   // Pre-fill Package for Instant 1-Click Booking
   const handlePreFillPackage = (title, category, budget, loc = "Lonavala / Alibaug") => {
-    setPostFormData({
-      ...postFormData,
+    const matched = catalogServices.find(
+      (s) =>
+        s.name.toLowerCase().includes(category.toLowerCase()) ||
+        (s.category || "").toLowerCase() === category.toLowerCase()
+    ) || null;
+    setSelectedCatalogService(null);
+    setPostFormData((prev) => ({
+      ...prev,
       title,
-      eventType: category,
+      eventType: matched ? matched.name : category,
+      eventDuration: "Custom",
       budget,
       eventLocation: loc
-    });
+    }));
     setShowPostModal(true);
   };
 
@@ -1040,8 +1171,14 @@ const UserDashboard = () => {
   const { dynamicCategories, topCategory } = useMemo(() => {
     const counts = {};
     allKnownOrders.forEach(o => {
-      const cat = (o.eventType || "other").toLowerCase();
-      counts[cat] = (counts[cat] || 0) + 1;
+      const raw = `${o.eventType || ""} ${o.category || ""}`.toLowerCase();
+      let bucket = "event";
+      if (raw.includes("pre-wedding") || raw.includes("pre wedding")) bucket = "pre-wedding";
+      else if (raw.includes("wedding") || raw.includes("engagement") || raw.includes("roka") || raw.includes("haldi")) bucket = "wedding";
+      else if (raw.includes("drone") || raw.includes("reel") || raw.includes("video") || raw.includes("cinema") || raw.includes("film")) bucket = "cinematography";
+      else if (raw.includes("fashion") || raw.includes("brand") || raw.includes("product") || raw.includes("corporate") || raw.includes("commercial") || raw.includes("digital")) bucket = "commercial";
+      else if (raw.includes("portrait") || raw.includes("maternity") || raw.includes("baby")) bucket = "portrait";
+      counts[bucket] = (counts[bucket] || 0) + 1;
     });
 
     const total = allKnownOrders.length;
@@ -1128,7 +1265,11 @@ const UserDashboard = () => {
   const filteredAvailableOrders = useMemo(() => {
     let list = [...availableOrders];
     if (filterCategory !== "all") {
-      list = list.filter(o => o.eventType === filterCategory);
+      const target = filterCategory.toLowerCase();
+      list = list.filter(o =>
+        (o.eventType || "").toLowerCase().includes(target) ||
+        (o.category || "").toLowerCase().includes(target)
+      );
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -1203,10 +1344,13 @@ const UserDashboard = () => {
       {/* ========================================================================= */}
       {/* 1. LEFT SIDEBAR (ADAPTIVE TO CREATOR MODE vs CLIENT MODE) */}
       {/* ========================================================================= */}
-      <aside className={`w-64 bg-white dark:bg-[#12100E] border-r border-[#E2E8F0] dark:border-[#262626] shrink-0 flex flex-col justify-between z-40 transition-transform duration-300 md:translate-x-0 sticky top-0 h-screen ${
-        mobileSidebarOpen ? "fixed inset-y-0 left-0 translate-x-0 flex shadow-2xl" : "hidden md:flex"
-      }`}>
-        <div>
+      <aside
+        data-lenis-prevent
+        className={`w-64 bg-white dark:bg-[#12100E] border-r border-[#E2E8F0] dark:border-[#262626] shrink-0 flex flex-col justify-between z-40 transition-transform duration-300 md:translate-x-0 sticky top-0 h-screen overflow-hidden ${
+          mobileSidebarOpen ? "fixed inset-y-0 left-0 translate-x-0 flex shadow-2xl" : "hidden md:flex"
+        }`}
+      >
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-hide">
           {/* Brand Logo header */}
           <div className="h-20 flex items-center justify-between px-6 border-b border-[#F1F5F9] dark:border-[#262626]">
             <Link to="/" className="flex items-center gap-3 !no-underline group">
@@ -1230,7 +1374,7 @@ const UserDashboard = () => {
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(false)}
-              className="md:hidden p-1 text-[#94A3B8] hover:text-black dark:hover:text-white"
+              className="md:hidden p-1 text-[#334155] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
             >
               <X size={18} />
             </button>
@@ -1239,7 +1383,7 @@ const UserDashboard = () => {
           {/* Quick Mode Toggle inside Sidebar: Admin Only Switcher or Non-Admin Role Badge */}
           {user?.role === "admin" ? (
             <div className="px-4 pt-4 space-y-2">
-              <div className="text-[10px] uppercase font-bold tracking-wider text-[#94A3B8]">
+              <div className="text-[10px] uppercase font-bold tracking-wider text-[#334155] dark:text-[#94A3B8]">
                 Switch Workspace
               </div>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F1F5F9] dark:bg-[#1A1614] p-1 border border-[#E2E8F0] dark:border-[#2D2825]">
@@ -1249,7 +1393,7 @@ const UserDashboard = () => {
                   className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
                     dashboardMode === "admin"
                       ? "bg-[#76B900] text-black shadow-sm"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                   }`}
                   title="Switch to Admin Workspace"
                 >
@@ -1262,7 +1406,7 @@ const UserDashboard = () => {
                   className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
                     dashboardMode === "client"
                       ? "bg-[#76B900] text-black shadow-sm"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                   }`}
                   title="Switch to Client & Customer Dashboard"
                 >
@@ -1275,7 +1419,7 @@ const UserDashboard = () => {
                   className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
                     dashboardMode === "creator"
                       ? "bg-[#76B900] text-black shadow-sm"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                   }`}
                   title="Switch to Creator Hub Dashboard"
                 >
@@ -1310,16 +1454,16 @@ const UserDashboard = () => {
             {/* ==================================================== */}
             {dashboardMode === "admin" && (
               <div className="space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] px-3 py-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] px-3 py-1">
                   Admin Master Menu
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-overview")}
+                  onClick={() => { setActiveMenu("admin-overview"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-overview"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1330,11 +1474,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-bookings")}
+                  onClick={() => { setActiveMenu("admin-bookings"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-bookings"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1350,11 +1494,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-leads")}
+                  onClick={() => { setActiveMenu("admin-leads"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-leads"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1370,11 +1514,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-tasks")}
+                  onClick={() => { setActiveMenu("admin-tasks"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-tasks"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1390,27 +1534,27 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-staff")}
+                  onClick={() => { setActiveMenu("admin-staff"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-staff"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Users size={15} />
                     <span>Staff Directory</span>
                   </div>
-                  <span className="text-[10px] text-[#94A3B8]">{adminStaff.length}</span>
+                  <span className="text-[10px] text-[#334155] dark:text-[#94A3B8]">{adminStaff.length}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-cms")}
+                  onClick={() => { setActiveMenu("admin-cms"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-cms"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1421,11 +1565,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-services")}
+                  onClick={() => { setActiveMenu("admin-services"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-services"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1437,11 +1581,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-marketplace")}
+                  onClick={() => { setActiveMenu("admin-marketplace"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-marketplace"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1453,11 +1597,11 @@ const UserDashboard = () => {
 
                 <button
                   type="button"
-                  onClick={() => setActiveMenu("admin-payments")}
+                  onClick={() => { setActiveMenu("admin-payments"); setMobileSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     activeMenu === "admin-payments"
                       ? "bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30"
-                      : "text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
+                      : "text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F1F5F9] dark:hover:bg-[#1A1614] hover:text-black dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -1478,7 +1622,7 @@ const UserDashboard = () => {
             {/* ==================================================== */}
             {dashboardMode === "creator" && (
               <div>
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-2">
                   CREATOR MENU
                 </p>
                 <nav className="space-y-1">
@@ -1492,10 +1636,10 @@ const UserDashboard = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "dashboard"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
-                    <LayoutDashboard size={16} className={activeMenu === "dashboard" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                    <LayoutDashboard size={16} className={activeMenu === "dashboard" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                     <span>Dashboard</span>
                   </button>
 
@@ -1509,11 +1653,11 @@ const UserDashboard = () => {
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "marketplace"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <ShoppingBag size={16} className={activeMenu === "marketplace" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                      <ShoppingBag size={16} className={activeMenu === "marketplace" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                       <span>Live Gig Orders</span>
                     </div>
                     {availableOrders.length > 0 && (
@@ -1533,11 +1677,11 @@ const UserDashboard = () => {
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "my-gigs"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Camera size={16} className={activeMenu === "my-gigs" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                      <Camera size={16} className={activeMenu === "my-gigs" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                       <span>My Claimed Gigs</span>
                     </div>
                     {myClaimedOrders.length > 0 && (
@@ -1565,7 +1709,7 @@ const UserDashboard = () => {
             {/* ==================================================== */}
             {dashboardMode === "client" && (
               <div>
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-2">
                   CLIENT MENU
                 </p>
                 <nav className="space-y-1">
@@ -1579,10 +1723,10 @@ const UserDashboard = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "client-dashboard"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
-                    <LayoutDashboard size={16} className={activeMenu === "client-dashboard" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                    <LayoutDashboard size={16} className={activeMenu === "client-dashboard" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                     <span>Client Dashboard</span>
                   </button>
 
@@ -1596,11 +1740,11 @@ const UserDashboard = () => {
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "my-orders"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Briefcase size={16} className={activeMenu === "my-orders" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                      <Briefcase size={16} className={activeMenu === "my-orders" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                       <span>My Posted Orders</span>
                     </div>
                     {myClientOrders.length > 0 && (
@@ -1630,10 +1774,10 @@ const UserDashboard = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "marketplace"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
-                    <ShoppingBag size={16} className={activeMenu === "marketplace" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                    <ShoppingBag size={16} className={activeMenu === "marketplace" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                     <span>Browse Live Gigs</span>
                   </button>
                 </nav>
@@ -1642,7 +1786,7 @@ const UserDashboard = () => {
 
             {/* Nav Section: FINANCIALS & OTHERS */}
             <div>
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
+              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-2">
                 FINANCIALS & ACCOUNT
               </p>
               <nav className="space-y-1">
@@ -1656,10 +1800,10 @@ const UserDashboard = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "earnings"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
-                    <CreditCard size={16} className={activeMenu === "earnings" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                    <CreditCard size={16} className={activeMenu === "earnings" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                     <span>Payouts & Commission</span>
                   </button>
                 ) : (
@@ -1672,17 +1816,17 @@ const UserDashboard = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       activeMenu === "invoices"
                         ? "bg-[#76B900]/15 text-black dark:text-white font-bold border-l-4 border-[#76B900]"
-                        : "text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
+                        : "text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white"
                     }`}
                   >
-                    <Receipt size={16} className={activeMenu === "invoices" ? "text-[#76B900]" : "text-[#94A3B8]"} />
+                    <Receipt size={16} className={activeMenu === "invoices" ? "text-[#76B900]" : "text-[#334155] dark:text-[#94A3B8]"} />
                     <span>Invoices & Escrow</span>
                   </button>
                 )}
 
                 <Link
                   to="/"
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white !no-underline"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1816] hover:text-[#1E293B] dark:hover:text-white !no-underline"
                 >
                   <ArrowUpRight size={16} className="text-[#76B900]" />
                   <span>Visit Main Website</span>
@@ -1702,7 +1846,7 @@ const UserDashboard = () => {
         </div>
 
         {/* User Card at bottom of sidebar */}
-        <div className="p-4 border-t border-[#F1F5F9] dark:border-[#262626] m-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#1A1614]">
+        <div className="shrink-0 p-4 border-t border-[#F1F5F9] dark:border-[#262626] m-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#1A1614]">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-full bg-[#76B900] text-black flex items-center justify-center font-black text-xs shrink-0">
               {user?.name ? user.name[0].toUpperCase() : "U"}
@@ -1731,7 +1875,7 @@ const UserDashboard = () => {
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-              className="md:hidden p-2 rounded-xl border border-[#E2E8F0] dark:border-[#333] text-[#64748B] hover:text-black dark:hover:text-white bg-white dark:bg-[#1A1614]"
+              className="md:hidden p-2 rounded-xl border border-[#E2E8F0] dark:border-[#333] text-[#1F2937] dark:text-[#CBD5E1] hover:text-black dark:hover:text-white bg-white dark:bg-[#1A1614]"
               aria-label="Toggle menu"
             >
               <Menu size={18} />
@@ -1739,7 +1883,7 @@ const UserDashboard = () => {
 
             {/* Live Search bar */}
             <div className="relative w-full">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#334155] dark:text-[#94A3B8]" />
               <input
                 type="text"
                 placeholder={dashboardMode === "creator" ? "Search photoshoot, client, city..." : "Search my bookings, photographers..."}
@@ -1752,7 +1896,7 @@ const UserDashboard = () => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#94A3B8] hover:text-black dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#334155] dark:text-[#94A3B8] hover:text-black dark:hover:text-white"
                 >
                   ✕
                 </button>
@@ -1769,7 +1913,7 @@ const UserDashboard = () => {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   dashboardMode === "admin"
                     ? "bg-[#76B900] text-black shadow-sm"
-                    : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+                    : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
                 }`}
                 title="Switch to Admin Workspace"
               >
@@ -1782,7 +1926,7 @@ const UserDashboard = () => {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   dashboardMode === "client"
                     ? "bg-[#76B900] text-black shadow-sm"
-                    : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+                    : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
                 }`}
                 title="Switch to Client & Customer Dashboard"
               >
@@ -1795,7 +1939,7 @@ const UserDashboard = () => {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   dashboardMode === "creator"
                     ? "bg-[#76B900] text-black shadow-sm"
-                    : "text-[#64748B] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+                    : "text-[#1F2937] dark:text-[#94A3B8] hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
                 }`}
                 title="Switch to Creator Hub Dashboard"
               >
@@ -1809,13 +1953,13 @@ const UserDashboard = () => {
                 <>
                   <Briefcase size={13} className="text-[#76B900]" />
                   <span className="text-black dark:text-white">Client Portal</span>
-                  <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8] font-medium">• Book Shoots</span>
+                  <span className="text-[10px] text-[#1F2937] dark:text-[#94A3B8] font-medium">• Book Shoots</span>
                 </>
               ) : (
                 <>
                   <Camera size={13} className="text-[#76B900]" />
                   <span className="text-black dark:text-white">Creator Hub</span>
-                  <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8] font-medium">• Take Gigs</span>
+                  <span className="text-[10px] text-[#1F2937] dark:text-[#94A3B8] font-medium">• Take Gigs</span>
                 </>
               )}
             </div>
@@ -1826,7 +1970,7 @@ const UserDashboard = () => {
             {/* Quick Visit Website */}
             <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-[#E2E8F0] dark:border-[#333] bg-white dark:bg-[#1C1816] text-xs font-semibold text-[#64748B] hover:text-black dark:hover:text-white hover:border-[#CBD5E1] transition-all !no-underline"
+              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-[#E2E8F0] dark:border-[#333] bg-white dark:bg-[#1C1816] text-xs font-semibold text-[#1F2937] dark:text-[#CBD5E1] hover:text-black dark:hover:text-white hover:border-[#CBD5E1] transition-all !no-underline"
               title="Return to public website"
             >
               <ArrowUpRight size={14} className="text-[#76B900]" />
@@ -1841,7 +1985,7 @@ const UserDashboard = () => {
               type="button"
               onClick={loadDashboardData}
               disabled={refreshing}
-              className="h-10 px-3 sm:px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#333] bg-white dark:bg-[#1C1816] text-xs font-semibold text-[#64748B] hover:text-[#1E293B] dark:hover:text-white hover:border-[#CBD5E1] transition-all flex items-center gap-1.5"
+              className="h-10 px-3 sm:px-3.5 rounded-xl border border-[#E2E8F0] dark:border-[#333] bg-white dark:bg-[#1C1816] text-xs font-semibold text-[#1F2937] dark:text-[#CBD5E1] hover:text-[#1E293B] dark:hover:text-white hover:border-[#CBD5E1] transition-all flex items-center gap-1.5"
             >
               <RefreshCw size={13} className={refreshing ? "animate-spin text-[#76B900]" : ""} />
               <span className="hidden md:inline">Refresh</span>
@@ -1860,7 +2004,7 @@ const UserDashboard = () => {
                     : (dashboardMode === "creator" ? "Creator Hub" : "Client Portal")}
                 </div>
               </div>
-              <ChevronDown size={14} className="text-[#94A3B8] hidden sm:block" />
+              <ChevronDown size={14} className="text-[#334155] dark:text-[#94A3B8] hidden sm:block" />
             </div>
           </div>
         </header>
@@ -1945,7 +2089,7 @@ const UserDashboard = () => {
                     Creator Hub
                   </span>
                 </div>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Real-time gig marketplace analytics, take-home earnings, transparent 10% platform fee, and instant withdrawals.
                 </p>
               </div>
@@ -1956,7 +2100,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Post Shoot Order</span>
@@ -1971,7 +2114,7 @@ const UserDashboard = () => {
               <div className="lg:col-span-2 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Revenue & Earnings (Dynamic)</span>
+                    <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Revenue & Earnings (Dynamic)</span>
                     <button type="button" onClick={() => setActiveMenu("earnings")} className="text-xs font-bold text-[#76B900] hover:underline">
                       View Payouts Ledger
                     </button>
@@ -1986,7 +2129,7 @@ const UserDashboard = () => {
                       <span>{completedClaimed.length > 0 ? `+${completedClaimed.length} Completed Shoots` : "+12.4% vs last week"}</span>
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8]">
+                  <p className="text-[11px] text-[#334155] dark:text-[#94A3B8]">
                     Take-home earnings calculated from completed gigs • Pending in escrow: ₹{pendingEscrowPayout.toLocaleString()}
                   </p>
                 </div>
@@ -2032,13 +2175,13 @@ const UserDashboard = () => {
                             className="w-2 sm:w-2.5 bg-[#CBD5E1] dark:bg-[#333] rounded-t-sm transition-colors group-hover:bg-[#94A3B8] cursor-pointer"
                           />
                         </div>
-                        <span className="text-[10px] text-[#94A3B8] font-medium group-hover:text-black dark:group-hover:text-white transition-colors">{bar.label}</span>
+                        <span className="text-[10px] text-[#334155] dark:text-[#94A3B8] font-medium group-hover:text-black dark:group-hover:text-white transition-colors">{bar.label}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Legend with Live Animation Pulse */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#1F2937] dark:text-[#94A3B8]">
                     <div className="flex items-center gap-6">
                       <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#76B900]" />
@@ -2064,12 +2207,12 @@ const UserDashboard = () => {
               <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Shoot Categories (Live Breakdown)</span>
+                    <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Shoot Categories (Live Breakdown)</span>
                     <button type="button" onClick={() => setActiveMenu("marketplace")} className="text-xs font-bold text-[#76B900] hover:underline">
                       Explore Gigs
                     </button>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8]">Calculated across {allKnownOrders.length} total active & posted shoots</p>
+                  <p className="text-[11px] text-[#334155] dark:text-[#94A3B8]">Calculated across {allKnownOrders.length} total active & posted shoots</p>
                 </div>
 
                 {/* Dynamic SVG Doughnut with Animated Draw-in */}
@@ -2114,7 +2257,7 @@ const UserDashboard = () => {
                     <span className="text-2xl font-black text-black dark:text-white">
                       {allKnownOrders.length}
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider text-[#94A3B8] font-bold">Shoots</span>
+                    <span className="text-[9px] uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] font-bold">Shoots</span>
                   </div>
 
                   {/* Dynamic Top Category floating badge with animated breathing float */}
@@ -2129,7 +2272,7 @@ const UserDashboard = () => {
                     }}
                     className="absolute -top-1 -right-2 bg-black text-white p-2.5 rounded-xl shadow-xl text-[11px] z-10 border border-[#333]"
                   >
-                    <div className="text-[#94A3B8] text-[9px] uppercase tracking-wider">Top Category</div>
+                    <div className="text-neutral-300 text-[9px] uppercase tracking-wider font-semibold">Top Category</div>
                     <div className="font-bold">{topCategory.label}</div>
                     <div className="font-extrabold text-[#76B900] text-xs">
                       {allKnownOrders.length > 0 ? `${topCategory.percentage}% of Shoots` : "0 Shoots"}
@@ -2141,7 +2284,7 @@ const UserDashboard = () => {
                 <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                   {dynamicCategories.slice(0, 3).map((cat, i) => (
                     <div key={i}>
-                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
                         <span className="truncate">{cat.label}</span>
                       </div>
@@ -2166,7 +2309,7 @@ const UserDashboard = () => {
                 className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] text-left hover:border-[#76B900]/70 transition-all shadow-sm group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Live Gig Orders</span>
+                  <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Live Gig Orders</span>
                   <ShoppingBag size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">{availableOrders.length}</div>
@@ -2187,11 +2330,11 @@ const UserDashboard = () => {
                 className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] text-left hover:border-[#76B900]/70 transition-all shadow-sm group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">My Claimed Gigs</span>
+                  <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">My Claimed Gigs</span>
                   <Camera size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">{myClaimedOrders.length}</div>
-                <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-bold mt-0.5">
+                <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] font-bold mt-0.5">
                   {activeClaimed.length} Active • {completedClaimed.length} Done
                 </div>
               </motion.button>
@@ -2208,7 +2351,7 @@ const UserDashboard = () => {
                   className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] text-left hover:border-[#76B900]/70 transition-all shadow-sm group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Client Orders (Posted)</span>
+                    <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Client Orders (Posted)</span>
                     <Briefcase size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
                   </div>
                   <div className="text-2xl font-black text-black dark:text-white mt-2">{myClientOrders.length}</div>
@@ -2226,11 +2369,11 @@ const UserDashboard = () => {
                   className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] text-left shadow-sm"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Escrow In-Progress</span>
+                    <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Escrow In-Progress</span>
                     <ShieldCheck size={18} className="text-[#76B900]" />
                   </div>
                   <div className="text-2xl font-black text-black dark:text-white mt-2">₹{pendingEscrowPayout.toLocaleString()}</div>
-                  <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-bold mt-0.5">
+                  <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] font-bold mt-0.5">
                     Secured for active shoots
                   </div>
                 </motion.div>
@@ -2247,7 +2390,7 @@ const UserDashboard = () => {
                 className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] text-left hover:border-[#76B900]/70 transition-all shadow-sm group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Available Balance</span>
+                  <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Available Balance</span>
                   <Wallet size={18} className="text-[#76B900] group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">₹{totalUserEarnings.toLocaleString()}</div>
@@ -2268,7 +2411,7 @@ const UserDashboard = () => {
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-[#1E1B4B] dark:text-white">Creator Quality & Trust</span>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8]">Verified rating metrics across completed shoots</p>
+                  <p className="text-[11px] text-[#334155] dark:text-[#94A3B8]">Verified rating metrics across completed shoots</p>
                 </div>
 
                 <div className="my-6 flex items-center justify-center gap-3">
@@ -2298,7 +2441,7 @@ const UserDashboard = () => {
                   />
                 </div>
 
-                <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] text-center border-t border-[#F1F5F9] dark:border-[#262626] pt-3">
+                <div className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] text-center border-t border-[#F1F5F9] dark:border-[#262626] pt-3">
                   100% payment escrow guarantee with instant 10% platform commission release.
                 </div>
               </div>
@@ -2309,7 +2452,7 @@ const UserDashboard = () => {
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-[#1E1B4B] dark:text-white">Popular Shoot Types</span>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8]">High earning categories across the World</p>
+                  <p className="text-[11px] text-[#334155] dark:text-[#94A3B8]">High earning categories across the World</p>
                 </div>
 
                 <div className="my-4 space-y-3.5">
@@ -2326,7 +2469,7 @@ const UserDashboard = () => {
                         </div>
                         <div>
                           <div className="text-xs font-bold text-[#1E1B4B] dark:text-white">{item.title}</div>
-                          <div className="text-[10px] text-[#94A3B8]">{item.tag}</div>
+                          <div className="text-[10px] text-[#334155] dark:text-[#94A3B8]">{item.tag}</div>
                         </div>
                       </div>
                       <div className="text-xs font-extrabold text-[#1E1B4B] dark:text-white">{item.rate}</div>
@@ -2347,7 +2490,7 @@ const UserDashboard = () => {
               <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[#64748B] dark:text-[#A3B3C2]">Marketplace Orders</span>
+                    <span className="text-xs font-bold text-[#1F2937] dark:text-[#A3B3C2]">Marketplace Orders</span>
                     <button type="button" onClick={() => setActiveMenu("marketplace")} className="text-xs font-semibold text-[#76B900] hover:underline">
                       View All
                     </button>
@@ -2356,7 +2499,7 @@ const UserDashboard = () => {
                     <h3 className="text-2xl font-black text-[#1E1B4B] dark:text-white">{availableOrders.length + myClaimedOrders.length}</h3>
                     <span className="text-[11px] font-bold text-[#76B900]">In Active Circulation</span>
                   </div>
-                  <p className="text-[11px] text-[#94A3B8]">Orders in circulation across creators</p>
+                  <p className="text-[11px] text-[#334155] dark:text-[#94A3B8]">Orders in circulation across creators</p>
                 </div>
 
                 {/* Trend Line SVG with Animated Draw-in, Gradient Area Glow & Pulsing Radar Dot */}
@@ -2421,7 +2564,7 @@ const UserDashboard = () => {
                       style={{ filter: "drop-shadow(0 0 6px #76B900)" }}
                     />
                   </svg>
-                  <div className="flex justify-between text-[10px] text-[#94A3B8] px-1 mt-1">
+                  <div className="flex justify-between text-[10px] text-[#334155] dark:text-[#94A3B8] px-1 mt-1">
                     <span>W1</span>
                     <span>W2</span>
                     <span>W3</span>
@@ -2431,7 +2574,7 @@ const UserDashboard = () => {
                   </div>
                 </div>
 
-                <div className="text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between border-t border-[#F1F5F9] dark:border-[#262626] pt-3">
+                <div className="text-xs text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between border-t border-[#F1F5F9] dark:border-[#262626] pt-3">
                   <span>Commission Model:</span>
                   <span className="font-bold text-[#76B900]">Flat 10% Platform Fee</span>
                 </div>
@@ -2444,7 +2587,7 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-black text-black dark:text-white">Recent Live Marketplace Gigs</h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Latest client requirements ready for verified creators to claim.</p>
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Latest client requirements ready for verified creators to claim.</p>
                 </div>
                 <button
                   type="button"
@@ -2458,7 +2601,7 @@ const UserDashboard = () => {
 
               {availableOrders.length === 0 ? (
                 <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#333] p-8 text-center space-y-2">
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">No open gigs in marketplace right now.</p>
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">No open gigs in marketplace right now.</p>
                   <button
                     type="button"
                     onClick={() => setShowPostModal(true)}
@@ -2489,10 +2632,10 @@ const UserDashboard = () => {
 
                           <div>
                             <h3 className="text-sm font-bold text-black dark:text-white line-clamp-1">{order.title}</h3>
-                            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-2 mt-1">"{order.message || 'Professional shoot needed'}"</p>
+                            <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] line-clamp-2 mt-1">"{order.message || 'Professional shoot needed'}"</p>
                           </div>
 
-                          <div className="space-y-1 text-xs text-[#64748B] dark:text-[#94A3B8] pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
+                          <div className="space-y-1 text-xs text-[#1F2937] dark:text-[#94A3B8] pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                             <div className="flex items-center gap-2">
                               <MapPin size={13} className="text-[#76B900] shrink-0" />
                               <span className="truncate">{order.eventLocation}</span>
@@ -2504,7 +2647,7 @@ const UserDashboard = () => {
                           </div>
 
                           <div className="p-2.5 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#2D2825] flex justify-between items-center text-xs">
-                            <span className="text-[#64748B] dark:text-[#94A3B8]">Creator Payout:</span>
+                            <span className="text-[#1F2937] dark:text-[#94A3B8]">Creator Payout:</span>
                             <span className="font-extrabold text-sm text-[#76B900]">₹{creatorPayout.toLocaleString()}</span>
                           </div>
                         </div>
@@ -2540,7 +2683,7 @@ const UserDashboard = () => {
                     Client Mode
                   </span>
                 </div>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Track your photoshoot requirements, see assigned professional photographers, and manage shoot delivery.
                 </p>
               </div>
@@ -2550,7 +2693,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Book / Post Shoot Order</span>
@@ -2561,31 +2703,31 @@ const UserDashboard = () => {
             {/* Client KPI Row */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Total Shoots Booked</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Total Shoots Booked</span>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">{myClientOrders.length}</div>
                 <div className="text-[11px] text-[#76B900] font-bold mt-0.5">Lifetime requests</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-amber-500/30 dark:border-amber-500/20 shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Under Studio Review</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Under Studio Review</span>
                 <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-2">{clientPendingOrders.length}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Admin approval pending</div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Admin approval pending</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Live on Creator Hub</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Live on Creator Hub</span>
                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">{clientOpenOrders.length}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Visible to creators</div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Visible to creators</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Assigned / In Progress</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Assigned / In Progress</span>
                 <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">{clientClaimedOrders.length}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Creators actively shooting</div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Creators actively shooting</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Escrow Protected Budget</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Escrow Protected Budget</span>
                 <div className="text-2xl font-black text-[#76B900] mt-2">₹{clientTotalBudgetSecured.toLocaleString()}</div>
                 <div className="text-[11px] text-[#76B900] font-bold mt-0.5 flex items-center gap-1">
                   <ShieldCheck size={12} />
@@ -2599,7 +2741,7 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-black text-black dark:text-white">Your Shoot Pipeline & Assigned Creators</h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Current status of shoots you have posted on CREAONNECT.</p>
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Current status of shoots you have posted on CREAONNECT.</p>
                 </div>
                 <button
                   type="button"
@@ -2612,9 +2754,9 @@ const UserDashboard = () => {
 
               {myClientOrders.length === 0 ? (
                 <div className="p-10 border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-2xl text-center space-y-3">
-                  <Briefcase size={36} className="mx-auto text-[#94A3B8]" />
+                  <Briefcase size={36} className="mx-auto text-[#334155] dark:text-[#94A3B8]" />
                   <h3 className="text-sm font-bold text-black dark:text-white">You haven't posted any shoots yet</h3>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-sm mx-auto">
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] max-w-sm mx-auto">
                     Post your pre-wedding, wedding, portrait, or commercial shoot. Verified photographers will claim and coordinate with you directly.
                   </p>
                   <button
@@ -2653,7 +2795,7 @@ const UserDashboard = () => {
                           </span>
                         </div>
 
-                        <div className="text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between">
+                        <div className="text-xs text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-between">
                           <span>{order.eventLocation} • {order.eventDate ? new Date(order.eventDate).toLocaleDateString("en-IN") : "Flexible"}</span>
                           <span className="font-extrabold text-black dark:text-white">₹{(order.totalPrice || order.budget || 0).toLocaleString()}</span>
                         </div>
@@ -2711,7 +2853,7 @@ const UserDashboard = () => {
             <div className="space-y-4">
               <div>
                 <h2 className="text-lg font-black text-black dark:text-white">Popular Packages & Shoots Across the World</h2>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">1-click curated shoots with verified professional photographers.</p>
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">1-click curated shoots with verified professional photographers.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2756,8 +2898,8 @@ const UserDashboard = () => {
                     <div className="space-y-2">
                       <div className="text-2xl">{pkg.icon}</div>
                       <h3 className="text-sm font-black text-black dark:text-white">{pkg.title}</h3>
-                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{pkg.desc}</p>
-                      <div className="text-[11px] text-[#94A3B8] font-medium">{pkg.loc}</div>
+                      <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">{pkg.desc}</p>
+                      <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] font-medium">{pkg.loc}</div>
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-[#F1F5F9] dark:border-[#262626] flex items-center justify-between">
@@ -2782,7 +2924,7 @@ const UserDashboard = () => {
               </div>
               <div className="space-y-1">
                 <h3 className="text-sm font-extrabold text-black dark:text-white">100% Client Money Protection Guarantee</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] leading-relaxed">
                   When you book a photoshoot, your budget is securely held in platform escrow. Photographers are only paid when you mark the shoot completed and confirm satisfaction.
                 </p>
               </div>
@@ -2799,7 +2941,7 @@ const UserDashboard = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Live Gig Orders (Marketplace)</h1>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Live requirements and creative gigs across the World. Claim gigs before expiry to unlock full client details.
                 </p>
               </div>
@@ -2809,7 +2951,6 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setShowPostModal(true)}
                   className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                  style={{ borderRadius: "2px" }}
                 >
                   <PlusCircle size={15} />
                   <span>+ Post Shoot Order</span>
@@ -2836,7 +2977,7 @@ const UserDashboard = () => {
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                       filterCategory === cat.key
                         ? "bg-[#76B900] text-black shadow-sm"
-                        : "bg-[#F8FAFC] dark:bg-[#1A1614] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#333] hover:border-[#76B900]"
+                        : "bg-[#F8FAFC] dark:bg-[#1A1614] text-[#1F2937] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#333] hover:border-[#76B900]"
                     }`}
                   >
                     {cat.label}
@@ -2846,7 +2987,7 @@ const UserDashboard = () => {
 
               {/* Sort selector */}
               <div className="flex items-center gap-2 self-end md:self-auto shrink-0">
-                <span className="text-xs text-[#94A3B8]">Sort by:</span>
+                <span className="text-xs text-[#334155] dark:text-[#94A3B8]">Sort by:</span>
                 <select
                   value={marketplaceSort}
                   onChange={(e) => setMarketplaceSort(e.target.value)}
@@ -2861,14 +3002,14 @@ const UserDashboard = () => {
 
             {/* Marketplace Grid */}
             {loading ? (
-              <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-12 text-center text-xs text-[#64748B]">
+              <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-12 text-center text-xs text-[#1F2937] dark:text-[#CBD5E1]">
                 Loading available marketplace gigs...
               </div>
             ) : filteredAvailableOrders.length === 0 ? (
               <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#333] p-12 text-center space-y-3">
-                <Camera size={36} className="mx-auto text-[#94A3B8]" />
+                <Camera size={36} className="mx-auto text-[#334155] dark:text-[#94A3B8]" />
                 <h3 className="text-sm font-bold text-black dark:text-white">No active orders match your criteria</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-sm mx-auto">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] max-w-sm mx-auto">
                   Try changing category filters or search query, or post a new shoot order.
                 </p>
                 <button
@@ -2906,11 +3047,11 @@ const UserDashboard = () => {
                         <div>
                           <h3 className="text-sm font-bold text-black dark:text-white line-clamp-1">{order.title}</h3>
                           {order.message && (
-                            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-2 mt-1">"{order.message}"</p>
+                            <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] line-clamp-2 mt-1">"{order.message}"</p>
                           )}
                         </div>
 
-                        <div className="space-y-1.5 text-xs text-[#64748B] dark:text-[#94A3B8] pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
+                        <div className="space-y-1.5 text-xs text-[#1F2937] dark:text-[#94A3B8] pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                           <div className="flex items-center gap-2">
                             <MapPin size={13} className="text-[#76B900] shrink-0" />
                             <span className="truncate">{order.eventLocation}</span>
@@ -2926,11 +3067,11 @@ const UserDashboard = () => {
                         </div>
 
                         <div className="p-3 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#2D2825] text-xs space-y-1">
-                          <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
                             <span>Client Budget:</span>
                             <span className="font-semibold text-black dark:text-white">₹{clientBudget.toLocaleString()}</span>
                           </div>
-                          <div className="flex justify-between text-[#94A3B8] text-[11px]">
+                          <div className="flex justify-between text-[#334155] dark:text-[#94A3B8] text-[11px]">
                             <span>10% Platform Cut:</span>
                             <span>-₹{commissionFee.toLocaleString()}</span>
                           </div>
@@ -2942,9 +3083,18 @@ const UserDashboard = () => {
                       </div>
 
                       {isOwnOrder ? (
-                        <div className="mt-4 w-full h-10 bg-[#F1F5F9] dark:bg-[#221B17] text-[#64748B] dark:text-[#94A3B8] text-xs font-bold rounded flex items-center justify-center border border-[#E2E8F0] dark:border-[#333]">
+                        <div className="mt-4 w-full h-10 bg-[#F1F5F9] dark:bg-[#221B17] text-[#1F2937] dark:text-[#94A3B8] text-xs font-bold rounded flex items-center justify-center border border-[#E2E8F0] dark:border-[#333]">
                           Posted by You (Your Shoot)
                         </div>
+                      ) : dashboardMode === "client" ? (
+                        <button
+                          type="button"
+                          onClick={() => handlePreFillPackage(`Similar to: ${order.title}`, order.category || "photography", clientBudget, order.eventLocation || "Thane / Mumbai")}
+                          className="mt-4 w-full h-10 bg-[#76B900]/15 hover:bg-[#76B900] text-black dark:text-[#76B900] hover:text-black text-xs font-black rounded flex items-center justify-center gap-1.5 border border-[#76B900]/30 transition-all"
+                        >
+                          <PlusCircle size={13} />
+                          <span>Book Similar Service</span>
+                        </button>
                       ) : (
                         <div className="mt-4 space-y-2">
                           <div className="grid grid-cols-2 gap-2">
@@ -2975,7 +3125,7 @@ const UserDashboard = () => {
                             </button>
                           </div>
                           {(order.quotesCount > 0 || (order.quotations && order.quotations.length > 0)) && (
-                            <div className="text-[11px] text-center text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="text-[11px] text-center text-[#1F2937] dark:text-[#94A3B8]">
                               <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                                 {order.quotesCount || order.quotations.length} Proposal{(order.quotesCount || order.quotations.length) > 1 ? 's' : ''} submitted
                               </span>
@@ -2999,7 +3149,7 @@ const UserDashboard = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">My Claimed Photoshoots</h1>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Photoshoots claimed by you. Client contacts are unlocked below. Mark completed to receive guaranteed payout.
                 </p>
               </div>
@@ -3008,7 +3158,6 @@ const UserDashboard = () => {
                 type="button"
                 onClick={() => setActiveMenu("marketplace")}
                 className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                style={{ borderRadius: "2px" }}
               >
                 <ShoppingBag size={15} />
                 <span>Browse More Gigs</span>
@@ -3018,19 +3167,19 @@ const UserDashboard = () => {
             {/* Claimed Stats KPI Banner */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Total Claimed</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Total Claimed</div>
                 <div className="text-xl font-black text-black dark:text-white mt-1">{myClaimedOrders.length}</div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Active / In Progress</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Active / In Progress</div>
                 <div className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{activeClaimed.length}</div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Completed Shoots</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Completed Shoots</div>
                 <div className="text-xl font-black text-[#76B900] mt-1">{completedClaimed.length}</div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Earned Payout</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Earned Payout</div>
                 <div className="text-xl font-black text-[#76B900] mt-1">₹{totalUserEarnings.toLocaleString()}</div>
               </div>
             </div>
@@ -3049,7 +3198,7 @@ const UserDashboard = () => {
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     myGigsStatusFilter === tab.key
                       ? "bg-black text-white dark:bg-white dark:text-black shadow-sm"
-                      : "bg-white dark:bg-[#12100E] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
+                      : "bg-white dark:bg-[#12100E] text-[#1F2937] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
                   }`}
                 >
                   {tab.label}
@@ -3060,9 +3209,9 @@ const UserDashboard = () => {
             {/* Claimed Orders List */}
             {filteredMyClaimedOrders.length === 0 ? (
               <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#333] p-12 text-center space-y-3">
-                <Camera size={36} className="mx-auto text-[#94A3B8]" />
+                <Camera size={36} className="mx-auto text-[#334155] dark:text-[#94A3B8]" />
                 <h3 className="text-sm font-bold text-black dark:text-white">No claimed orders found in this view</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-sm mx-auto">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] max-w-sm mx-auto">
                   Browse open shoots in the marketplace and click "Claim Order" to add them to your schedule.
                 </p>
                 <button
@@ -3098,7 +3247,7 @@ const UserDashboard = () => {
                         </span>
                       </div>
 
-                      <div className="text-xs text-[#64748B] dark:text-[#94A3B8] space-y-1">
+                      <div className="text-xs text-[#1F2937] dark:text-[#94A3B8] space-y-1">
                         <div className="flex items-center gap-2">
                           <MapPin size={13} className="text-[#76B900] shrink-0" />
                           <span>{order.eventLocation}</span>
@@ -3118,7 +3267,7 @@ const UserDashboard = () => {
                           Unlocked Client Contact
                         </div>
                         <div className="text-xs font-bold text-black dark:text-white">{clientName}</div>
-                        <div className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                           Phone: {clientPhone || "N/A"} {clientEmail ? `• ${clientEmail}` : ""}
                         </div>
 
@@ -3146,7 +3295,7 @@ const UserDashboard = () => {
 
                       <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                         <div className="text-xs">
-                          <span className="text-[#64748B] dark:text-[#94A3B8]">Your Take-Home Pay: </span>
+                          <span className="text-[#1F2937] dark:text-[#94A3B8]">Your Take-Home Pay: </span>
                           <span className="font-extrabold text-sm text-[#76B900]">₹{payout.toLocaleString()}</span>
                         </div>
 
@@ -3155,7 +3304,6 @@ const UserDashboard = () => {
                             type="button"
                             onClick={() => handleCompleteOrder(order._id)}
                             className="px-3.5 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs shadow-sm"
-                            style={{ borderRadius: "2px" }}
                           >
                             Mark Completed & Get Paid
                           </button>
@@ -3177,7 +3325,7 @@ const UserDashboard = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Client Orders (Posted by You)</h1>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Track your published shoot requirements, see when photographers claim your gig, and contact assigned creators.
                 </p>
               </div>
@@ -3186,7 +3334,6 @@ const UserDashboard = () => {
                 type="button"
                 onClick={() => setShowPostModal(true)}
                 className="h-10 px-4 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm transition-all flex items-center gap-2"
-                style={{ borderRadius: "2px" }}
               >
                 <PlusCircle size={15} />
                 <span>+ Post Another Shoot Order</span>
@@ -3196,29 +3343,29 @@ const UserDashboard = () => {
             {/* Client Orders KPI Summary */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Total Orders Posted</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Total Orders Posted</div>
                 <div className="text-xl font-black text-black dark:text-white mt-1">{myClientOrders.length}</div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-amber-500/30 dark:border-amber-500/20">
-                <div className="text-xs text-[#94A3B8] font-bold">Under Studio Review</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Under Studio Review</div>
                 <div className="text-xl font-black text-amber-600 dark:text-amber-400 mt-1">
                   {clientPendingOrders.length}
                 </div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Live on Marketplace</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Live on Marketplace</div>
                 <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
                   {clientOpenOrders.length}
                 </div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Claimed by Creator</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Claimed by Creator</div>
                 <div className="text-xl font-black text-[#76B900] mt-1">
                   {clientClaimedOrders.length}
                 </div>
               </div>
               <div className="p-4 bg-white dark:bg-[#12100E] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                <div className="text-xs text-[#94A3B8] font-bold">Completed Shoots</div>
+                <div className="text-xs text-[#334155] dark:text-[#94A3B8] font-bold">Completed Shoots</div>
                 <div className="text-xl font-black text-black dark:text-white mt-1">
                   {clientCompletedOrders.length}
                 </div>
@@ -3242,7 +3389,7 @@ const UserDashboard = () => {
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     clientOrdersFilter === tab.key
                       ? "bg-black text-white dark:bg-white dark:text-black shadow-sm"
-                      : "bg-white dark:bg-[#12100E] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
+                      : "bg-white dark:bg-[#12100E] text-[#1F2937] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#262626]"
                   }`}
                 >
                   {tab.label}
@@ -3253,9 +3400,9 @@ const UserDashboard = () => {
             {/* Posted Orders Grid */}
             {filteredClientOrders.length === 0 ? (
               <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#333] p-12 text-center space-y-3">
-                <Briefcase size={36} className="mx-auto text-[#94A3B8]" />
+                <Briefcase size={36} className="mx-auto text-[#334155] dark:text-[#94A3B8]" />
                 <h3 className="text-sm font-bold text-black dark:text-white">No posted orders in this tab</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-sm mx-auto">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] max-w-sm mx-auto">
                   Post your photoshoot gig requirement on CREAONNECT and top creators will claim it.
                 </p>
                 <button
@@ -3291,7 +3438,7 @@ const UserDashboard = () => {
                             ? "bg-indigo-100 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300"
                             : isCompleted
                             ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300"
-                            : "bg-neutral-100 dark:bg-neutral-800 text-[#64748B]"
+                            : "bg-neutral-100 dark:bg-neutral-800 text-[#1F2937] dark:text-[#CBD5E1]"
                         }`}>
                           {isPendingLaunch
                             ? "🟡 Under Admin Review"
@@ -3305,7 +3452,7 @@ const UserDashboard = () => {
                         </span>
                       </div>
 
-                      <div className="text-xs text-[#64748B] dark:text-[#94A3B8] space-y-1">
+                      <div className="text-xs text-[#1F2937] dark:text-[#94A3B8] space-y-1">
                         <div className="flex items-center gap-2">
                           <MapPin size={13} className="text-[#76B900] shrink-0" />
                           <span>{order.eventLocation}</span>
@@ -3330,11 +3477,11 @@ const UserDashboard = () => {
                         return (
                           <div className="p-3.5 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626] space-y-2.5 text-xs">
                             <div className="flex justify-between items-center">
-                              <span className="text-[#64748B] dark:text-[#94A3B8]">Total Order Price:</span>
+                              <span className="text-[#1F2937] dark:text-[#94A3B8]">Total Order Price:</span>
                               <span className="font-black text-black dark:text-white">₹{orderTotal.toLocaleString()}</span>
                             </div>
                             <div className="flex justify-between items-center text-[11px]">
-                              <span className="text-[#64748B] dark:text-[#94A3B8]">
+                              <span className="text-[#1F2937] dark:text-[#94A3B8]">
                                 Paid ({order.paymentStatus === "fully_paid" ? "100%" : orderPaid > 0 ? "Advance Paid" : `${advPct}% Advance Due`}):
                               </span>
                               <span className="font-bold text-[#76B900]">
@@ -3440,11 +3587,11 @@ const UserDashboard = () => {
                                             <span>{quote.providerName}</span>
                                             <span className="text-[10px] px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded font-bold">★ 5.0</span>
                                           </p>
-                                          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{quote.equipment || "Verified Creator"}</p>
+                                          <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">{quote.equipment || "Verified Creator"}</p>
                                         </div>
                                         <div className="text-right">
                                           <p className="text-sm font-black text-[#76B900]">₹{quote.quotedPrice.toLocaleString()}</p>
-                                          <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Includes 10% fee</p>
+                                          <p className="text-[10px] text-[#1F2937] dark:text-[#94A3B8]">Includes 10% fee</p>
                                         </div>
                                       </div>
 
@@ -3465,7 +3612,7 @@ const UserDashboard = () => {
                                       )}
 
                                       <div className="pt-2 flex items-center justify-between border-t border-brandBorder/40">
-                                        <span className="text-[11px] text-[#64748B]">
+                                        <span className="text-[11px] text-[#1F2937] dark:text-[#CBD5E1]">
                                           Delivery in {quote.estimatedDays || 2} day{quote.estimatedDays > 1 ? 's' : ''}
                                         </span>
                                         {quote.status === "accepted" ? (
@@ -3504,7 +3651,7 @@ const UserDashboard = () => {
                             Assigned Creator Details
                           </div>
                           <div className="text-xs font-bold text-black dark:text-white">{photographer.name || "Photographer"}</div>
-                          <div className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                             Phone: {photographer.phone || "N/A"} {photographer.email ? `• ${photographer.email}` : ""}
                           </div>
 
@@ -3532,7 +3679,20 @@ const UserDashboard = () => {
                       )}
 
                       <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
-                        {isOpen ? (
+                        {isPendingLaunch ? (
+                          <>
+                            <span className="text-[11px] text-[#334155] dark:text-[#94A3B8]">
+                              Requested {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelOrder(order._id)}
+                              className="px-3 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold"
+                            >
+                              Cancel Request
+                            </button>
+                          </>
+                        ) : isOpen ? (
                           <>
                             <OrderCountdown expiresAt={order.expiresAt} />
                             <button
@@ -3549,13 +3709,12 @@ const UserDashboard = () => {
                               type="button"
                               onClick={() => handleCompleteOrder(order._id)}
                               className="px-3 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs"
-                              style={{ borderRadius: "2px" }}
                             >
                               Mark Shoot Completed
                             </button>
                           </div>
                         ) : (
-                          <div className="text-[11px] text-[#94A3B8]">
+                          <div className="text-[11px] text-[#334155] dark:text-[#94A3B8]">
                             Order created on {new Date(order.createdAt).toLocaleDateString("en-IN")}
                           </div>
                         )}
@@ -3575,9 +3734,9 @@ const UserDashboard = () => {
           <main className="p-6 md:p-8 space-y-6 flex-1 bg-[#F8F9FD] dark:bg-[#0C0A09]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Payouts & Platform Commission</h1>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                  Transparent earnings breakdown. 10% platform commission with direct 90% creator payouts.
+                <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Creator Earnings & Settlements</h1>
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
+                  Milestone payouts settled directly to your saved UPI or Bank account upon order completion.
                 </p>
               </div>
 
@@ -3590,99 +3749,52 @@ const UserDashboard = () => {
             {/* 4 Financial Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Available Balance</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Available Balance</span>
                 <div className="text-2xl font-black text-[#76B900] mt-2">₹{totalUserEarnings.toLocaleString()}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Ready for instant UPI transfer</div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Ready for instant UPI transfer</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Pending in Escrow</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Pending in Escrow</span>
                 <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">₹{pendingEscrowPayout.toLocaleString()}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">{activeClaimed.length} active shoots in progress</div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">{activeClaimed.length} active shoots in progress</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Platform Commission Paid</span>
-                <div className="text-2xl font-black text-black dark:text-white mt-2">₹{totalCommissionPaid.toLocaleString()}</div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">Transparent flat 10% fee</div>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Ready for Settlement</span>
+                <div className="text-2xl font-black text-black dark:text-white mt-2">
+                  ₹{myClaimedOrders.filter(o => o.status === "completed" && o.creatorPayoutStatus !== "paid").reduce((s, o) => s + (o.creatorCost || o.freelancerPayout || 0), 0).toLocaleString()}
+                </div>
+                <div className="text-[11px] text-[#334155] dark:text-[#94A3B8] mt-0.5">Released once client balance is 100% paid</div>
               </div>
 
               <div className="p-5 bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] shadow-sm">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Completed Shoots</span>
+                <span className="text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">Completed Shoots</span>
                 <div className="text-2xl font-black text-black dark:text-white mt-2">{completedClaimed.length}</div>
-                <div className="text-[11px] text-[#76B900] font-bold mt-0.5">100% on-time settlement</div>
+                <div className="text-[11px] text-[#76B900] font-bold mt-0.5">Managed escrow protection</div>
               </div>
             </div>
 
-            {/* UPI Withdrawal Form Card */}
-            <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
-              <div>
-                <h3 className="text-base font-black text-black dark:text-white">Request Instant UPI Withdrawal</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                  Transfer your earned photoshoot revenue directly to any UPI ID (Google Pay, PhonePe, Paytm, BHIM) via IMPS.
-                </p>
-              </div>
-
-              <form onSubmit={handleWithdrawPayout} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Your UPI ID (VPA)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. shubham@okhdfcbank"
-                    value={upiId}
-                    onChange={(e) => setUpiId(e.target.value)}
-                    required
-                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-black dark:text-white mb-1">Amount (₹ INR)</label>
-                  <input
-                    type="number"
-                    min="100"
-                    max={totalUserEarnings || 100000}
-                    placeholder={`Max ₹${totalUserEarnings}`}
-                    value={withdrawAmount}
-                    onChange={(e) => setWithdrawAmount(e.target.value)}
-                    required
-                    className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <button
-                    type="submit"
-                    disabled={withdrawing || totalUserEarnings <= 0}
-                    className="w-full h-10 bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-black uppercase rounded shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    <Send size={14} />
-                    <span>{withdrawing ? "Processing IMPS..." : "Withdraw via UPI"}</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {/* 10% Fee Transparency Flow Banner */}
+            {/* Managed Escrow & Payout Flow Banner */}
             <div className="p-6 bg-[#F8FAFC] dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] space-y-4">
-              <h3 className="text-sm font-bold text-black dark:text-white">How CREAONNECT 10% Platform Model Works</h3>
+              <h3 className="text-sm font-bold text-black dark:text-white">How CREAONNECT Escrow & Creator Payouts Work</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">1. Client Books Order</div>
-                  <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    Client posts their shoot with a guaranteed budget. Funds are held in escrow for full dispute protection.
+                  <div className="font-extrabold text-[#76B900] mb-1">1. Client Pays Advance to Escrow</div>
+                  <p className="text-[#1F2937] dark:text-[#94A3B8]">
+                    Once Admin selects your quotation, the client pays a booking advance into CREAONNECT Escrow to lock your shoot date.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">2. Transparent 10% Fee</div>
-                  <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    CREAONNECT charges a flat 10% platform commission for verified matching, infrastructure, and dispute resolution.
+                  <div className="font-extrabold text-[#76B900] mb-1">2. Shoot Delivered & Balance Paid</div>
+                  <p className="text-[#1F2937] dark:text-[#94A3B8]">
+                    After shoot completion, the client clears the remaining balance to CREAONNECT before final deliverables unlock.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
-                  <div className="font-extrabold text-[#76B900] mb-1">3. 90% Take-Home to Creator</div>
-                  <p className="text-[#64748B] dark:text-[#94A3B8]">
-                    Upon shoot completion, 90% of the total budget is directly released to the photographer's bank or UPI.
+                  <div className="font-extrabold text-[#76B900] mb-1">3. Direct Payout to Your UPI / Bank</div>
+                  <p className="text-[#1F2937] dark:text-[#94A3B8]">
+                    Admin settles 100% of your agreed quotation directly to your saved UPI ID or Bank account and records the UTR here.
                   </p>
                 </div>
               </div>
@@ -3692,7 +3804,7 @@ const UserDashboard = () => {
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
               <div>
                 <h3 className="text-base font-black text-black dark:text-white">Your Payout Account (UPI / Bank)</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                   Save your UPI ID or Bank details so CREAONNECT Admin can settle your payout as soon as an order is marked completed.
                 </p>
               </div>
@@ -3751,47 +3863,68 @@ const UserDashboard = () => {
               </form>
             </div>
 
-            {/* Payout History Ledger */}
+            {/* Per-Order Payout & Settlement Ledger */}
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-black dark:text-white">Completed Shoots & Settlement Ledger</h3>
-              {completedClaimed.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
-                  No completed shoots yet. When you complete a claimed gig, it will appear here with an itemized receipt.
+              <h3 className="text-sm font-bold text-black dark:text-white">Assignment Payout & Settlement Ledger</h3>
+              {myClaimedOrders.length === 0 ? (
+                <div className="p-6 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
+                  No assigned orders yet. Submit quotations on live opportunities to track your payouts here.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                    <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                       <tr>
                         <th className="py-2.5">Date</th>
-                        <th className="py-2.5">Shoot Title</th>
-                        <th className="py-2.5">Client</th>
-                        <th className="py-2.5 text-right">Client Budget</th>
-                        <th className="py-2.5 text-right">10% Platform Fee</th>
-                        <th className="py-2.5 text-right">Net Payout</th>
-                        <th className="py-2.5 text-right">Status</th>
+                        <th className="py-2.5">Assignment</th>
+                        <th className="py-2.5">Client Escrow</th>
+                        <th className="py-2.5 text-right">Your Payout</th>
+                        <th className="py-2.5 text-right">Settlement Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#262626]">
-                      {completedClaimed.map((ord) => {
-                        const total = ord.totalPrice || ord.budget || 0;
-                        const fee = ord.platformFee || Math.round(total * 0.10);
-                        const net = ord.freelancerPayout || (total - fee);
+                      {myClaimedOrders.map((ord) => {
+                        const net = ord.creatorCost || ord.freelancerPayout || 0;
+                        const isPaid = ord.creatorPayoutStatus === "paid";
+                        const isEligible = ord.creatorPayoutStatus === "eligible";
+                        const isCompleted = ord.status === "completed";
 
                         return (
                           <tr key={ord._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
-                            <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">
+                            <td className="py-3 text-[#1F2937] dark:text-[#94A3B8]">
                               {ord.eventDate ? new Date(ord.eventDate).toLocaleDateString("en-IN") : "Recent"}
                             </td>
-                            <td className="py-3 font-bold text-black dark:text-white">{ord.title}</td>
-                            <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">{ord.customerName || "Client"}</td>
-                            <td className="py-3 text-right">₹{total.toLocaleString()}</td>
-                            <td className="py-3 text-right text-rose-600">-₹{fee.toLocaleString()}</td>
+                            <td className="py-3 font-bold text-black dark:text-white">{ord.title || ord.eventType}</td>
+                            <td className="py-3">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                ord.paymentStatus === "fully_paid"
+                                  ? "bg-emerald-500/15 text-emerald-500"
+                                  : ord.paymentStatus === "advance_paid"
+                                    ? "bg-[#76B900]/15 text-[#76B900]"
+                                    : "bg-amber-500/15 text-amber-500"
+                              }`}>
+                                {ord.paymentStatus === "fully_paid" ? "100% Paid" : ord.paymentStatus === "advance_paid" ? "Advance Paid" : "Unpaid"}
+                              </span>
+                            </td>
                             <td className="py-3 text-right font-black text-[#76B900]">₹{net.toLocaleString()}</td>
                             <td className="py-3 text-right">
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                                Settled
-                              </span>
+                              {isPaid ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">
+                                  Paid {ord.creatorPayoutRef ? `• ${ord.creatorPayoutRef}` : ""}
+                                </span>
+                              ) : isEligible ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#76B900]/15 text-[#76B900] text-[10px] font-bold">
+                                  Ready for Payout
+                                </span>
+                              ) : isCompleted ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px] font-bold">
+                                  Awaiting Client Balance
+                                </span>
+                              ) : (
+                                <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 text-[10px] font-bold">
+                                  In Progress (Escrow)
+                                </span>
+                              )}
                             </td>
                           </tr>
                         );
@@ -3812,7 +3945,7 @@ const UserDashboard = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">Invoices & Escrow Protection</h1>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   Itemized invoices and safe escrow payment tracking for your photoshoot bookings.
                 </p>
               </div>
@@ -3827,56 +3960,66 @@ const UserDashboard = () => {
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-black dark:text-white">Photoshoot Payment Records</h3>
               {myClientOrders.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
+                <div className="p-8 text-center text-xs text-[#334155] dark:text-[#94A3B8] border border-dashed border-[#CBD5E1] dark:border-[#333] rounded-xl">
                   No billing history yet. When you post or complete a shoot, itemized invoices will be stored here.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
+                    <thead className="text-[#334155] dark:text-[#94A3B8] uppercase text-[10px] border-b border-[#F1F5F9] dark:border-[#262626]">
                       <tr>
                         <th className="py-2.5">Date</th>
                         <th className="py-2.5">Shoot Title</th>
                         <th className="py-2.5">Venue</th>
-                        <th className="py-2.5 text-right">Total Budget</th>
+                        <th className="py-2.5 text-right">Total Price</th>
+                        <th className="py-2.5 text-right">Paid / Due</th>
                         <th className="py-2.5 text-right">Escrow Status</th>
                         <th className="py-2.5 text-right">Receipt</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#262626]">
-                      {myClientOrders.map((ord) => (
+                      {myClientOrders.map((ord) => {
+                        const total = ord.sellingPrice || ord.totalPrice || ord.budget || 0;
+                        const paid = ord.advancePaid || 0;
+                        const due = Math.max(0, total - paid);
+                        return (
                         <tr key={ord._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A1614]">
-                          <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">
+                          <td className="py-3 text-[#1F2937] dark:text-[#94A3B8]">
                             {ord.createdAt ? new Date(ord.createdAt).toLocaleDateString("en-IN") : "Recent"}
                           </td>
-                          <td className="py-3 font-bold text-black dark:text-white">{ord.title}</td>
-                          <td className="py-3 text-[#64748B] dark:text-[#94A3B8]">{ord.eventLocation}</td>
+                          <td className="py-3 font-bold text-black dark:text-white">{ord.title || ord.eventType}</td>
+                          <td className="py-3 text-[#1F2937] dark:text-[#94A3B8]">{ord.eventLocation}</td>
                           <td className="py-3 text-right font-bold text-black dark:text-white">
-                            ₹{(ord.totalPrice || ord.budget || 0).toLocaleString()}
+                            ₹{total.toLocaleString()}
+                          </td>
+                          <td className="py-3 text-right">
+                            <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
+                            <span className="text-[#334155] dark:text-[#94A3B8]"> / ₹{due.toLocaleString()}</span>
                           </td>
                           <td className="py-3 text-right">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               ord.status === "completed"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : ord.status === "claimed"
-                                ? "bg-indigo-100 text-indigo-800"
-                                : "bg-amber-100 text-amber-800"
+                                ? "bg-emerald-500/15 text-emerald-500"
+                                : ord.paymentStatus === "fully_paid" || ord.paymentStatus === "advance_paid"
+                                ? "bg-[#76B900]/15 text-[#76B900]"
+                                : "bg-amber-500/15 text-amber-500"
                             }`}>
-                              {ord.status === "completed" ? "Released" : ord.status === "claimed" ? "In Escrow" : "Awaiting Creator"}
+                              {ord.status === "completed" ? "Released" : ord.paymentStatus === "fully_paid" ? "100% Escrow" : ord.paymentStatus === "advance_paid" ? "Advance Escrow" : "Unpaid"}
                             </span>
                           </td>
                           <td className="py-3 text-right">
                             <button
                               type="button"
-                              onClick={() => setSuccessMsg(`Invoice for "${ord.title}" generated (Invoice #CR-${ord._id.slice(-6).toUpperCase()})`)}
-                              className="text-xs font-semibold text-[#76B900] hover:underline flex items-center gap-1 justify-end ml-auto"
+                              onClick={() => setReceiptModalOrder(ord)}
+                              className="text-xs font-bold text-[#76B900] hover:underline flex items-center gap-1 justify-end ml-auto"
                             >
                               <FileText size={12} />
                               <span>View Receipt</span>
                             </button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -3953,7 +4096,7 @@ const UserDashboard = () => {
                           <h3 className="text-base font-black text-[#1E1B4B] dark:text-white leading-tight mt-0.5">
                             Book Creative Service
                           </h3>
-                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                             Submit your project requirements. Creaonnect Studio will coordinate professional execution.
                           </p>
                         </div>
@@ -3963,7 +4106,7 @@ const UserDashboard = () => {
                       <button
                         type="button"
                         onClick={() => setShowPostModal(false)}
-                        className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B] dark:text-neutral-400 transition-colors"
+                        className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-neutral-400 transition-colors"
                         title="Close"
                       >
                         <X size={18} />
@@ -4049,7 +4192,7 @@ const UserDashboard = () => {
                                 <select
                                   className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1F1A17] text-xs text-[#1E1B4B] dark:text-white outline-none focus:border-[#76B900]"
                                   value={postFormData.eventDuration}
-                                  onChange={(e) => setPostFormData({ ...postFormData, eventDuration: e.target.value })}
+                                  onChange={(e) => handleDurationChange(e.target.value)}
                                 >
                                   <option value="Half Day">Half Day (4-5 hrs)</option>
                                   <option value="Full Day">Full Day (8-10 hrs)</option>
@@ -4103,72 +4246,128 @@ const UserDashboard = () => {
                             </div>
                           </div>
 
-                          {/* Right Column: Pricing Transparency & Studio Assurance */}
+                          {/* Right Column: Fixed Package Price, Payment Milestones & Studio Assurance */}
                           <div className="space-y-3.5 md:pl-6">
-                            {/* Budget & Live Catalog Reference */}
-                            <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white">
-                                  Your Estimated Budget (₹ INR) <span className="text-red-500">*</span>
-                                </label>
-                                {selectedCatalogService && (
-                                  <span className="text-[10px] font-black text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/25 flex items-center gap-1">
-                                    <Tag size={10} />
-                                    <span>Standard: ₹{(selectedCatalogService.price || 0).toLocaleString()}</span>
-                                  </span>
-                                )}
-                              </div>
+                            {(() => {
+                              const isCustomScope = postFormData.eventDuration === "Custom" || !selectedCatalogService;
+                              const baseCatalogPrice = Number(selectedCatalogService?.price || 0);
+                              const activePrice = isCustomScope
+                                ? Number(postFormData.budget) || 0
+                                : calculatePackagePrice(selectedCatalogService, postFormData.eventDuration);
+                              const isMultiDayScaled = !isCustomScope && activePrice > baseCatalogPrice;
+                              const estAdvance = Math.round(activePrice * 0.3);
+                              const estBalance = Math.max(0, activePrice - estAdvance);
 
-                              <div className="relative">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
-                                  ₹
-                                </span>
-                                <input
-                                  type="number"
-                                  min="500"
-                                  step="500"
-                                  placeholder="15000"
-                                  className={`w-full h-10 pl-7 pr-3 rounded-xl border bg-white dark:bg-[#1F1A17] text-xs font-bold text-[#1E1B4B] dark:text-white outline-none transition-colors ${
-                                    isUnderBudget
-                                      ? "border-amber-500 focus:border-amber-500 text-amber-600 dark:text-amber-400"
-                                      : "border-[#CBD5E1] dark:border-[#382C24] focus:border-[#76B900]"
-                                  }`}
-                                  value={postFormData.budget}
-                                  onChange={(e) => setPostFormData({ ...postFormData, budget: e.target.value })}
-                                  required
-                                />
-                              </div>
+                              return (
+                                <>
+                                  <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <label className="block text-xs font-bold text-[#1E1B4B] dark:text-white">
+                                        {isCustomScope ? "Target Budget (₹ INR)" : "Package Price (₹ INR)"} <span className="text-red-500">*</span>
+                                      </label>
+                                      {selectedCatalogService && (
+                                        <span className="text-[10px] font-black text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/25 flex items-center gap-1">
+                                          {isCustomScope ? <Tag size={10} /> : <Lock size={10} />}
+                                          <span>
+                                            {isCustomScope
+                                              ? `Min: ₹${(selectedCatalogService.minPrice || 0).toLocaleString()}`
+                                              : isMultiDayScaled
+                                                ? `Fixed • ${postFormData.eventDuration}`
+                                                : "Fixed Studio Rate"}
+                                          </span>
+                                        </span>
+                                      )}
+                                    </div>
 
-                              {/* Under-Budget Warning Guardrail */}
-                              {isUnderBudget && selectedCatalogService && (
-                                <div className="mt-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 leading-snug">
-                                  <AlertCircle size={13} className="shrink-0 text-amber-500" />
-                                  <span>
-                                    Minimum standard price is ₹{(selectedCatalogService.minPrice || 0).toLocaleString()} to cover verified creator rates and gear.
-                                  </span>
-                                </div>
-                              )}
-                            </div>
+                                    <div className="relative">
+                                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]">
+                                        ₹
+                                      </span>
+                                      <input
+                                        type="number"
+                                        min="500"
+                                        step="500"
+                                        placeholder="15000"
+                                        disabled={!isCustomScope}
+                                        readOnly={!isCustomScope}
+                                        className={`w-full h-10 pl-7 pr-9 rounded-xl border text-xs font-bold outline-none transition-colors ${
+                                          !isCustomScope
+                                            ? "bg-[#F1F5F9] dark:bg-[#161311] border-[#CBD5E1] dark:border-[#2D2825] text-[#1E1B4B] dark:text-white cursor-not-allowed opacity-90"
+                                            : isUnderBudget
+                                              ? "bg-white dark:bg-[#1F1A17] border-amber-500 focus:border-amber-500 text-amber-600 dark:text-amber-400"
+                                              : "bg-white dark:bg-[#1F1A17] border-[#CBD5E1] dark:border-[#382C24] text-[#1E1B4B] dark:text-white focus:border-[#76B900]"
+                                        }`}
+                                        value={isCustomScope ? postFormData.budget : activePrice}
+                                        onChange={(e) => {
+                                          if (isCustomScope) {
+                                            setPostFormData({ ...postFormData, budget: e.target.value });
+                                          }
+                                        }}
+                                        required
+                                      />
+                                      {!isCustomScope && (
+                                        <Lock
+                                          size={13}
+                                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#334155] dark:text-[#94A3B8]"
+                                        />
+                                      )}
+                                    </div>
 
-                            {/* Transparent Service Package Summary */}
-                            <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#2D2825] rounded-xl space-y-2 text-xs">
-                              <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
-                                <span>Selected Service:</span>
-                                <span className="font-bold text-[#1E1B4B] dark:text-white truncate max-w-[190px]">
-                                  {postFormData.eventType}
-                                </span>
-                              </div>
-                              <div className="flex justify-between items-center text-[#64748B] dark:text-[#94A3B8]">
-                                <span>Catalog Standard Price:</span>
-                                <span className="font-semibold text-[#1E1B4B] dark:text-white">
-                                  ₹{(selectedCatalogService?.price || Number(postFormData.budget) || 0).toLocaleString()}
-                                </span>
-                              </div>
-                              <div className="flex justify-between items-center font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5">
-                                <span>Your Proposed Budget:</span>
-                                <span className="text-sm">₹{(Number(postFormData.budget) || 0).toLocaleString()}</span>
-                              </div>
-                            </div>
+                                    {!isCustomScope && (
+                                      <p className="mt-1 text-[11px] text-[#334155] dark:text-[#94A3B8]">
+                                        {isMultiDayScaled ? (
+                                          <>
+                                            Includes multi-day coverage scaling ({postFormData.eventDuration}) from base ₹{baseCatalogPrice.toLocaleString()}. Select{" "}
+                                            <strong className="text-[#1E1B4B] dark:text-white">Custom Scope</strong> for bespoke budgets.
+                                          </>
+                                        ) : (
+                                          <>
+                                            Standard price is auto-set from the Studio Master. Select{" "}
+                                            <strong className="text-[#1E1B4B] dark:text-white">Custom Scope</strong> under Duration for custom budgets.
+                                          </>
+                                        )}
+                                      </p>
+                                    )}
+
+                                    {/* Under-Budget Warning Guardrail (Custom Scope) */}
+                                    {isCustomScope && isUnderBudget && selectedCatalogService && (
+                                      <div className="mt-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 leading-snug">
+                                        <AlertCircle size={13} className="shrink-0 text-amber-500" />
+                                        <span>
+                                          Minimum standard price is ₹{(selectedCatalogService.minPrice || 0).toLocaleString()} to cover verified creator rates and gear.
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Payment Milestone Preview */}
+                                  <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#2D2825] rounded-xl space-y-2 text-xs">
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Selected Service:</span>
+                                      <span className="font-bold text-[#1E1B4B] dark:text-white truncate max-w-[190px]">
+                                        {postFormData.eventType}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Booking Advance (30% on Approval):</span>
+                                      <span className="font-bold text-[#76B900]">
+                                        ₹{estAdvance.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
+                                      <span>Balance Due on Delivery (70%):</span>
+                                      <span className="font-semibold text-[#1E1B4B] dark:text-white">
+                                        ₹{estBalance.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center font-bold text-[#76B900] border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5">
+                                      <span>Total Package Price:</span>
+                                      <span className="text-sm">₹{activePrice.toLocaleString()}</span>
+                                    </div>
+                                  </div>
+                                </>
+                              );
+                            })()}
 
                             {/* Creaonnect Managed Studio Guarantee Card */}
                             <div className="p-3.5 bg-[#76B900]/5 dark:bg-[#76B900]/10 border border-[#76B900]/25 rounded-xl space-y-2 text-xs">
@@ -4176,7 +4375,7 @@ const UserDashboard = () => {
                                 <ShieldCheck size={16} />
                                 <span>Creaonnect Managed Studio Guarantee</span>
                               </div>
-                              <ul className="space-y-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              <ul className="space-y-1.5 text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                                 <li className="flex items-start gap-1.5">
                                   <CheckCircle size={13} className="text-[#76B900] shrink-0 mt-0.5" />
                                   <span><strong className="text-[#1E1B4B] dark:text-white">Quality Supervision:</strong> Dedicated studio review and project management.</span>
@@ -4204,7 +4403,7 @@ const UserDashboard = () => {
                         <button
                           type="button"
                           onClick={() => setShowPostModal(false)}
-                          className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
+                          className="px-5 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#1F2937] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#221B17] transition-colors"
                         >
                           Cancel
                         </button>
@@ -4257,19 +4456,19 @@ const UserDashboard = () => {
                   Confirm Gig Claim
                 </span>
                 <h3 className="text-base font-black text-[#1E1B4B] dark:text-white mt-2">{selectedOrderToClaim.title}</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   {selectedOrderToClaim.eventLocation} • {new Date(selectedOrderToClaim.eventDate).toLocaleDateString("en-IN")}
                 </p>
               </div>
 
               <div className="p-4 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] rounded-xl text-xs space-y-1.5">
-                <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
                   <span>Total Order Budget:</span>
                   <span className="font-semibold text-[#1E1B4B] dark:text-white">
                     ₹{(selectedOrderToClaim.totalPrice || selectedOrderToClaim.budget || 0).toLocaleString()}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#94A3B8]">
+                <div className="flex justify-between text-[#334155] dark:text-[#94A3B8]">
                   <span>Platform Fee (10%):</span>
                   <span>-₹{(selectedOrderToClaim.platformFee || Math.round((selectedOrderToClaim.budget || 0) * 0.10)).toLocaleString()}</span>
                 </div>
@@ -4291,7 +4490,7 @@ const UserDashboard = () => {
                   type="button"
                   onClick={() => setSelectedOrderToClaim(null)}
                   disabled={claiming}
-                  className="flex-1 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-[#221B17]"
+                  className="flex-1 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#1F2937] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-[#221B17]"
                 >
                   Cancel
                 </button>
@@ -4300,7 +4499,6 @@ const UserDashboard = () => {
                   onClick={handleConfirmClaim}
                   disabled={claiming}
                   className="flex-1 h-11 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-extrabold shadow-sm disabled:opacity-50"
-                  style={{ borderRadius: "2px" }}
                 >
                   {claiming ? "Claiming..." : "Claim & Unlock Client"}
                 </button>
@@ -4328,7 +4526,7 @@ const UserDashboard = () => {
 
               <div>
                 <h3 className="text-lg font-black text-[#1E1B4B] dark:text-white">Order Claimed Successfully!</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] mt-0.5">
                   You are now assigned to this shoot. Contact the client right now:
                 </p>
               </div>
@@ -4337,10 +4535,10 @@ const UserDashboard = () => {
                 <div className="font-bold text-[#1E1B4B] dark:text-white">
                   Client: {claimedOrderDetails.customerName || claimedOrderDetails.client?.name || "Client"}
                 </div>
-                <div className="text-[#64748B] dark:text-[#94A3B8]">
+                <div className="text-[#1F2937] dark:text-[#94A3B8]">
                   Phone: {claimedOrderDetails.customerPhone || claimedOrderDetails.client?.phone || "N/A"}
                 </div>
-                <div className="text-[#64748B] dark:text-[#94A3B8]">
+                <div className="text-[#1F2937] dark:text-[#94A3B8]">
                   Email: {claimedOrderDetails.customerEmail || claimedOrderDetails.client?.email || "N/A"}
                 </div>
               </div>
@@ -4374,7 +4572,7 @@ const UserDashboard = () => {
                   setClaimedOrderDetails(null);
                   setActiveMenu("my-gigs");
                 }}
-                className="w-full text-xs text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white pt-2"
+                className="w-full text-xs text-[#334155] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white pt-2"
               >
                 Go to My Claimed Gigs
               </button>
@@ -4397,14 +4595,14 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9] dark:border-[#262626]">
                 <div>
                   <h3 className="text-lg font-black text-[#1E1B4B] dark:text-white">Submit Custom Quotation</h3>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
                     For: <span className="font-bold text-black dark:text-white">{selectedOrderToQuote.title}</span>
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedOrderToQuote(null)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#64748B]"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#1F2937] dark:text-[#CBD5E1]"
                 >
                   <X size={18} />
                 </button>
@@ -4412,7 +4610,7 @@ const UserDashboard = () => {
 
               <form onSubmit={handleSubmitQuotation} className="space-y-4">
                 <div className="p-3 bg-[#F8FAFC] dark:bg-[#12100E] border border-brandBorder rounded-xl flex justify-between text-xs">
-                  <span className="text-[#64748B] dark:text-[#94A3B8]">Client Target Budget:</span>
+                  <span className="text-[#1F2937] dark:text-[#94A3B8]">Client Target Budget:</span>
                   <span className="font-bold text-black dark:text-white">
                     ₹{(selectedOrderToQuote.totalPrice || selectedOrderToQuote.budget || 0).toLocaleString()}
                   </span>
@@ -4435,11 +4633,11 @@ const UserDashboard = () => {
 
                   {Number(quoteFormData.quotedPrice) > 0 && (
                     <div className="mt-2 p-3 bg-brandSurfaceSoft/40 border border-brandBorder rounded-xl text-xs space-y-1">
-                      <div className="flex justify-between text-[#64748B]">
+                      <div className="flex justify-between text-[#1F2937] dark:text-[#CBD5E1]">
                         <span>Client Pays:</span>
                         <span className="font-bold text-black dark:text-white">₹{Number(quoteFormData.quotedPrice).toLocaleString()}</span>
                       </div>
-                      <div className="flex justify-between text-[#94A3B8] text-[11px]">
+                      <div className="flex justify-between text-[#334155] dark:text-[#94A3B8] text-[11px]">
                         <span>CREAONNECT Facilitation (10%):</span>
                         <span>-₹{Math.round(Number(quoteFormData.quotedPrice) * 0.10).toLocaleString()}</span>
                       </div>
@@ -4513,7 +4711,7 @@ const UserDashboard = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedOrderToQuote(null)}
-                    className="flex-1 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#64748B] hover:bg-[#F8FAFC]"
+                    className="flex-1 h-11 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-semibold text-[#1F2937] dark:text-[#CBD5E1] hover:bg-[#F8FAFC]"
                   >
                     Cancel
                   </button>
@@ -4556,7 +4754,7 @@ const UserDashboard = () => {
                 <button
                   type="button"
                   onClick={() => setPaymentModalOrder(null)}
-                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#94A3B8]"
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#334155] dark:text-[#94A3B8]"
                 >
                   <X size={18} />
                 </button>
@@ -4564,7 +4762,7 @@ const UserDashboard = () => {
 
               <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] text-xs space-y-1">
                 <p className="font-bold text-black dark:text-white">{paymentModalOrder.title || paymentModalOrder.eventType}</p>
-                <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
                   <span>Total Price: ₹{(paymentModalOrder.sellingPrice || paymentModalOrder.totalPrice || paymentModalOrder.budget || 0).toLocaleString()}</span>
                   <span>Already Paid: ₹{(paymentModalOrder.advancePaid || 0).toLocaleString()}</span>
                 </div>
@@ -4596,7 +4794,7 @@ const UserDashboard = () => {
                     <span>Option 1: Pay via UPI / QR</span>
                     <span className="font-mono text-[#76B900]">creaonnect@upi</span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                     Send ₹{Number(paymentForm.amount).toLocaleString()} to our studio UPI ID via GPay / PhonePe / Paytm, then enter your 12-digit UTR below.
                   </p>
                   <input
@@ -4623,7 +4821,7 @@ const UserDashboard = () => {
                     type="button"
                     disabled={submittingPayment}
                     onClick={() => handleClientPaymentSubmit(null, "demo_gateway")}
-                    className="w-full h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#1F1A17] text-xs font-bold text-[#64748B] dark:text-[#94A3B8] flex items-center justify-center gap-1.5"
+                    className="w-full h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#1F1A17] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-center gap-1.5"
                   >
                     <Zap size={13} className="text-[#76B900]" />
                     <span>Instant Test Checkout (Razorpay Ready)</span>
@@ -4634,6 +4832,139 @@ const UserDashboard = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Client Booking Receipt / Escrow Invoice Modal */}
+      <AnimatePresence>
+        {receiptModalOrder && (
+          <div
+            className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setReceiptModalOrder(null);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              className="w-full max-w-lg bg-white dark:bg-[#171311] rounded-2xl border border-[#E2E8F0] dark:border-[#2D2825] shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] dark:border-[#262626]">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#76B900] bg-[#76B900]/10 px-2 py-0.5 rounded">
+                    Escrow Receipt #CR-{receiptModalOrder._id.slice(-6).toUpperCase()}
+                  </span>
+                  <h3 className="text-base font-black text-black dark:text-white mt-1">
+                    {receiptModalOrder.title || receiptModalOrder.eventType}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReceiptModalOrder(null)}
+                  className="h-8 w-8 rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-[#221B17] flex items-center justify-center text-[#334155] dark:text-[#94A3B8]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="px-6 py-4 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#334155] dark:text-[#94A3B8]">Client</span>
+                    <p className="font-bold text-black dark:text-white">{receiptModalOrder.customerName}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#334155] dark:text-[#94A3B8]">Event Date & Venue</span>
+                    <p className="font-bold text-black dark:text-white">
+                      {formatDate(receiptModalOrder.eventDate)} &bull; {receiptModalOrder.eventLocation}
+                    </p>
+                  </div>
+                </div>
+
+                {(() => {
+                  const total = receiptModalOrder.sellingPrice || receiptModalOrder.totalPrice || receiptModalOrder.budget || 0;
+                  const paid = receiptModalOrder.advancePaid || 0;
+                  const due = Math.max(0, total - paid);
+                  return (
+                    <div className="p-4 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2">
+                      <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
+                        <span>Total Package Price:</span>
+                        <span className="font-bold text-black dark:text-white">₹{total.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
+                        <span>Verified Paid (Escrow):</span>
+                        <span className="font-bold text-[#76B900]">₹{paid.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between pt-2 border-t border-[#76B900]/20 font-black">
+                        <span className="text-black dark:text-white">Balance Due:</span>
+                        <span className="text-sm text-amber-500">₹{due.toLocaleString()}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {(receiptModalOrder.payments || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] uppercase font-bold text-[#334155] dark:text-[#94A3B8]">Transaction History</p>
+                    {receiptModalOrder.payments.map((p, idx) => (
+                      <div key={p._id || idx} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626]">
+                        <div>
+                          <span className="font-bold text-black dark:text-white uppercase">{p.type}</span>
+                          <span className="text-[#334155] dark:text-[#94A3B8] font-mono ml-2">Ref: {p.referenceId}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-bold text-[#76B900]">₹{(p.amount || 0).toLocaleString()}</span>
+                          <span className="ml-2 text-[10px] uppercase text-[#334155] dark:text-[#94A3B8]">{p.status.replace("_", " ")}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="px-6 py-3.5 border-t border-[#F1F5F9] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#14100E] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setReceiptModalOrder(null)}
+                  className="px-4 h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8]"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-5 h-10 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black flex items-center gap-1.5"
+                >
+                  <FileText size={14} />
+                  <span>Print / Save PDF</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Reusable Branded Confirmation Modal */}
+      <ConfirmModal
+        isOpen={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        variant={confirmDialog?.variant || "primary"}
+        loading={confirmLoading}
+        onConfirm={async () => {
+          if (!confirmDialog?.onConfirm) return;
+          setConfirmLoading(true);
+          try {
+            await confirmDialog.onConfirm();
+            setConfirmDialog(null);
+          } finally {
+            setConfirmLoading(false);
+          }
+        }}
+        onCancel={() => {
+          if (!confirmLoading) setConfirmDialog(null);
+        }}
+      />
 
     </div>
   );

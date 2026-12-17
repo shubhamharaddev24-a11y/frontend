@@ -1,4 +1,5 @@
 import axios from 'axios';
+import toast from '../utils/toast';
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -9,10 +10,12 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  console.log("API →", (config.baseURL || "") + config.url);
-  return config;
-});
+if (import.meta.env.DEV) {
+  api.interceptors.request.use((config) => {
+    console.log("API →", (config.baseURL || "") + config.url);
+    return config;
+  });
+}
 
 // Request interceptor to add auth token
 api.interceptors.request.use(
@@ -28,17 +31,25 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor for error handling
+// Response interceptor for global validation & error toast handling
 api.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
-    if (error.response?.status === 401) {
-      // Handle unauthorized access
+    const status = error.response?.status;
+    const serverMsg = error.response?.data?.message || error.response?.data?.error;
+
+    if (status === 401 && !error.config?.url?.includes('/auth/login')) {
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       window.location.href = '/login';
+    } else if (serverMsg) {
+      toast.error(serverMsg);
+    } else if (error.message && error.code !== 'ERR_CANCELED') {
+      toast.error(error.message);
     }
+
     return Promise.reject(error);
   }
 );

@@ -1,103 +1,323 @@
-import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
-const SEOHead = ({ 
-  title, 
-  description, 
-  canonical, 
+const SITE_URL = 'https://creaonnect.com';
+const BRAND_NAME = 'CREAONNECT';
+const DEFAULT_TITLE = 'CREAONNECT | Wedding Photography, Film, Print & Websites in Murbad';
+const DEFAULT_DESCRIPTION =
+  'Book managed wedding photography, 4K pre-wedding films, invitation & flex banner printing, business websites & Google Maps growth in Saralgaon, Murbad & Thane. Backed by Shubham Photos Studio & Vighnahartha Photo Studio.';
+const DEFAULT_KEYWORDS =
+  'CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, flex banner printing Murbad, wedding invitation printing, business website Kalyan, Google Maps promotion';
+const DEFAULT_IMAGE = `${SITE_URL}/images/hero-wedding-cinematic.jpg`;
+
+const CORE_GRAPH_ENTITIES = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: BRAND_NAME,
+    alternateName: ['Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/logo-emblem.png`,
+    },
+    description: DEFAULT_DESCRIPTION,
+    telephone: '+91-88303-31309',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: '+91-88303-31309',
+      contactType: 'customer service',
+      areaServed: 'IN',
+      availableLanguage: ['English', 'Marathi', 'Hindi'],
+    },
+    sameAs: ['https://wa.me/918830331309'],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: BRAND_NAME,
+    description: 'Create • Innovate • Connect — Managed Photography, Cinema, Printing & Digital Studio',
+    inLanguage: 'en-IN',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@type': ['LocalBusiness', 'ProfessionalService'],
+    '@id': `${SITE_URL}/#localbusiness`,
+    name: 'CREAONNECT — Managed Creative & Digital Studio',
+    alternateName: ['Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    url: SITE_URL,
+    image: [DEFAULT_IMAGE, `${SITE_URL}/logo-emblem.png`],
+    description: DEFAULT_DESCRIPTION,
+    telephone: '+91-88303-31309',
+    priceRange: '₹₹',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon',
+      addressLocality: 'Murbad',
+      addressRegion: 'Maharashtra',
+      postalCode: '421401',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 19.285938,
+      longitude: 73.492346,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '09:00',
+        closes: '20:00',
+      },
+    ],
+    areaServed: [
+      { '@type': 'Place', name: 'Saralgaon, Maharashtra' },
+      { '@type': 'City', name: 'Murbad' },
+      { '@type': 'City', name: 'Thane' },
+      { '@type': 'City', name: 'Kalyan' },
+      { '@type': 'City', name: 'Karjat' },
+      { '@type': 'City', name: 'Badlapur' },
+      { '@type': 'City', name: 'Ambernath' },
+      { '@type': 'City', name: 'Mumbai' },
+      { '@type': 'AdministrativeArea', name: 'Maharashtra' },
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'CREAONNECT Studio & Digital Services',
+      itemListElement: [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Wedding Photography & 4K Cinematic Films',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Pre-Wedding Couple Shoots & Portrait Photography',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Wedding Invitation Cards, Flex Banners & Printing',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Custom Business Websites & Digital Portfolios',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Google Maps Business Setup & Local Promotion',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Walk-In Photo Prints & Local Studio Services',
+          },
+        },
+      ],
+    },
+  },
+  {
+    '@type': 'LocalBusiness',
+    '@id': `${SITE_URL}/#shubham-photos-studio`,
+    name: 'Shubham Photos Studio',
+    url: `${SITE_URL}/contact`,
+    telephone: '+91-88303-31309',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon',
+      addressLocality: 'Murbad',
+      addressRegion: 'Maharashtra',
+      postalCode: '421401',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 19.285938,
+      longitude: 73.492346,
+    },
+  },
+  {
+    '@type': 'LocalBusiness',
+    '@id': `${SITE_URL}/#vighnahartha-photo-studio`,
+    name: 'Vighnahartha Photo Studio',
+    url: `${SITE_URL}/contact`,
+    telephone: '+91-88303-31309',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Main Bazaar Road, Near Bus Stand, Saralgaon',
+      addressLocality: 'Murbad',
+      addressRegion: 'Maharashtra',
+      postalCode: '421401',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 19.285938,
+      longitude: 73.492346,
+    },
+  },
+];
+
+const buildBreadcrumb = (canonicalUrl, pageLabel) => {
+  const cleanUrl = canonicalUrl.replace(/\/+$/, '');
+  const homeUrl = SITE_URL;
+
+  if (!cleanUrl || cleanUrl === homeUrl) {
+    return null;
+  }
+
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: pageLabel,
+        item: canonicalUrl,
+      },
+    ],
+  };
+};
+
+const SEOHead = ({
+  title,
+  breadcrumbName,
+  description,
+  canonical,
   type = 'website',
   image,
   keywords,
-  jsonLd 
+  noIndex = false,
+  extraJsonLd,
+  jsonLd,
 }) => {
-  const siteTitle = 'CREAONNECT | Create • Innovate • Connect';
-  const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
-  const siteUrl = 'https://creaonnect.com';
-  const siteDescription = 'CREAONNECT brings together premium photography, cinematic wedding films, full-stack web development, AI digital solutions, and creative branding across three pillars: Create, Innovate, Connect.';
-  const defaultImage = 'https://creaonnect.com/images/og-image.jpg';
+  const fullTitle = title
+    ? title.includes(BRAND_NAME)
+      ? title
+      : `${title} | ${BRAND_NAME}`
+    : DEFAULT_TITLE;
 
-  const structuredData = jsonLd || {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "CREAONNECT",
-    "description": siteDescription,
-    "url": siteUrl,
-    "telephone": "+91 88303 31309",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Main Bazaar, Near Bus Stand, Opposite Saralgaon Police Chowki",
-      "addressLocality": "Murbad",
-      "addressRegion": "World",
-      "postalCode": "421401",
-      "addressCountry": "India"
-    },
-    "openingHours": "Mo-Su 09:00-20:00",
-    "image": defaultImage,
-    "priceRange": "$$",
-    "sameAs": [
-      "https://wa.me/918830331309",
-      "https://instagram.com/shubhammedia"
-    ],
-    "services": [
-      "Web Development",
-      "Digital Marketing & SEO",
-      "Graphic Design",
-      "Wedding Photography",
-      "Cinematography", 
-      "Passport Photos",
-      "DTP Services",
-      "Album Design"
-    ]
-  };
+  const metaDescription = description || DEFAULT_DESCRIPTION;
+  const metaKeywords = keywords || DEFAULT_KEYWORDS;
+  const canonicalUrl = canonical || `${SITE_URL}/`;
+  const metaImage = image || DEFAULT_IMAGE;
+  const robotsContent = noIndex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+  const breadcrumbNode = !noIndex
+    ? buildBreadcrumb(canonicalUrl, breadcrumbName || title || 'Page')
+    : null;
+
+  const webPageNode = !noIndex
+    ? {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: fullTitle,
+        description: metaDescription,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        about: { '@id': `${SITE_URL}/#localbusiness` },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: metaImage,
+        },
+      }
+    : null;
+
+  const extraNodes = Array.isArray(extraJsonLd)
+    ? extraJsonLd
+    : extraJsonLd
+      ? [extraJsonLd]
+      : [];
+
+  const structuredData =
+    jsonLd ||
+    (noIndex
+      ? null
+      : {
+          '@context': 'https://schema.org',
+          '@graph': [
+            ...CORE_GRAPH_ENTITIES,
+            webPageNode,
+            ...(breadcrumbNode ? [breadcrumbNode] : []),
+            ...extraNodes,
+          ].filter(Boolean),
+        });
 
   return (
     <Helmet>
-      {/* Primary Meta Tags */}
+      <html lang="en" />
       <title>{fullTitle}</title>
-      <meta name="description" content={description || siteDescription} />
-      {keywords && <meta name="keywords" content={keywords} />}
-      
-      {/* Canonical URL */}
-      {canonical && <link rel="canonical" href={canonical} />}
-      
-      {/* Robots */}
-      <meta name="robots" content="index, follow" />
-      
-      {/* Open Graph / Facebook */}
-      <meta property="og:type" content={type} />
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description || siteDescription} />
-      <meta property="og:image" content={image || defaultImage} />
-      <meta property="og:url" content={canonical || siteUrl} />
-      <meta property="og:site_name" content={siteTitle} />
+      <meta name="description" content={metaDescription} />
+      {!noIndex && <meta name="keywords" content={metaKeywords} />}
+      <meta name="author" content="CREAONNECT — Shubham Photos Studio & Vighnahartha Photo Studio" />
+      <meta name="robots" content={robotsContent} />
+
+      <link rel="canonical" href={canonicalUrl} />
+      {!noIndex && <link rel="alternate" hrefLang="en-IN" href={canonicalUrl} />}
+      {!noIndex && <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />}
+
+      {/* Open Graph / WhatsApp / Facebook */}
+      <meta property="og:site_name" content={BRAND_NAME} />
       <meta property="og:locale" content="en_IN" />
-      
-      {/* Twitter */}
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={metaDescription} />
+      <meta property="og:image" content={metaImage} />
+      <meta property="og:image:alt" content={fullTitle} />
+
+      {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:url" content={canonicalUrl} />
       <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description || siteDescription} />
-      <meta name="twitter:image" content={image || defaultImage} />
-      <meta name="twitter:site" content="@shubhamphotos" />
-      
-      {/* Additional SEO Meta */}
-      <meta name="author" content="CREAONNECT" />
-      <meta name="language" content="English" />
+      <meta name="twitter:description" content={metaDescription} />
+      <meta name="twitter:image" content={metaImage} />
+
+      {/* Verified Local Geo Signals (Saralgaon, Murbad, Maharashtra) */}
       <meta name="geo.region" content="IN-MH" />
-      <meta name="geo.placename" content="Murbad, World" />
-      <meta name="ICBM" content="Murbad, World, India" />
-      
-      {/* Structured Data */}
-      <script type="application/ld+json">
-        {JSON.stringify(structuredData)}
-      </script>
-      
-      {/* Preconnect for performance */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://images.unsplash.com" />
-      
-      {/* DNS Prefetch */}
-      <link rel="dns-prefetch" href="//www.google-analytics.com" />
-      <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+      <meta name="geo.placename" content="Saralgaon, Murbad, Thane, Maharashtra" />
+      <meta name="geo.position" content="19.285938;73.492346" />
+      <meta name="ICBM" content="19.285938, 73.492346" />
+
+      {structuredData && (
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+      )}
     </Helmet>
   );
 };

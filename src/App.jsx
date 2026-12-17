@@ -1,14 +1,14 @@
 import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SEOHead from "./components/SEOHead";
 import Starfield from "./components/Starfield";
 import FloatingContactButtons from "./components/FloatingContactButtons";
+import ToastContainer from "./components/ToastContainer";
 import Lenis from "lenis";
 import "./App.css";
-
-import Practice from "./pages/Practice";
 
 // Lazy loaded page components for optimal initial bundle sizes
 const Home = lazy(() => import("./pages/Home"));
@@ -30,6 +30,7 @@ const PageLoader = () => (
 // Child component that reads browser location and injects the corresponding SEO config
 const AppContent = () => {
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
 
   // Initialize Lenis smooth scroll on mount
   useEffect(() => {
@@ -75,83 +76,124 @@ const AppContent = () => {
     switch (pathname) {
       case "/":
         return {
-          title: "CREAONNECT | Create • Innovate • Connect",
-          description: "CREAONNECT delivers custom MERN stack websites, local SEO marketing, graphic branding, and premium wedding cinematography across three pillars: Create, Innovate, Connect.",
-          canonical: baseUrl,
-          keywords: "creaonnect, create innovate connect, web development Murbad, digital marketing Thane, wedding cinematography, photo studio Saralgaon, local SEO, graphic design",
-          type: "website"
+          title: "CREAONNECT | Wedding Photography, Printing & Business Websites in Murbad",
+          breadcrumbName: "Home",
+          description: "Book wedding photography, 4K pre-wedding films, invitation & flex banner printing, business websites & Google Maps growth in Saralgaon, Murbad & Thane. Backed by Shubham Photos Studio & Vighnahartha Photo Studio.",
+          canonical: `${baseUrl}/`,
+          keywords: "CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, invitation printing Murbad, flex banner Saralgaon, business website Kalyan, Google Maps promotion Murbad",
+          type: "website",
+          extraJsonLd: {
+            "@type": "FAQPage",
+            "@id": `${baseUrl}/#faq`,
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What services does CREAONNECT provide in Murbad, Saralgaon & Thane?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CREAONNECT handles wedding photography, 4K pre-wedding and event films, invitation card & flex banner printing, custom business websites, Google Maps business setup, and walk-in studio photo services backed by Shubham Photos Studio and Vighnahartha Photo Studio in Saralgaon, Murbad."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does CREAONNECT book shoots and manage quality?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Customers submit a service booking on CREAONNECT. Every booking is personally reviewed, priced transparently, and fulfilled either by our own Saralgaon studio team or through carefully selected creators."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where are CREAONNECT's physical studios located?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Our family partner studios — Shubham Photos Studio and Vighnahartha Photo Studio — are located at Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon, Murbad, Maharashtra 421401."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can photographers and creatives join CREAONNECT?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Photographers, videographers, editors, and designers can register as creators. Once approved by CREAONNECT, they receive launched shoot opportunities and verified payouts."
+                }
+              }
+            ]
+          }
         };
 
       case "/about":
         return {
-          title: "About Us | CREAONNECT Three Pillars",
-          description: "Learn how CREAONNECT combines professional software development, local search engine optimization, and timeless cinematic photography.",
+          title: "About CREAONNECT — 25+ Years of Studio Craft in Saralgaon & Murbad",
+          breadcrumbName: "About Us",
+          description: "Discover the 25+ year family heritage behind CREAONNECT, Shubham Photos Studio & Vighnahartha Photo Studio — combining photography, print craft & modern websites.",
           canonical: `${baseUrl}/about`,
-          keywords: "about creaonnect, create innovate connect, web agency Murbad, digital solutions company",
+          keywords: "About CREAONNECT, Shubham Photos Studio Saralgaon, Vighnahartha Photo Studio Murbad, photography heritage Thane, creative studio Murbad",
           type: "website"
         };
 
       case "/services":
         return {
-          title: "Web Development, Marketing & Media Services",
-          description: "Explore our divisions: full-stack web applications, local SEO & marketing campaigns, custom print designs, and professional wedding photography (Shubham Photos Studio).",
+          title: "Wedding Photography, Printing, Business Websites & Google Maps Services",
+          breadcrumbName: "Services",
+          description: "Explore CREAONNECT services: wedding films & pre-weddings, invitation printing & flex banners, business websites, Google Maps ranking, walk-in studio prints & creator commissions across Murbad, Thane & Mumbai.",
           canonical: `${baseUrl}/services`,
-          keywords: "MERN stack development, local SEO optimization, wedding photographer Murbad, banner printing, cyber desk services",
+          keywords: "wedding photography Murbad, pre-wedding shoot Thane, invitation card printing Saralgaon, flex banner printing Murbad, business website development Thane, Google Maps ranking Murbad",
           type: "website"
         };
 
       case "/gallery":
         return {
-          title: "Our Work Portfolio & Cinematic Gallery",
-          description: "Browse our projects including custom corporate web portals, local business marketing creatives, and professional wedding photography/cinematography.",
+          title: "Portfolio & Wedding Photography Gallery",
+          breadcrumbName: "Portfolio",
+          description: "Browse real wedding photographs, pre-wedding shoots, 4K film frames, flex designs and digital branding showcases by CREAONNECT in Saralgaon, Murbad & Thane.",
           canonical: `${baseUrl}/gallery`,
-          keywords: "web portfolio, design gallery, wedding photo gallery Murbad, cinematic video highlights",
-          type: "website"
+          keywords: "wedding photo gallery Murbad, pre-wedding photography portfolio Thane, candid wedding photographer Saralgaon, flex banner samples, CREAONNECT portfolio",
+          type: "website",
+          extraJsonLd: {
+            "@type": "CollectionPage",
+            "@id": `${baseUrl}/gallery#collection`,
+            "name": "CREAONNECT Wedding Photography & Creative Portfolio",
+            "url": `${baseUrl}/gallery`
+          }
         };
 
       case "/contact":
         return {
-          title: "Contact Us - Hire Developers & Book Photographers",
-          description: "Get in touch with us for full-stack web design, search marketing campaigns, or premium event shoots. Call +91 88303 31309 or chat on WhatsApp.",
+          title: "Contact Us — Shubham Photos & Vighnahartha Photo Studio, Saralgaon",
+          breadcrumbName: "Contact",
+          description: "Visit Shubham Photos Studio & Vighnahartha Photo Studio opposite Saralgaon Police Chowki, Murbad (421401), or call/WhatsApp +91 88303 31309 daily 9 AM to 8 PM.",
           canonical: `${baseUrl}/contact`,
-          keywords: "contact web developer Murbad, hire digital marketing Thane, book wedding photographer, phone number",
+          keywords: "contact CREAONNECT Murbad, Shubham Photos Studio phone number, Vighnahartha Photo Studio Saralgaon address, photo studio near Saralgaon bus stand, photographer Murbad contact",
           type: "website"
         };
 
       case "/login":
         return {
-          title: "Admin Portal Sign-In",
-          description: "Log in to the administrative panel to manage client leads, gallery media, and bookings.",
+          title: "Sign In",
+          description: "Sign in to your CREAONNECT customer, creator, or admin portal.",
           canonical: `${baseUrl}/login`,
-          keywords: "admin login, shubham media admin panel",
+          noIndex: true,
           type: "website"
         };
 
       case "/admin":
-        return {
-          title: "Control Panel & Management Dashboard",
-          description: "Dashboard to view and manage service inquiries, bookings, customer leads, and gallery updates.",
-          canonical: `${baseUrl}/admin`,
-          keywords: "admin dashboard, lead management, booking dashboard",
-          type: "website"
-        };
-
       case "/dashboard":
       case "/gigs":
         return {
-          title: "Marketplace Gig Dashboard & Creator Earnings | CREAONNECT",
-          description: "Browse live photoshoot gig orders with countdown expiry, earn money as a creator, or post custom creative orders.",
-          canonical: `${baseUrl}/dashboard`,
-          keywords: "photography gigs, earn money photographer, photoshoot booking marketplace, pre-wedding shoot gigs",
+          title: "CREAONNECT Portal",
+          description: "Manage bookings, studio orders, and verified creator opportunities on CREAONNECT.",
+          canonical: `${baseUrl}${pathname}`,
+          noIndex: true,
           type: "website"
         };
 
       default:
         return {
-          title: "Professional Digital & Media Solutions",
-          description: "Creative digital agency in Thane offering MERN development, local SEO, and cinematic wedding photography.",
-          canonical: baseUrl,
-          keywords: "digital solutions, web development, photography studio, marketing Thane",
+          title: "CREAONNECT | Wedding Photography, Film, Print & Websites in Murbad",
+          description: "Wedding photography, invitation printing, flex banners, custom business websites & Google Maps growth across Saralgaon, Murbad & Thane.",
+          canonical: `${baseUrl}/`,
+          keywords: "CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, photography studio Murbad, business websites Thane",
           type: "website"
         };
     }
@@ -163,28 +205,36 @@ const AppContent = () => {
 
   return (
     <>
-      <SEOHead {...seoConfig} />
+      <SEOHead {...seoConfig} noIndex={Boolean(seoConfig.noIndex || isDashboardRoute)} />
       <div className="flex min-h-screen flex-col bg-brandBg text-brandTextPrimary">
         {!isDashboardRoute && <Starfield />}
         {!isDashboardRoute && <Header />}
         <main className="flex-1">
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/practice" element={<Practice />} /> 
-              <Route path="/services" element={<Services />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
-              <Route path="/dashboard" element={<UserDashboard />} />
-              <Route path="/gigs" element={<UserDashboard />} />
-            </Routes>
-          </Suspense>
+          <Motion.div
+            key={location.pathname}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
+                <Route path="/dashboard" element={<UserDashboard />} />
+                <Route path="/gigs" element={<UserDashboard />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </Motion.div>
         </main>
         {!isDashboardRoute && <Footer />}
         {!location.pathname.startsWith("/admin") && !isDashboardRoute && <FloatingContactButtons />}
+        <ToastContainer />
       </div>
     </>
   );
