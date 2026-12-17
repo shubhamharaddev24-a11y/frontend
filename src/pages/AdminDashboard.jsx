@@ -218,6 +218,34 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleDeleteBooking = (bookingId) => {
+    setDialogModal({
+      title: "Delete Order",
+      message: "Are you sure you want to delete this order?",
+      confirmLabel: "Delete",
+      variant: "danger",
+      onConfirm: async () => {
+        try {
+          await bookingService.deleteBooking(bookingId);
+          const list = bookings.filter(b => b._id !== bookingId);
+          setBookings(list);
+          setStats(prev => ({
+            ...prev,
+            bookings: {
+              total: list.length,
+              confirmed: list.filter(b => b.status === "confirmed").length,
+              pending: list.filter(b => b.status === "pending").length
+            }
+          }));
+          setDialogModal(null);
+        } catch (err) {
+          console.error(err);
+          setDialogModal({ title: "Action Failed", message: "Failed to delete order.", confirmLabel: "OK", variant: "danger", hideCancel: true, onConfirm: () => setDialogModal(null) });
+        }
+      }
+    });
+  };
+
   const handleUpdateLeadStatus = async (leadId, status) => {
     try {
       await leadService.updateLeadStatus(leadId, status);
@@ -706,7 +734,7 @@ const AdminDashboard = () => {
                               <td className="py-3 pr-3 text-right space-x-1">
                                 {ord.status !== "completed" && (
                                   <button
-                                    onClick={() => handleUpdateStatus(ord._id, "completed")}
+                                    onClick={() => handleUpdateBookingStatus(ord._id, "completed")}
                                     className="px-2.5 py-1 rounded bg-[#76B900] hover:bg-[#68A500] text-black text-xs font-bold transition-all"
                                     title="Mark Completed & Settle Commission"
                                   >

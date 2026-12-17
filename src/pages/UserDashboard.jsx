@@ -600,7 +600,7 @@ const UserDashboard = () => {
       setSuccessMsg(res.message || "Payment submitted successfully!");
       setPaymentModalOrder(null);
       loadDashboardData();
-      if (isAdmin) loadAdminData();
+      if (user?.role === "admin") loadAdminData();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to submit payment.");
     } finally {
