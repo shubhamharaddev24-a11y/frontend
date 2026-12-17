@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import SEOHead from "./components/SEOHead";
 import Starfield from "./components/Starfield";
 import FloatingContactButtons from "./components/FloatingContactButtons";
+import BrandCurtainReveal from "./components/BrandCurtainReveal";
 import ToastContainer from "./components/ToastContainer";
 import Lenis from "lenis";
 import "./App.css";
@@ -20,10 +21,19 @@ const Login = lazy(() => import("./pages/Login"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 
-// Sleek and premium visual loader for dynamic page transition states
+// Sleek and minimal branded emblem pulse for lazy route chunks
 const PageLoader = () => (
-  <div className="flex min-h-[60vh] items-center justify-center bg-brandBg">
-    <div className="h-10 w-10 animate-spin rounded-full border-4 border-brandAccent border-t-transparent shadow-sm"></div>
+  <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-brandBg">
+    <img
+      src="/logo-emblem.png"
+      alt="CREAONNECT"
+      className="h-9 w-auto animate-pulse object-contain dark:hidden"
+    />
+    <img
+      src="/logo-emblem-dark.png"
+      alt="CREAONNECT"
+      className="hidden h-9 w-auto animate-pulse object-contain dark:block"
+    />
   </div>
 );
 
@@ -206,6 +216,7 @@ const AppContent = () => {
   return (
     <>
       <SEOHead {...seoConfig} noIndex={Boolean(seoConfig.noIndex || isDashboardRoute)} />
+      <BrandCurtainReveal disabled={isDashboardRoute || location.pathname === "/login"} />
       <div className="flex min-h-screen flex-col bg-brandBg text-brandTextPrimary">
         {!isDashboardRoute && <Starfield />}
         {!isDashboardRoute && <Header />}
