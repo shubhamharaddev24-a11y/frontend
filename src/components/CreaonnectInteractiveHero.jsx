@@ -249,7 +249,7 @@ const CreaonnectInteractiveHero = () => {
                   className="relative w-full h-full"
                 >
                   <img
-                    src="/images/wedding-varmala-moment.png"
+                    src="/images/wedding-varmala-moment.jpg"
                     alt="The Royal Marathi Wedding Varmala"
                     className={`w-full h-full object-cover object-[center_22%] transition-all duration-500 ${
                       lutGrade === "golden"

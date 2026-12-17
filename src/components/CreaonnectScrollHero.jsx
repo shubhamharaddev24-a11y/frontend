@@ -184,7 +184,7 @@ const CreaonnectScrollHero = () => {
             {/* Display Canvas with Flexbox constraint */}
             <div className="flex-1 min-h-0 relative rounded-xl overflow-hidden bg-black mt-2.5 border border-white/5">
               <img
-                src="/images/wedding-varmala-moment.png"
+                src="/images/wedding-varmala-moment.jpg"
                 alt="The Royal Marathi Wedding Varmala"
                 className={`w-full h-full object-cover object-[center_20%] transition-all duration-500 ${
                   lutFilter === "golden"

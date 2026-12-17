@@ -229,6 +229,9 @@ const Services = () => {
         <Motion.img
           src="/images/service-hero-studio.jpg"
           alt="CREAONNECT cinema camera rig with studio softbox and walnut color-grading workstation framing dark center space"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           initial={reduceMotion ? false : { scale: 1.07, opacity: 0.55 }}
           animate={{ scale: 1, opacity: 0.92 }}
           transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}

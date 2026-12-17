@@ -47,7 +47,7 @@ const SLIDES = [
     badge: "Media & Cinema Studio",
     title: "4K Cinematic Wedding Films & Commercial Media",
     date: "Post-Production • DaVinci Luxe Grade",
-    image: "/images/wedding-varmala-moment.png",
+    image: "/images/wedding-varmala-moment.jpg",
     accentColor: "#A67C6B", // Terracotta
     bgGradient: "from-[#4A2F25]/40 via-[#14100E] to-black",
     tagline: "Filmed on Sony FX3 cinema cameras with heirloom grade color.",
