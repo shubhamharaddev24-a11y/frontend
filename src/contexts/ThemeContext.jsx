@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
@@ -38,32 +39,34 @@ export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     try {
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark' || savedTheme === 'light') {
+      const isExplicit = localStorage.getItem('theme_explicit') === '1';
+      if (isExplicit && (savedTheme === 'dark' || savedTheme === 'light')) {
         applyThemeToDOM(savedTheme);
         return savedTheme;
       }
     } catch {
       // ignore
     }
-    applyThemeToDOM('light');
-    return 'light';
+    applyThemeToDOM('dark');
+    return 'dark';
   });
 
   const isDark = theme === 'dark';
 
   useEffect(() => {
     applyThemeToDOM(theme);
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // ignore
-    }
   }, [theme]);
 
   const toggleTheme = () => {
     setTheme((prevTheme) => {
       const nextTheme = prevTheme === 'dark' ? 'light' : 'dark';
       applyThemeToDOM(nextTheme);
+      try {
+        localStorage.setItem('theme', nextTheme);
+        localStorage.setItem('theme_explicit', '1');
+      } catch {
+        // ignore
+      }
       return nextTheme;
     });
   };
