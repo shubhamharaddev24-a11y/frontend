@@ -142,6 +142,8 @@ const Home = () => {
               <img
                 src="/images/prewedding-palace-arch.jpg"
                 alt="Cinematic pre-wedding shoot under royal palace archways"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-[center_15%] brightness-95 hover:scale-105 transition-transform duration-700"
               />
             </div>
@@ -179,7 +181,7 @@ const Home = () => {
               title: "Groom and bride standing together at twilight stone steps"
             },
             {
-              imageUrl: "/images/wedding-marathi-couple.png",
+              imageUrl: "/images/wedding-marathi-couple.jpg",
               objectPosition: "center 18%",
               title: "Intimate Marathi bridal portrait in golden-hour light"
             },
@@ -205,6 +207,8 @@ const Home = () => {
                   <img
                     src={formatImageUrl(item.imageUrl || item.url)}
                     alt={item.title || item.alt || "Feature Portrait"}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     style={{ objectPosition: item.objectPosition || item.pos || "center 20%" }}
                   />
@@ -218,8 +222,10 @@ const Home = () => {
       {/* 4. Full-Width B&W Banner with Centered Quote Overlay (Matching Viya Films screenshot) */}
       <section className="w-full relative h-screen min-h-[600px] overflow-hidden bg-black flex items-end justify-center">
         <img
-          src="/images/bw-couple-sunburst-banner.png"
+          src="/images/bw-couple-sunburst-banner.jpg"
           alt="Cinematic B&W sunburst couple pre-wedding portrait banner"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-[center_30%] brightness-100"
         />
         {/* Soft luxury dark gradient overlay */}

@@ -18,7 +18,7 @@ const cardVisuals = [
     heading: "Help Local Customers Find You First",
   },
   {
-    image: "/images/wedding-varmala-moment.png",
+    image: "/images/wedding-varmala-moment.jpg",
     badge: "Wedding Photography & Films",
     heading: "Preserving Every Treasured Celebration",
   },
@@ -162,6 +162,8 @@ const GSAPStackedCards = ({ services = [], onSelectService }) => {
                   <img
                     src={visual.image}
                     alt={service.name}
+                    loading="lazy"
+                    decoding="async"
                     className="stacked-card-visual-bg"
                   />
                   <div className="stacked-card-visual-overlay">

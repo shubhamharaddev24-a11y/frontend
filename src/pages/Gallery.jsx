@@ -14,14 +14,14 @@ const categories = [
 const DEFAULT_IMAGES = [
   {
     category: "wedding",
-    imageUrl: "/images/wedding-varmala-moment.png",
+    imageUrl: "/images/wedding-varmala-moment.jpg",
     title: "Traditional Marathi Varmala & sacred wedding celebration.",
     aspectRatio: "4/5",
     objectPosition: "center 20%",
   },
   {
     category: "wedding",
-    imageUrl: "/images/wedding-marathi-couple.png",
+    imageUrl: "/images/wedding-marathi-couple.jpg",
     title: "Intimate golden-hour bridal & couple portrait.",
     aspectRatio: "4/5",
     objectPosition: "center 18%",

@@ -24,8 +24,7 @@ const SLIDES = [
     image: "/images/hero-wedding-cinematic.jpg",
     objectPosition: "center 18%",
     floatingBadge: "4K Wedding Films & Drone Coverage",
-    statBadge: { value: "100%", label: "Quality Supervised" },
-    secondaryImage: "/images/wedding-marathi-tika.png"
+    statBadge: { value: "100%", label: "Quality Supervised" }
   },
   {
     id: "marketplace",
@@ -87,19 +86,18 @@ const CreaonnectNvidiaHero = () => {
 
   const SLIDE_DURATION = 6000;
 
-  // Preload slide visuals on mount
+  // Preload only the upcoming slide after an idle delay so Slide 1 paints immediately
   useEffect(() => {
-    SLIDES.forEach((slide) => {
-      if (slide.image) {
-        const img = new Image();
-        img.src = slide.image;
-      }
-      if (slide.secondaryImage) {
-        const img = new Image();
-        img.src = slide.secondaryImage;
-      }
-    });
-  }, []);
+    const nextIdx = (currentIdx + 1) % SLIDES.length;
+    const nextSlide = SLIDES[nextIdx];
+    if (!nextSlide?.image) return;
+    const preloadTimer = setTimeout(() => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = nextSlide.image;
+    }, 1200);
+    return () => clearTimeout(preloadTimer);
+  }, [currentIdx]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -211,6 +209,9 @@ const CreaonnectNvidiaHero = () => {
                     <img
                       src={activeSlide.image}
                       alt={activeSlide.headline}
+                      loading="eager"
+                      fetchPriority={currentIdx === 0 ? "high" : "auto"}
+                      decoding="async"
                       className="w-full h-full object-cover sm:object-contain lg:object-cover object-bottom sm:object-center transition-all duration-700 pointer-events-none select-none"
                       style={{ objectPosition: activeSlide.objectPosition || "center 15%" }}
                     />

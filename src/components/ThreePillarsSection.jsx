@@ -286,6 +286,7 @@ const ThreePillarsSection = () => {
                     <img
                       src={pillar.mediaImage}
                       alt={pillar.name}
+                      loading="lazy"
                       decoding="async"
                       className="pillar-media-img"
                       style={{ objectPosition: pillar.objectPosition || "center center" }}
@@ -314,6 +315,7 @@ const ThreePillarsSection = () => {
               <img
                 src={pillar.mediaImage}
                 alt={pillar.name}
+                loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
                 style={{ objectPosition: pillar.objectPosition || "center center" }}
