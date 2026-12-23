@@ -31,7 +31,7 @@ const SLIDES = [
     category: "For Photographers & Creators",
     headline: "Find Verified Shoots & Get Paid on Time",
     description:
-      "Join the CREAONNECT Creator Network to see real wedding and event shoot orders near you. Send your own price quote, complete the shoot, and receive guaranteed payment.",
+      "Join the CREAGIG Creator Network to see real wedding and event shoot orders near you. Send your own price quote, complete the shoot, and receive guaranteed payment.",
     ctaText: "View Open Shoots",
     ctaLink: "/dashboard",
     secondaryText: "Join as Creator",

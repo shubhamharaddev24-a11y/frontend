@@ -134,7 +134,7 @@ const DIVISIONS = [
       "Walk-in support opposite Saralgaon Police Chowki"
     ],
     ctaText: "Enquire Studio Desk",
-    ctaLink: "https://wa.me/918830331309?text=Hi%20CREAONNECT%20Cyber%20Desk%2C%20I%20need%20assistance.",
+    ctaLink: "https://wa.me/918830331309?text=Hi%20CREAGIG%20Cyber%20Desk%2C%20I%20need%20assistance.",
     isExternal: true
   },
   {
@@ -147,7 +147,7 @@ const DIVISIONS = [
       "Real shoot opportunities for skilled photographers, videographers & drone operators—send your price quote and get guaranteed payout.",
     tagline: "Studio-Verified Shoot Jobs & Guaranteed Payouts",
     description:
-      "Every booking is reviewed by CREAONNECT first. Approved creators view real requirements, quote their own price, keep client privacy safe, and get paid reliably on completion.",
+      "Every booking is reviewed by CREAGIG first. Approved creators view real requirements, quote their own price, keep client privacy safe, and get paid reliably on completion.",
     image: "/images/hero-creator-camera.jpg",
     objectPosition: "center center",
     imageAlt: "Matte black cinema camera and prime lenses resting on dark slate surface",
@@ -223,12 +223,12 @@ const Services = () => {
   return (
     <div className="pt-[88px] sm:pt-[92px] min-h-screen bg-white dark:bg-[#0E0D0D] text-[#09090B] dark:text-[#F2EDE4] transition-colors duration-300">
       {/* =================================================================== */}
-      {/* 1. ATMOSPHERIC CREAONNECT STUDIO HERO                               */}
+      {/* 1. ATMOSPHERIC CREAGIG STUDIO HERO                               */}
       {/* =================================================================== */}
       <section className="relative min-h-[340px] sm:min-h-[410px] lg:min-h-[450px] flex items-center justify-center overflow-hidden bg-[#0E0D0D]">
         <Motion.img
           src="/images/service-hero-studio.jpg"
-          alt="CREAONNECT cinema camera rig with studio softbox and walnut color-grading workstation framing dark center space"
+          alt="CREAGIG cinema camera rig with studio softbox and walnut color-grading workstation framing dark center space"
           loading="eager"
           fetchPriority="high"
           decoding="async"
@@ -266,7 +266,7 @@ const Services = () => {
             transition={{ duration: 0.45, delay: 0.08 }}
             className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-[#A3E635] font-semibold"
           >
-            CREAONNECT • STUDIO COMMISSIONS
+            CREAGIG • STUDIO COMMISSIONS
           </Motion.p>
           <Motion.h1
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
@@ -530,7 +530,7 @@ const Services = () => {
               <div className="px-6 py-4 border-t border-[#E5E7EB] dark:border-white/10 bg-[#FAFAFA] dark:bg-[#111010] flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2">
                   <a
-                    href={`https://wa.me/918830331309?text=Hi%20CREAONNECT%2C%20I%20would%20like%20to%20enquire%20about%20${encodeURIComponent(
+                    href={`https://wa.me/918830331309?text=Hi%20CREAGIG%2C%20I%20would%20like%20to%20enquire%20about%20${encodeURIComponent(
                       selectedDivision.title
                     )}.`}
                     target="_blank"

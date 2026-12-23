@@ -90,7 +90,7 @@ const MarketplaceNetworkSection = () => {
         </div>
 
         {/* =================================================================== */}
-        {/* DYNAMIC CONNECTION ARCHITECTURE: CLIENT → CREAONNECT → TALENT       */}
+        {/* DYNAMIC CONNECTION ARCHITECTURE: CLIENT → CREAGIG → TALENT       */}
         {/* =================================================================== */}
         <div className="flex flex-col items-center space-y-4">
           
@@ -123,7 +123,7 @@ const MarketplaceNetworkSection = () => {
             <ArrowDown size={14} className="text-[#A67C6B] -mt-1" />
           </div>
 
-          {/* NODE 2: CREAONNECT CORE HUB */}
+          {/* NODE 2: CREAGIG CORE HUB */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -136,7 +136,7 @@ const MarketplaceNetworkSection = () => {
                 <Layers size={16} />
               </div>
               <h3 className="font-sans font-black text-xl text-white tracking-wide">
-                CREAONNECT
+                CREAGIG
               </h3>
             </div>
             <p className="text-xs text-[#B8ABA0]">

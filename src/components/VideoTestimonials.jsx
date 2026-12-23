@@ -13,7 +13,7 @@ const TESTIMONIALS = [
     serviceType: "4K Wedding Cinema & Stills",
     deliverables: "Full Wedding Film + Drone Reel + Heirloom Album",
     quote:
-      "CREAONNECT captured our traditional rituals and candid family emotions seamlessly. Every frame still brings back exact memories of our mandap evening.",
+      "CREAGIG captured our traditional rituals and candid family emotions seamlessly. Every frame still brings back exact memories of our mandap evening.",
     rating: 5,
     location: "Murbad, Maharashtra"
   },
@@ -52,7 +52,7 @@ const TESTIMONIALS = [
     serviceType: "Business Website & Google Maps Setup",
     deliverables: "Mobile Business Website + Google Map Pin + Call Tracking",
     quote:
-      "CREAONNECT modernized our digital presence with a fast website and Google local SEO overhaul. Our direct phone leads doubled within eight weeks.",
+      "CREAGIG modernized our digital presence with a fast website and Google local SEO overhaul. Our direct phone leads doubled within eight weeks.",
     rating: 5,
     location: "Badlapur, Thane"
   },

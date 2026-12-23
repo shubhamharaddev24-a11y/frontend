@@ -305,7 +305,7 @@ const CreaonnectUniqueHero = () => {
                     <span className="w-3 h-3 rounded-full bg-[#FFBD2E] shadow-sm" />
                     <span className="w-3 h-3 rounded-full bg-[#27C93F] shadow-sm" />
                     <span className="ml-2 text-[11px] font-mono text-[#8C8278] dark:text-[#B8ABA0]">
-                      creaonnect.{activeSlide.id}
+                      creagig.{activeSlide.id}
                     </span>
                   </div>
 
@@ -344,7 +344,7 @@ const CreaonnectUniqueHero = () => {
 
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 text-xs font-mono text-[#55504A] dark:text-[#B8ABA0]">
                       <Clock size={12} />
-                      CREAONNECT Studio
+                      CREAGIG Studio
                     </span>
                   </div>
                 </div>

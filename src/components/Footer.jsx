@@ -22,7 +22,7 @@ const Footer = () => {
           <div className="space-y-4 md:col-span-5">
             <Logo />
             <p className="text-xs sm:text-sm text-[#374151] dark:text-[#A39E98] leading-relaxed max-w-sm font-light">
-              CREAONNECT brings together 25+ years of photography, framing, and printing experience with custom business websites, Google promotion, and verified local creator shoots.
+              CREAGIG brings together 25+ years of photography, framing, and printing experience with custom business websites, Google promotion, and verified local creator shoots.
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#76B900]/30 bg-[#76B900]/10 text-[10.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#76B900]" />
@@ -46,7 +46,7 @@ const Footer = () => {
                 Work Portfolio
               </Link>
               <Link to="/about" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
-                About CREAONNECT
+                About CREAGIG
               </Link>
               <Link to="/contact" className="hover:text-[#09090B] dark:hover:text-white transition-colors !no-underline">
                 Contact Desk
@@ -102,7 +102,7 @@ const Footer = () => {
                   <span>+91 88303 31309</span>
                 </a>
                 <a
-                  href="https://wa.me/918830331309?text=Hi%20CREAONNECT%20Studio%2C%20I%20would%20like%20to%20enquire."
+                  href="https://wa.me/918830331309?text=Hi%20CREAGIG%20Studio%2C%20I%20would%20like%20to%20enquire."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#5E9400] dark:text-[#8CE000] hover:underline !no-underline"
@@ -116,7 +116,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E5E7EB] dark:border-white/[0.08] pt-6 text-xs text-[#374151] dark:text-[#A39E98] sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} CREAONNECT. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} CREAGIG. All rights reserved.</p>
           <p className="font-mono uppercase tracking-[0.22em] text-[#09090B] dark:text-neutral-300 text-[10.5px] font-semibold">
             Create &bull; Innovate &bull; Connect
           </p>

@@ -61,7 +61,7 @@ const TIMELINE_MILESTONES = [
   },
   {
     era: "Today",
-    title: "CREAONNECT Connected Studio",
+    title: "CREAGIG Connected Studio",
     detail: "Uniting two local studios with photography bookings, custom business websites, Google promotion, and verified local creators."
   }
 ];
@@ -142,7 +142,7 @@ const About = () => {
             transition={{ duration: 0.45, delay: 0.05 }}
             className="text-[11px] font-mono font-semibold uppercase tracking-[0.26em] text-[#5E9400] dark:text-[#8CE000]"
           >
-            ABOUT CREAONNECT
+            ABOUT CREAGIG
           </Motion.p>
 
           <Motion.h1
@@ -206,7 +206,7 @@ const About = () => {
                   What started in Murbad as our family&rsquo;s trusted photography counter and digital print shop grew organically alongside the people we served. Families returned for milestones; local shops needed hoardings, invitations, digital menus, websites, and online reach.
                 </p>
                 <p className="text-sm text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
-                  <strong>CREAONNECT</strong> brings all of those disciplines into a single managed platform: in-house craftsmanship backed by curated specialists, clear studio pricing, and end-to-end accountability.
+                  <strong>CREAGIG</strong> brings all of those disciplines into a single managed platform: in-house craftsmanship backed by curated specialists, clear studio pricing, and end-to-end accountability.
                 </p>
               </Motion.div>
 
@@ -362,7 +362,7 @@ const About = () => {
               title="Thank You"
               subtitle="It's so nice that you took the time to read our story."
               body="Wishing you a fantastic day ahead!"
-              signature="CREAONNECT"
+              signature="CREAGIG"
               useLogoSeal={true}
             />
 

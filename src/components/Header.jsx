@@ -18,7 +18,7 @@ const navItems = [
 const TickerItemOne = () => (
   <div className="inline-flex items-center text-xs sm:text-[12.5px] font-normal text-black tracking-normal shrink-0 px-10 sm:px-14">
     <span className="mr-2 text-xs leading-none select-none">✦</span>
-    <span className="text-black">CREAONNECT Managed Studio is live — </span>
+    <span className="text-black">CREAGIG Managed Studio is live — </span>
     <NavLink
       to="/dashboard"
       className="mx-1 underline underline-offset-2 decoration-black/50 hover:decoration-black hover:opacity-80 transition-all font-medium !text-black"
@@ -122,7 +122,7 @@ const Header = () => {
           <NavLink
             to="/"
             className="flex shrink-0 items-center gap-2 outline-none"
-            aria-label="CREAONNECT — Home"
+            aria-label="CREAGIG — Home"
           >
             <Logo />
           </NavLink>
@@ -287,7 +287,7 @@ const Header = () => {
                   <span>Call Now</span>
                 </a>
                 <a
-                  href="https://wa.me/918830331309?text=Hi%20CREAONNECT%2C%20I%20want%20to%20enquire%20about%20your%20services%20(Photography%2C%20Web%20Development%20or%20Marketing)."
+                  href="https://wa.me/918830331309?text=Hi%20CREAGIG%2C%20I%20want%20to%20enquire%20about%20your%20services%20(Photography%2C%20Web%20Development%20or%20Marketing)."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 rounded-xl border border-brandBorder bg-brandSurfaceSoft/60 py-2.5 text-xs font-bold text-brandTextPrimary hover:text-[#25D366] hover:border-[#25D366]/40 active:scale-95 transition-all !no-underline"

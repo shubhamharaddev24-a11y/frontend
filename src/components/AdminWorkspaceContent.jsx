@@ -1281,7 +1281,7 @@ const AdminWorkspaceContent = ({
                     required
                     value={newStaff.email}
                     onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
-                    placeholder="staff@creaonnect.com"
+                    placeholder="staff@creagig.com"
                     className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#2D2825] bg-[#F8FAFC] dark:bg-[#1A1614] px-3 py-2 text-xs text-black dark:text-white outline-none focus:border-[#76B900]"
                   />
                 </div>
@@ -1412,7 +1412,7 @@ const AdminWorkspaceContent = ({
             </div>
 
             <div className="p-5 rounded-2xl bg-[#76B900]/10 border border-[#76B900]/30">
-              <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAONNECT Revenue (10%)</span>
+              <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAGIG Revenue (10%)</span>
               <p className="text-2xl font-black text-[#76B900] mt-1">₹{platformFee.toLocaleString()}</p>
               <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">Platform profit earned</p>
             </div>
@@ -1576,7 +1576,7 @@ const AdminWorkspaceContent = ({
                 <span>Payments, Escrow & Creator Settlements</span>
               </h2>
               <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
-                Verify customer advance/balance payments, track CREAONNECT retained margin, and settle creator payouts after order completion.
+                Verify customer advance/balance payments, track CREAGIG retained margin, and settle creator payouts after order completion.
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#76B900] bg-[#76B900]/10 border border-[#76B900]/25 px-3 py-1.5 rounded-xl">
@@ -1642,7 +1642,7 @@ const AdminWorkspaceContent = ({
                   </div>
 
                   <div className="p-5 rounded-2xl bg-[#76B900]/10 border border-[#76B900]/30">
-                    <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAONNECT Net Margin</span>
+                    <span className="text-[10px] font-bold uppercase text-[#76B900]">CREAGIG Net Margin</span>
                     <p className="text-2xl font-black text-[#76B900] mt-1">₹{totalNetMargin.toLocaleString()}</p>
                     <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8] mt-0.5">Retained studio profit</p>
                   </div>
@@ -2259,7 +2259,7 @@ const AdminWorkspaceContent = ({
                             <span className="font-bold text-black dark:text-white">₹{payout.toLocaleString()}</span>
                           </div>
                           <div className="flex justify-between items-center pt-2 border-t border-[#76B900]/20 font-black">
-                            <span className="text-black dark:text-white">CREAONNECT Retained Margin ({marginPct}%):</span>
+                            <span className="text-black dark:text-white">CREAGIG Retained Margin ({marginPct}%):</span>
                             <span className="text-base text-[#76B900]">₹{platformMargin.toLocaleString()}</span>
                           </div>
                         </div>
