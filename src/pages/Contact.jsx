@@ -93,7 +93,7 @@ const Contact = () => {
         subject: "General Question",
         message: ""
       });
-      toast.success("Message sent to CREAONNECT Studio Desk.");
+      toast.success("Message sent to CREAGIG Studio Desk.");
     } catch (err) {
       const errMsg =
         err.response?.data?.message ||
@@ -106,11 +106,11 @@ const Contact = () => {
   };
 
   const whatsappDirectUrl =
-    "https://wa.me/918830331309?text=Hi%20CREAONNECT%20Studio%2C%20I%20would%20like%20to%20get%20in%20touch.";
+    "https://wa.me/918830331309?text=Hi%20CREAGIG%20Studio%2C%20I%20would%20like%20to%20get%20in%20touch.";
 
   const whatsappSuccessUrl = submittedData
     ? `https://wa.me/918830331309?text=${encodeURIComponent(
-        `Hi CREAONNECT Studio,\nName: ${submittedData.name}\nMobile: ${submittedData.phone}\nTopic: ${submittedData.subject}\nMessage: ${submittedData.message}`
+        `Hi CREAGIG Studio,\nName: ${submittedData.name}\nMobile: ${submittedData.phone}\nTopic: ${submittedData.subject}\nMessage: ${submittedData.message}`
       )}`
     : whatsappDirectUrl;
 
@@ -125,7 +125,7 @@ const Contact = () => {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900]">
-            CONTACT CREAONNECT
+            CONTACT CREAGIG
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-brandTextPrimary font-normal leading-tight">
             Get in Touch With Our Studio Team
@@ -250,7 +250,7 @@ const Contact = () => {
                   title="Thank You!"
                   subtitle={`Hi ${submittedData.name}, we received your message (${submittedData.subject}).`}
                   body={`Contact: ${submittedData.phone}`}
-                  signature="CREAONNECT"
+                  signature="CREAGIG"
                   useLogoSeal={true}
                 />
 
@@ -399,7 +399,7 @@ const Contact = () => {
         {/* Studio Location Map */}
         <div className="overflow-hidden border border-brandBorder bg-brandSurface rounded-2xl shadow-sm">
           <iframe
-            title="CREAONNECT Studio Map"
+            title="CREAGIG Studio Map"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d231.69221193805333!2d73.49234646000684!3d19.28593803191094!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdd6354ef9e4943%3A0xcf202aae594562d2!2sShubham%20photos%20studio%20%26%20printing%20press!5e1!3m2!1sen!2sin!4v1771245383413!5m2!1sen!2sin"
             className="h-64 w-full border-0 md:h-80"
             loading="lazy"

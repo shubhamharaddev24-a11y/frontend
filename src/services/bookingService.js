@@ -49,7 +49,7 @@ export const bookingService = {
     return response.data;
   },
 
-  // === CREAONNECT GIG MARKETPLACE & QUOTATIONS METHODS ===
+  // === CREAGIG GIG MARKETPLACE & QUOTATIONS METHODS ===
   getAvailableOrders: async (params = {}) => {
     const response = await api.get('/bookings/marketplace/available', { params });
     return response.data;

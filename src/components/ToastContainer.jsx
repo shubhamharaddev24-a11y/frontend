@@ -65,7 +65,7 @@ const ToastContainer = () => {
 
                 <div className="flex-1 min-w-0">
                   <p className="text-[11px] font-black uppercase tracking-wider text-[#76B900]">
-                    {t.title || (isError ? "Validation Notice" : "CREAONNECT")}
+                    {t.title || (isError ? "Validation Notice" : "CREAGIG")}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-neutral-100 leading-snug break-words">
                     {t.message}

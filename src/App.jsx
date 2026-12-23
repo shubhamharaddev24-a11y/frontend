@@ -26,12 +26,12 @@ const PageLoader = () => (
   <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-brandBg">
     <img
       src="/logo-emblem.png"
-      alt="CREAONNECT"
+      alt="CREAGIG"
       className="h-9 w-auto animate-pulse object-contain dark:hidden"
     />
     <img
       src="/logo-emblem-dark.png"
-      alt="CREAONNECT"
+      alt="CREAGIG"
       className="hidden h-9 w-auto animate-pulse object-contain dark:block"
     />
   </div>
@@ -81,16 +81,16 @@ const AppContent = () => {
   }, [location.pathname]);
 
   const getSEOConfig = (pathname) => {
-    const baseUrl = "https://creaonnect.com";
+    const baseUrl = "https://creagig.com";
 
     switch (pathname) {
       case "/":
         return {
-          title: "CREAONNECT | Wedding Photography, Printing & Business Websites in Murbad",
+          title: "CREAGIG | Book Photography, Print, Design & Web Services",
           breadcrumbName: "Home",
-          description: "Book wedding photography, 4K pre-wedding films, invitation & flex banner printing, business websites & Google Maps growth in Saralgaon, Murbad & Thane. Backed by Shubham Photos Studio & Vighnahartha Photo Studio.",
+          description: "Book wedding photography, 4K films, graphic design, printing, interior design & business websites on CREAGIG — backed by Shubham Photos Studio & Vighnahartha Photo Studio in Murbad.",
           canonical: `${baseUrl}/`,
-          keywords: "CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, invitation printing Murbad, flex banner Saralgaon, business website Kalyan, Google Maps promotion Murbad",
+          keywords: "CREAGIG, CreaGig, online service booking marketplace, creator platform, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, graphic design, invitation printing Murbad, flex banner Saralgaon, interior design Murbad, business website Kalyan, Google Maps promotion Murbad, Shubham Photos Studio, Vighnahartha Photo Studio",
           type: "website",
           extraJsonLd: {
             "@type": "FAQPage",
@@ -98,23 +98,23 @@ const AppContent = () => {
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "What services does CREAONNECT provide in Murbad, Saralgaon & Thane?",
+                "name": "What is CREAGIG and what services can I book?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "CREAONNECT handles wedding photography, 4K pre-wedding and event films, invitation card & flex banner printing, custom business websites, Google Maps business setup, and walk-in studio photo services backed by Shubham Photos Studio and Vighnahartha Photo Studio in Saralgaon, Murbad."
+                  "text": "CREAGIG (creagig.com) is an online service booking marketplace, creator platform, and managed creative studio. Customers can discover and book wedding photography, 4K pre-wedding and event films, reel production, graphic design, invitation card and flex banner printing, interior design, business websites, Google Maps setup, and walk-in studio photo services across Saralgaon, Murbad, Thane, and Mumbai."
                 }
               },
               {
                 "@type": "Question",
-                "name": "How does CREAONNECT book shoots and manage quality?",
+                "name": "How does CREAGIG book services and manage quality?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Customers submit a service booking on CREAONNECT. Every booking is personally reviewed, priced transparently, and fulfilled either by our own Saralgaon studio team or through carefully selected creators."
+                  "text": "Customers submit a service booking online on CREAGIG. Every request is reviewed with transparent pricing and fulfilled either by our own Saralgaon studio team or by verified creators and local service providers."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Where are CREAONNECT's physical studios located?",
+                "name": "Where are CREAGIG's physical studios located?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Our family partner studios — Shubham Photos Studio and Vighnahartha Photo Studio — are located at Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon, Murbad, Maharashtra 421401."
@@ -122,10 +122,10 @@ const AppContent = () => {
               },
               {
                 "@type": "Question",
-                "name": "Can photographers and creatives join CREAONNECT?",
+                "name": "Can photographers, designers and local service providers join CREAGIG?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. Photographers, videographers, editors, and designers can register as creators. Once approved by CREAONNECT, they receive launched shoot opportunities and verified payouts."
+                  "text": "Yes. Photographers, videographers, editors, graphic designers, interior designers, web developers, and local professionals can register on CREAGIG to showcase their work, receive customer enquiries and gig opportunities, and earn through verified payouts."
                 }
               }
             ]
@@ -134,21 +134,21 @@ const AppContent = () => {
 
       case "/about":
         return {
-          title: "About CREAONNECT — 25+ Years of Studio Craft in Saralgaon & Murbad",
+          title: "About CREAGIG — 25+ Years of Studio Craft & Marketplace Vision",
           breadcrumbName: "About Us",
-          description: "Discover the 25+ year family heritage behind CREAONNECT, Shubham Photos Studio & Vighnahartha Photo Studio — combining photography, print craft & modern websites.",
+          description: "Meet the family heritage behind CREAGIG, Shubham Photos Studio & Vighnahartha Photo Studio — evolving 25+ years of photography, print & design into an online service marketplace.",
           canonical: `${baseUrl}/about`,
-          keywords: "About CREAONNECT, Shubham Photos Studio Saralgaon, Vighnahartha Photo Studio Murbad, photography heritage Thane, creative studio Murbad",
+          keywords: "About CREAGIG, CreaGig story, Shubham Photos Studio Saralgaon, Vighnahartha Photo Studio Murbad, creative marketplace Maharashtra, creative studio Murbad",
           type: "website"
         };
 
       case "/services":
         return {
-          title: "Wedding Photography, Printing, Business Websites & Google Maps Services",
+          title: "Services — Photography, Films, Design, Print, Interiors & Websites",
           breadcrumbName: "Services",
-          description: "Explore CREAONNECT services: wedding films & pre-weddings, invitation printing & flex banners, business websites, Google Maps ranking, walk-in studio prints & creator commissions across Murbad, Thane & Mumbai.",
+          description: "Explore CREAGIG services: wedding photography & 4K films, reels, graphic design, invitation & flex banner printing, interior design, business websites & Google Maps ranking across Murbad, Thane & Mumbai.",
           canonical: `${baseUrl}/services`,
-          keywords: "wedding photography Murbad, pre-wedding shoot Thane, invitation card printing Saralgaon, flex banner printing Murbad, business website development Thane, Google Maps ranking Murbad",
+          keywords: "CREAGIG services, online service booking Murbad, wedding photography Murbad, pre-wedding shoot Thane, graphic design Saralgaon, invitation card printing, flex banner printing Murbad, interior design Murbad, business website development Thane, Google Maps ranking Murbad",
           type: "website"
         };
 
@@ -156,14 +156,14 @@ const AppContent = () => {
         return {
           title: "Portfolio & Wedding Photography Gallery",
           breadcrumbName: "Portfolio",
-          description: "Browse real wedding photographs, pre-wedding shoots, 4K film frames, flex designs and digital branding showcases by CREAONNECT in Saralgaon, Murbad & Thane.",
+          description: "Browse real wedding photographs, pre-wedding shoots, 4K film frames, graphic design, flex banners and digital branding work by CREAGIG in Saralgaon, Murbad & Thane.",
           canonical: `${baseUrl}/gallery`,
-          keywords: "wedding photo gallery Murbad, pre-wedding photography portfolio Thane, candid wedding photographer Saralgaon, flex banner samples, CREAONNECT portfolio",
+          keywords: "CREAGIG portfolio, CreaGig gallery, wedding photo gallery Murbad, pre-wedding photography portfolio Thane, candid wedding photographer Saralgaon, flex banner samples",
           type: "website",
           extraJsonLd: {
             "@type": "CollectionPage",
             "@id": `${baseUrl}/gallery#collection`,
-            "name": "CREAONNECT Wedding Photography & Creative Portfolio",
+            "name": "CREAGIG Creative Portfolio & Photography Gallery",
             "url": `${baseUrl}/gallery`
           }
         };
@@ -174,14 +174,14 @@ const AppContent = () => {
           breadcrumbName: "Contact",
           description: "Visit Shubham Photos Studio & Vighnahartha Photo Studio opposite Saralgaon Police Chowki, Murbad (421401), or call/WhatsApp +91 88303 31309 daily 9 AM to 8 PM.",
           canonical: `${baseUrl}/contact`,
-          keywords: "contact CREAONNECT Murbad, Shubham Photos Studio phone number, Vighnahartha Photo Studio Saralgaon address, photo studio near Saralgaon bus stand, photographer Murbad contact",
+          keywords: "contact CREAGIG Murbad, Shubham Photos Studio phone number, Vighnahartha Photo Studio Saralgaon address, photo studio near Saralgaon bus stand, photographer Murbad contact",
           type: "website"
         };
 
       case "/login":
         return {
           title: "Sign In",
-          description: "Sign in to your CREAONNECT customer, creator, or admin portal.",
+          description: "Sign in to your CREAGIG customer, creator, or admin portal.",
           canonical: `${baseUrl}/login`,
           noIndex: true,
           type: "website"
@@ -191,8 +191,8 @@ const AppContent = () => {
       case "/dashboard":
       case "/gigs":
         return {
-          title: "CREAONNECT Portal",
-          description: "Manage bookings, studio orders, and verified creator opportunities on CREAONNECT.",
+          title: "CREAGIG Portal",
+          description: "Manage service bookings, studio orders, and verified creator opportunities on CREAGIG.",
           canonical: `${baseUrl}${pathname}`,
           noIndex: true,
           type: "website"
@@ -200,10 +200,10 @@ const AppContent = () => {
 
       default:
         return {
-          title: "CREAONNECT | Wedding Photography, Film, Print & Websites in Murbad",
-          description: "Wedding photography, invitation printing, flex banners, custom business websites & Google Maps growth across Saralgaon, Murbad & Thane.",
+          title: "CREAGIG | Book Photography, Print, Design & Web Services",
+          description: "Online service booking marketplace & creative studio for photography, wedding films, graphic design, printing, interior design, websites & Google Maps growth across Murbad & Thane.",
           canonical: `${baseUrl}/`,
-          keywords: "CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, photography studio Murbad, business websites Thane",
+          keywords: "CREAGIG, CreaGig, Shubham Photos Studio, Vighnahartha Photo Studio, service marketplace Murbad, photography studio Murbad, business websites Thane",
           type: "website"
         };
     }

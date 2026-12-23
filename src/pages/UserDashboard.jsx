@@ -1049,7 +1049,7 @@ const UserDashboard = () => {
         customerPhone: user?.phone || "+91 99999 99999"
       });
 
-      setSuccessMsg("Booking request submitted successfully! Creaonnect studio admin will review details and coordinate professional execution shortly.");
+      setSuccessMsg("Booking request submitted successfully! CreaGig studio admin will review details and coordinate professional execution shortly.");
       const resetService = catalogServices.find((s) => s.name.toLowerCase().includes("pre-wedding")) || catalogServices[0] || null;
       setSelectedCatalogService(resetService);
       setPostFormData({
@@ -1356,16 +1356,16 @@ const UserDashboard = () => {
             <Link to="/" className="flex items-center gap-3 !no-underline group">
               <img
                 src="/logo-emblem.png"
-                alt="CREAONNECT"
+                alt="CREAGIG"
                 className="h-9 w-auto object-contain transition-transform group-hover:scale-105 shrink-0 dark:hidden"
               />
               <img
                 src="/logo-emblem-dark.png"
-                alt="CREAONNECT"
+                alt="CREAGIG"
                 className="h-9 w-auto object-contain transition-transform group-hover:scale-105 shrink-0 hidden dark:block"
               />
               <div className="flex flex-col text-left leading-tight">
-                <span className="font-extrabold text-base tracking-tight text-black dark:text-white">CREAONNECT</span>
+                <span className="font-extrabold text-base tracking-tight text-black dark:text-white">CREAGIG</span>
                 <span className="block text-[10px] uppercase tracking-wider text-[#76B900] font-bold">
                   {dashboardMode === "admin" ? "Admin Workspace" : dashboardMode === "creator" ? "Creator Hub" : "Client Portal"}
                 </span>
@@ -2741,7 +2741,7 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-black text-black dark:text-white">Your Shoot Pipeline & Assigned Creators</h2>
-                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Current status of shoots you have posted on CREAONNECT.</p>
+                  <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">Current status of shoots you have posted on CREAGIG.</p>
                 </div>
                 <button
                   type="button"
@@ -2817,7 +2817,7 @@ const UserDashboard = () => {
                                   <span>Call</span>
                                 </a>
                                 <a
-                                  href={`https://wa.me/${photographer.phone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(photographer.name || "there")}%2C%20regarding%20my%20photoshoot%20booking%20on%20CREAONNECT!`}
+                                  href={`https://wa.me/${photographer.phone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(photographer.name || "there")}%2C%20regarding%20my%20photoshoot%20booking%20on%20CREAGIG!`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="h-8 px-2.5 rounded-lg bg-[#25D366] text-white text-[11px] font-bold flex items-center gap-1 !no-underline"
@@ -3281,7 +3281,7 @@ const UserDashboard = () => {
                               <span>Call Client</span>
                             </a>
                             <a
-                              href={`https://wa.me/${clientPhone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(clientName)}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20CREAONNECT!`}
+                              href={`https://wa.me/${clientPhone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(clientName)}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20CREAGIG!`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-bold text-xs hover:bg-[#1EBE5D] !no-underline flex items-center gap-1.5"
@@ -3403,7 +3403,7 @@ const UserDashboard = () => {
                 <Briefcase size={36} className="mx-auto text-[#334155] dark:text-[#94A3B8]" />
                 <h3 className="text-sm font-bold text-black dark:text-white">No posted orders in this tab</h3>
                 <p className="text-xs text-[#1F2937] dark:text-[#94A3B8] max-w-sm mx-auto">
-                  Post your photoshoot gig requirement on CREAONNECT and top creators will claim it.
+                  Post your photoshoot gig requirement on CREAGIG and top creators will claim it.
                 </p>
                 <button
                   type="button"
@@ -3665,7 +3665,7 @@ const UserDashboard = () => {
                                 <span>Call Photographer</span>
                               </a>
                               <a
-                                href={`https://wa.me/${photographer.phone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(photographer.name || "there")}%2C%20regarding%20my%20photoshoot%20booking%20on%20CREAONNECT!`}
+                                href={`https://wa.me/${photographer.phone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(photographer.name || "there")}%2C%20regarding%20my%20photoshoot%20booking%20on%20CREAGIG!`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-bold text-xs hover:bg-[#1EBE5D] !no-underline flex items-center gap-1.5"
@@ -3777,18 +3777,18 @@ const UserDashboard = () => {
 
             {/* Managed Escrow & Payout Flow Banner */}
             <div className="p-6 bg-[#F8FAFC] dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] space-y-4">
-              <h3 className="text-sm font-bold text-black dark:text-white">How CREAONNECT Escrow & Creator Payouts Work</h3>
+              <h3 className="text-sm font-bold text-black dark:text-white">How CREAGIG Escrow & Creator Payouts Work</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
                   <div className="font-extrabold text-[#76B900] mb-1">1. Client Pays Advance to Escrow</div>
                   <p className="text-[#1F2937] dark:text-[#94A3B8]">
-                    Once Admin selects your quotation, the client pays a booking advance into CREAONNECT Escrow to lock your shoot date.
+                    Once Admin selects your quotation, the client pays a booking advance into CREAGIG Escrow to lock your shoot date.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
                   <div className="font-extrabold text-[#76B900] mb-1">2. Shoot Delivered & Balance Paid</div>
                   <p className="text-[#1F2937] dark:text-[#94A3B8]">
-                    After shoot completion, the client clears the remaining balance to CREAONNECT before final deliverables unlock.
+                    After shoot completion, the client clears the remaining balance to CREAGIG before final deliverables unlock.
                   </p>
                 </div>
                 <div className="p-4 bg-white dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626]">
@@ -3800,12 +3800,12 @@ const UserDashboard = () => {
               </div>
             </div>
 
-            {/* Creator Payout Account Setup (Where CREAONNECT sends your payouts) */}
+            {/* Creator Payout Account Setup (Where CREAGIG sends your payouts) */}
             <div className="bg-white dark:bg-[#12100E] rounded-2xl border border-[#E2E8F0] dark:border-[#262626] p-6 shadow-sm space-y-4">
               <div>
                 <h3 className="text-base font-black text-black dark:text-white">Your Payout Account (UPI / Bank)</h3>
                 <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
-                  Save your UPI ID or Bank details so CREAONNECT Admin can settle your payout as soon as an order is marked completed.
+                  Save your UPI ID or Bank details so CREAGIG Admin can settle your payout as soon as an order is marked completed.
                 </p>
               </div>
               <form onSubmit={handleSavePayoutDetails} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -4097,7 +4097,7 @@ const UserDashboard = () => {
                             Book Creative Service
                           </h3>
                           <p className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
-                            Submit your project requirements. Creaonnect Studio will coordinate professional execution.
+                            Submit your project requirements. CreaGig Studio will coordinate professional execution.
                           </p>
                         </div>
                       </div>
@@ -4369,11 +4369,11 @@ const UserDashboard = () => {
                               );
                             })()}
 
-                            {/* Creaonnect Managed Studio Guarantee Card */}
+                            {/* CreaGig Managed Studio Guarantee Card */}
                             <div className="p-3.5 bg-[#76B900]/5 dark:bg-[#76B900]/10 border border-[#76B900]/25 rounded-xl space-y-2 text-xs">
                               <div className="flex items-center gap-2 font-bold text-[#76B900]">
                                 <ShieldCheck size={16} />
-                                <span>Creaonnect Managed Studio Guarantee</span>
+                                <span>CreaGig Managed Studio Guarantee</span>
                               </div>
                               <ul className="space-y-1.5 text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                                 <li className="flex items-start gap-1.5">
@@ -4554,7 +4554,7 @@ const UserDashboard = () => {
                       <span>Call Client</span>
                     </a>
                     <a
-                      href={`https://wa.me/${(claimedOrderDetails.customerPhone || claimedOrderDetails.client?.phone || "").replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(claimedOrderDetails.customerName || "there")}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20CREAONNECT!`}
+                      href={`https://wa.me/${(claimedOrderDetails.customerPhone || claimedOrderDetails.client?.phone || "").replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(claimedOrderDetails.customerName || "there")}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20CREAGIG!`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 h-10 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold flex items-center justify-center gap-1.5 !no-underline"
@@ -4638,7 +4638,7 @@ const UserDashboard = () => {
                         <span className="font-bold text-black dark:text-white">₹{Number(quoteFormData.quotedPrice).toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between text-[#334155] dark:text-[#94A3B8] text-[11px]">
-                        <span>CREAONNECT Facilitation (10%):</span>
+                        <span>CREAGIG Facilitation (10%):</span>
                         <span>-₹{Math.round(Number(quoteFormData.quotedPrice) * 0.10).toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between font-bold border-t border-brandBorder/60 pt-1 text-[#76B900]">
@@ -4792,7 +4792,7 @@ const UserDashboard = () => {
                 <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
                   <div className="flex items-center justify-between font-bold text-black dark:text-white">
                     <span>Option 1: Pay via UPI / QR</span>
-                    <span className="font-mono text-[#76B900]">creaonnect@upi</span>
+                    <span className="font-mono text-[#76B900]">creagig@upi</span>
                   </div>
                   <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
                     Send ₹{Number(paymentForm.amount).toLocaleString()} to our studio UPI ID via GPay / PhonePe / Paytm, then enter your 12-digit UTR below.

@@ -444,7 +444,7 @@ const AdminDashboard = () => {
         <div className="flex flex-col justify-between gap-4 border-b border-brandBorder pb-6 lg:flex-row lg:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brandAccent">
-              CREAONNECT Studios & Digital
+              CREAGIG Studios & Digital
             </p>
             <h1 className="text-2xl font-semibold text-brandTextPrimary sm:text-3xl">
               Admin Workspace
@@ -614,7 +614,7 @@ const AdminDashboard = () => {
                 <div className="p-4 rounded-xl border border-[#76B900]/40 bg-[#76B900]/10">
                   <p className="text-xs font-semibold text-[#76B900] uppercase tracking-wider flex items-center gap-1">
                     <TrendingUp size={13} />
-                    <span>CREAONNECT Revenue (10%)</span>
+                    <span>CREAGIG Revenue (10%)</span>
                   </p>
                   <p className="text-2xl font-black text-[#76B900] mt-1">
                     ₹{(marketplaceStats.financials?.totalPlatformCommission || Math.round(bookings.reduce((acc, b) => acc + (b.totalPrice || b.budget || 0), 0) * 0.10)).toLocaleString()}
@@ -649,7 +649,7 @@ const AdminDashboard = () => {
                     <span>Platform Commission Policy: Transparent 10% Take-Rate</span>
                   </h4>
                   <p className="text-xs text-brandTextMuted max-w-2xl">
-                    CREAONNECT guarantees payment protection. Customers submit service enquiries across Photography, Video & Reels, Design, and Digital Services. Creators submit proposals or instant-claim. Contact details are unlocked upon quote confirmation, ensuring zero disintermediation leakage.
+                    CREAGIG guarantees payment protection. Customers submit service enquiries across Photography, Video & Reels, Design, and Digital Services. Creators submit proposals or instant-claim. Contact details are unlocked upon quote confirmation, ensuring zero disintermediation leakage.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

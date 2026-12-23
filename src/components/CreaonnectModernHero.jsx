@@ -231,7 +231,7 @@ const CreaonnectModernHero = () => {
                 <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                 <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
                 <span className="ml-2 text-[11px] font-mono text-[#8C7A70]">
-                  creaonnect.experience.live
+                  creagig.experience.live
                 </span>
               </div>
 

@@ -1,12 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 
-const SITE_URL = 'https://creaonnect.com';
-const BRAND_NAME = 'CREAONNECT';
-const DEFAULT_TITLE = 'CREAONNECT | Wedding Photography, Film, Print & Websites in Murbad';
+const SITE_URL = 'https://creagig.com';
+const BRAND_NAME = 'CREAGIG';
+const DEFAULT_TITLE = 'CREAGIG | Book Photography, Print, Design & Web Services';
 const DEFAULT_DESCRIPTION =
-  'Book managed wedding photography, 4K pre-wedding films, invitation & flex banner printing, business websites & Google Maps growth in Saralgaon, Murbad & Thane. Backed by Shubham Photos Studio & Vighnahartha Photo Studio.';
+  'Book wedding photography, 4K films, printing, interior design & business websites on CREAGIG — your local service marketplace in Murbad, Thane & Mumbai.';
 const DEFAULT_KEYWORDS =
-  'CREAONNECT, Shubham Photos Studio, Vighnahartha Photo Studio, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, flex banner printing Murbad, wedding invitation printing, business website Kalyan, Google Maps promotion';
+  'CREAGIG, CreaGig, online service booking marketplace, creator platform Maharashtra, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, graphic design, flex banner printing Murbad, wedding invitation printing, interior design Murbad, business website Kalyan, Google Maps promotion, Shubham Photos Studio, Vighnahartha Photo Studio';
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero-wedding-cinematic.jpg`;
 
 const CORE_GRAPH_ENTITIES = [
@@ -14,7 +14,7 @@ const CORE_GRAPH_ENTITIES = [
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: BRAND_NAME,
-    alternateName: ['Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    alternateName: ['CreaGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
     url: SITE_URL,
     logo: {
       '@type': 'ImageObject',
@@ -36,15 +36,15 @@ const CORE_GRAPH_ENTITIES = [
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: BRAND_NAME,
-    description: 'Create • Innovate • Connect — Managed Photography, Cinema, Printing & Digital Studio',
+    description: 'Create • Innovate • Connect — Online Service Booking Marketplace, Creator Platform & Managed Creative Studio',
     inLanguage: 'en-IN',
     publisher: { '@id': `${SITE_URL}/#organization` },
   },
   {
     '@type': ['LocalBusiness', 'ProfessionalService'],
     '@id': `${SITE_URL}/#localbusiness`,
-    name: 'CREAONNECT — Managed Creative & Digital Studio',
-    alternateName: ['Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    name: 'CREAGIG — Service Booking Marketplace & Creative Studio',
+    alternateName: ['CreaGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
     url: SITE_URL,
     image: [DEFAULT_IMAGE, `${SITE_URL}/logo-emblem.png`],
     description: DEFAULT_DESCRIPTION,
@@ -93,7 +93,7 @@ const CORE_GRAPH_ENTITIES = [
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'CREAONNECT Studio & Digital Services',
+      name: 'CREAGIG Studio & Digital Services',
       itemListElement: [
         {
           '@type': 'Offer',
@@ -113,7 +113,14 @@ const CORE_GRAPH_ENTITIES = [
           '@type': 'Offer',
           itemOffered: {
             '@type': 'Service',
-            name: 'Wedding Invitation Cards, Flex Banners & Printing',
+            name: 'Graphic Design, Wedding Invitation Cards & Flex Banner Printing',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Interior Design & Space Execution',
           },
         },
         {
@@ -135,6 +142,13 @@ const CORE_GRAPH_ENTITIES = [
           itemOffered: {
             '@type': 'Service',
             name: 'Walk-In Photo Prints & Local Studio Services',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Online Service Booking & Verified Creator Marketplace',
           },
         },
       ],
@@ -285,7 +299,7 @@ const SEOHead = ({
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {!noIndex && <meta name="keywords" content={metaKeywords} />}
-      <meta name="author" content="CREAONNECT — Shubham Photos Studio & Vighnahartha Photo Studio" />
+      <meta name="author" content="CREAGIG — Shubham Photos Studio & Vighnahartha Photo Studio" />
       <meta name="robots" content={robotsContent} />
 
       <link rel="canonical" href={canonicalUrl} />

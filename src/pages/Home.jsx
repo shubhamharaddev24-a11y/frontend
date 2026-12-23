@@ -97,7 +97,7 @@ const Home = () => {
 
   return (
     <div className="bg-brandBg text-brandTextPrimary font-sans selection:bg-brandAccent/20">
-      {/* 1. CREAONNECT NVIDIA-Style Progress Hero (Auto-advancing progress tabs) */}
+      {/* 1. CREAGIG NVIDIA-Style Progress Hero (Auto-advancing progress tabs) */}
       <CreaonnectNvidiaHero />
 
       {/* 2. Studio Philosophy & Heritage Overview */}
@@ -106,14 +106,14 @@ const Home = () => {
           {/* Left Column Text */}
           <div className="lg:col-span-6 space-y-5">
             <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-[#5E9400] dark:text-[#76B900]">
-              CREAONNECT &bull; FOR FAMILIES, BUSINESSES &amp; CREATORS
+              CREAGIG &bull; FOR FAMILIES, BUSINESSES &amp; CREATORS
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#09090B] dark:text-[#FAF6F0] leading-tight font-normal">
               Photography, Printing &amp; Business Websites Under One Roof.
             </h2>
             <div className="space-y-4 text-sm sm:text-base text-[#27272A] dark:text-[#A8A39B] font-light leading-relaxed">
               <p>
-                Built from 25+ years of trusted studio experience, <strong>CREAONNECT</strong> makes it easy for families to book reliable wedding photography, invitation printing, and framing, while helping shops and businesses grow online with websites and Google Maps promotion.
+                Built from 25+ years of trusted studio experience, <strong>CREAGIG</strong> makes it easy for families to book reliable wedding photography, invitation printing, and framing, while helping shops and businesses grow online with websites and Google Maps promotion.
               </p>
               <p>
                 Every order is personally checked by our studio team—so customers enjoy clear pricing with safe payment protection, and verified photographers get genuine local shoot opportunities.
@@ -154,7 +154,7 @@ const Home = () => {
       {/* 2.5. The Three Pillars Framework (CREATE • INNOVATE • CONNECT) */}
       <ThreePillarsSection />
 
-      {/* 2.6. CONNECT — The Marketplace Flow (CLIENT → CREAONNECT → TALENT) */}
+      {/* 2.6. CONNECT — The Marketplace Flow (CLIENT → CREAGIG → TALENT) */}
       {/* <MarketplaceNetworkSection /> */}
 
       {/* 3. Precious Moments Showcase Grid (Matching Viya Films screenshot 3) */}
@@ -237,7 +237,7 @@ const Home = () => {
             Time moves forward, but a photograph lets you pause. We build a bridge back to the true emotions of your most treasured day.
           </p>
           <p className="text-xs uppercase tracking-[0.35em] font-sans text-white/80 pt-2">
-            CREAONNECT STUDIOS & FILMS
+            CREAGIG STUDIOS & FILMS
           </p>
         </div>
       </section>
@@ -290,7 +290,7 @@ const Home = () => {
       {/* 8. Video Testimonials */}
       <VideoTestimonials />
 
-      {/* 9. Our Local Studios in Saralgaon (Cross-Promoting Both Shops + CREAONNECT) */}
+      {/* 9. Our Local Studios in Saralgaon (Cross-Promoting Both Shops + CREAGIG) */}
       <section className="py-20 px-6 max-w-7xl mx-auto">
         <div className="group relative rounded-2xl border border-[#E5E7EB] dark:border-white/[0.1] bg-brandSurface shadow-xl transition-all duration-500 hover:border-[#76B900]/55 overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#76B900] to-transparent opacity-80" />
@@ -307,7 +307,7 @@ const Home = () => {
                   Visit Our Two Trusted Studios in Saralgaon
                 </h3>
                 <p className="text-sm text-brandTextMuted leading-relaxed font-light">
-                  CREAONNECT is powered on the ground by our two physical creative studios in Saralgaon, Murbad—serving walk-in customers for urgent prints, frames, and event bookings while coordinating online studio projects.
+                  CREAGIG is powered on the ground by our two physical creative studios in Saralgaon, Murbad—serving walk-in customers for urgent prints, frames, and event bookings while coordinating online studio projects.
                 </p>
               </div>
 
@@ -389,7 +389,7 @@ const Home = () => {
                   className="inline-flex items-center gap-1.5 font-semibold text-[#5E9400] dark:text-[#8CE000] hover:underline !no-underline"
                 >
                   <Phone size={13} />
-                  <span>+91 88303 31309 (Both Studios &amp; CREAONNECT Desk)</span>
+                  <span>+91 88303 31309 (Both Studios &amp; CREAGIG Desk)</span>
                 </a>
               </div>
               <span className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-brandTextMuted">
