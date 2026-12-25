@@ -2,17 +2,7 @@
 <html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      (function () {
-        try {
-          if (localStorage.getItem('theme_explicit') === '1' && localStorage.getItem('theme') === 'light') {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.classList.add('light');
-            document.documentElement.setAttribute('data-theme', 'light');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/png" href="/logo-emblem.png" />
     <link rel="apple-touch-icon" href="/logo-emblem.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

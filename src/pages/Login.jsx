@@ -280,13 +280,16 @@ const Login = () => {
               type="password"
               placeholder="••••••••"
               className="input"
+              minLength={isRegister ? 8 : 6}
+              maxLength={128}
+              autoComplete={isRegister ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             {isRegister && (
               <p className="mt-1 text-[11px] text-brandTextMuted">
-                Must be at least 6 characters.
+                Must be at least 8 characters.
               </p>
             )}
           </div>
