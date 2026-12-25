@@ -4816,16 +4816,18 @@ const UserDashboard = () => {
                     {submittingPayment ? "Submitting..." : `Submit UPI Payment (₹${Number(paymentForm.amount).toLocaleString()})`}
                   </button>
 
-                  {/* Demo / Razorpay-Ready Instant Test Button */}
-                  <button
-                    type="button"
-                    disabled={submittingPayment}
-                    onClick={() => handleClientPaymentSubmit(null, "demo_gateway")}
-                    className="w-full h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#1F1A17] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-center gap-1.5"
-                  >
-                    <Zap size={13} className="text-[#76B900]" />
-                    <span>Instant Test Checkout (Razorpay Ready)</span>
-                  </button>
+                  {/* Dev-only Instant Test Button (hidden in production; backend also rejects demo_gateway in prod) */}
+                  {import.meta.env.DEV && (
+                    <button
+                      type="button"
+                      disabled={submittingPayment}
+                      onClick={() => handleClientPaymentSubmit(null, "demo_gateway")}
+                      className="w-full h-10 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] hover:bg-[#F8FAFC] dark:hover:bg-[#1F1A17] text-xs font-bold text-[#1F2937] dark:text-[#94A3B8] flex items-center justify-center gap-1.5"
+                    >
+                      <Zap size={13} className="text-[#76B900]" />
+                      <span>Instant Test Checkout (Dev Only)</span>
+                    </button>
+                  )}
                 </div>
               </form>
             </motion.div>
