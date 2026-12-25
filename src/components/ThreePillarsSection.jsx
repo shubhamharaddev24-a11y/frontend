@@ -187,7 +187,7 @@ const ThreePillarsSection = () => {
       {/* 1. Framework Intro Header */}
       <div className="pillars-intro">
         <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/25 mb-3">
-          How CREAGIG Works For You
+          How COREGIG Works For You
         </span>
         <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1A1A1A] dark:text-[#F2EDE4] font-normal leading-tight">
           One Studio for Media, Websites &amp; Creators

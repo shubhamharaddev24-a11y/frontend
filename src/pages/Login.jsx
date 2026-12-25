@@ -120,7 +120,7 @@ const Login = () => {
             <span>Marketplace & Creative Portal</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-brandTextPrimary sm:text-3xl">
-            {isRegister ? "Join CREAGIG" : "Welcome Back"}
+            {isRegister ? "Join COREGIG" : "Welcome Back"}
           </h1>
           <p className="text-xs text-brandTextMuted sm:text-sm">
             {isRegister
@@ -264,7 +264,7 @@ const Login = () => {
             <input
               id="email"
               type="email"
-              placeholder="you@creagig.com"
+              placeholder="you@coregig.in"
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

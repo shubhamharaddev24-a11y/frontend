@@ -103,8 +103,8 @@ const CreaonnectScrollHero = () => {
               willChange: "transform"
             }}
           >
-            <span>CREAGIG • CINEMATIC ARTISTRY • DIGITAL PRECISION • CREATOR MARKETPLACE •&nbsp;</span>
-            <span>CREAGIG • CINEMATIC ARTISTRY • DIGITAL PRECISION • CREATOR MARKETPLACE •&nbsp;</span>
+            <span>COREGIG • CINEMATIC ARTISTRY • DIGITAL PRECISION • CREATOR MARKETPLACE •&nbsp;</span>
+            <span>COREGIG • CINEMATIC ARTISTRY • DIGITAL PRECISION • CREATOR MARKETPLACE •&nbsp;</span>
           </div>
         </div>
 
@@ -144,7 +144,7 @@ const CreaonnectScrollHero = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
                 <span className="ml-2 text-[11px] font-mono text-[#8C7A70] hidden sm:inline">
-                  creagig.cinema.master
+                  coregig.cinema.master
                 </span>
               </div>
 

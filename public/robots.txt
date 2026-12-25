@@ -5,4 +5,4 @@ Disallow: /login
 Disallow: /dashboard
 Disallow: /gigs
 
-Sitemap: https://creagig.com/sitemap.xml
+Sitemap: https://coregig.in/sitemap.xml

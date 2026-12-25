@@ -58,10 +58,10 @@ const FloatingContactButtons = () => {
 
           {/* Actual WhatsApp Button */}
           <motion.a
-            href="https://wa.me/918830331309?text=Hi%20CREAGIG%2C%20I%20want%20to%20enquire%20about%20your%20services%20(Photography%2C%20Web%20Development%20or%20Marketing)."
+            href="https://wa.me/918830331309?text=Hi%20COREGIG%2C%20I%20want%20to%20enquire%20about%20your%20services%20(Photography%2C%20Web%20Development%20or%20Marketing)."
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with CREAGIG on WhatsApp"
+            aria-label="Chat with COREGIG on WhatsApp"
             animate={{
               scale: [1, 1.09, 1],
             }}
