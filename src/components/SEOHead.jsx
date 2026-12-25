@@ -1,12 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 
-const SITE_URL = 'https://creagig.com';
-const BRAND_NAME = 'CREAGIG';
-const DEFAULT_TITLE = 'CREAGIG | Book Photography, Print, Design & Web Services';
+const SITE_URL = 'https://coregig.in';
+const BRAND_NAME = 'COREGIG';
+const DEFAULT_TITLE = 'COREGIG | Book Photography, Print, Design & Web Services';
 const DEFAULT_DESCRIPTION =
-  'Book wedding photography, 4K films, printing, interior design & business websites on CREAGIG — your local service marketplace in Murbad, Thane & Mumbai.';
+  'Book wedding photography, 4K films, printing, interior design & business websites on COREGIG — your local service marketplace in Murbad, Thane & Mumbai.';
 const DEFAULT_KEYWORDS =
-  'CREAGIG, CreaGig, online service booking marketplace, creator platform Maharashtra, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, graphic design, flex banner printing Murbad, wedding invitation printing, interior design Murbad, business website Kalyan, Google Maps promotion, Shubham Photos Studio, Vighnahartha Photo Studio';
+  'COREGIG, CoreGig, online service booking marketplace, creator platform Maharashtra, wedding photography Murbad, photographer in Saralgaon, pre-wedding shoot Thane, graphic design, flex banner printing Murbad, wedding invitation printing, interior design Murbad, business website Kalyan, Google Maps promotion, Shubham Photos Studio, Vighnahartha Photo Studio';
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero-wedding-cinematic.jpg`;
 
 const CORE_GRAPH_ENTITIES = [
@@ -14,7 +14,7 @@ const CORE_GRAPH_ENTITIES = [
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: BRAND_NAME,
-    alternateName: ['CreaGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    alternateName: ['CoreGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
     url: SITE_URL,
     logo: {
       '@type': 'ImageObject',
@@ -43,8 +43,8 @@ const CORE_GRAPH_ENTITIES = [
   {
     '@type': ['LocalBusiness', 'ProfessionalService'],
     '@id': `${SITE_URL}/#localbusiness`,
-    name: 'CREAGIG — Service Booking Marketplace & Creative Studio',
-    alternateName: ['CreaGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    name: 'COREGIG — Service Booking Marketplace & Creative Studio',
+    alternateName: ['CoreGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
     url: SITE_URL,
     image: [DEFAULT_IMAGE, `${SITE_URL}/logo-emblem.png`],
     description: DEFAULT_DESCRIPTION,
@@ -93,7 +93,7 @@ const CORE_GRAPH_ENTITIES = [
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'CREAGIG Studio & Digital Services',
+      name: 'COREGIG Studio & Digital Services',
       itemListElement: [
         {
           '@type': 'Offer',
@@ -299,7 +299,7 @@ const SEOHead = ({
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {!noIndex && <meta name="keywords" content={metaKeywords} />}
-      <meta name="author" content="CREAGIG — Shubham Photos Studio & Vighnahartha Photo Studio" />
+      <meta name="author" content="COREGIG — Shubham Photos Studio & Vighnahartha Photo Studio" />
       <meta name="robots" content={robotsContent} />
 
       <link rel="canonical" href={canonicalUrl} />

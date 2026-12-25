@@ -89,7 +89,7 @@ const BrandCurtainReveal = ({ disabled = false }) => {
 
           <div className="flex flex-col items-center leading-none">
             <span className="font-sans text-2xl sm:text-4xl font-black tracking-[0.16em] text-white">
-              CREAGIG
+              COREGIG
             </span>
             <div className="mt-2.5 flex items-center gap-2 text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-[0.34em] text-neutral-300">
               <span>CREATE</span>

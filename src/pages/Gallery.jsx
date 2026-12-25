@@ -261,7 +261,7 @@ const Gallery = () => {
                     {filteredImages[lightboxIdx].category || "Portfolio"}
                   </span>
                   <p className="text-xs sm:text-sm font-medium text-neutral-100">
-                    {filteredImages[lightboxIdx].title || "CREAGIG Curated Work"}
+                    {filteredImages[lightboxIdx].title || "COREGIG Curated Work"}
                   </p>
                 </div>
                 <button

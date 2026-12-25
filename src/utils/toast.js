@@ -1,4 +1,4 @@
-// Global event-based Toast utility for CREAGIG
+// Global event-based Toast utility for COREGIG
 const listeners = new Set();
 let recentToasts = new Map();
 

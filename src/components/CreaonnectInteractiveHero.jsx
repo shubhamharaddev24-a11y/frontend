@@ -184,7 +184,7 @@ const CreaonnectInteractiveHero = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
               <span className="ml-2 text-[10px] sm:text-[11px] font-mono text-[#8C7A70] hidden sm:inline">
-                creagig.experience.stage
+                coregig.experience.stage
               </span>
             </div>
 
@@ -341,7 +341,7 @@ const CreaonnectInteractiveHero = () => {
                       </div>
                       <div>
                         <h3 className="font-sans font-bold text-sm sm:text-base text-white">
-                          CREAGIG Full-Stack Engine (MERN)
+                          COREGIG Full-Stack Engine (MERN)
                         </h3>
                         <p className="text-[10px] sm:text-[11px] text-[#B8ABA0]">
                           Sub-second edge speed • Digital wedding RSVP invitation portals • High-converting landing pages
