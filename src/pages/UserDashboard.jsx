@@ -2614,8 +2614,8 @@ const UserDashboard = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                   {availableOrders.slice(0, 3).map((order) => {
                     const clientBudget = order.totalPrice || order.budget || 0;
-                    const commissionFee = order.platformFee || Math.round(clientBudget * 0.10);
-                    const creatorPayout = order.freelancerPayout || (clientBudget - commissionFee);
+                    const commissionFee = order.platformFee ?? Math.round(clientBudget * 0.10);
+                    const creatorPayout = order.freelancerPayout ?? Math.max(0, clientBudget - commissionFee);
 
                     return (
                       <div
@@ -3027,8 +3027,8 @@ const UserDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredAvailableOrders.map((order) => {
                   const clientBudget = order.totalPrice || order.budget || 0;
-                  const commissionFee = order.platformFee || Math.round(clientBudget * 0.10);
-                  const creatorPayout = order.freelancerPayout || (clientBudget - commissionFee);
+                  const commissionFee = order.platformFee ?? Math.round(clientBudget * 0.10);
+                  const creatorPayout = order.freelancerPayout ?? Math.max(0, clientBudget - commissionFee);
                   const isOwnOrder = order.client === user?._id || order.customerEmail === user?.email;
 
                   return (
@@ -4461,24 +4461,29 @@ const UserDashboard = () => {
                 </p>
               </div>
 
-              <div className="p-4 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] rounded-xl text-xs space-y-1.5">
-                <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
-                  <span>Total Order Budget:</span>
-                  <span className="font-semibold text-[#1E1B4B] dark:text-white">
-                    ₹{(selectedOrderToClaim.totalPrice || selectedOrderToClaim.budget || 0).toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between text-[#334155] dark:text-[#94A3B8]">
-                  <span>Platform Fee (10%):</span>
-                  <span>-₹{(selectedOrderToClaim.platformFee || Math.round((selectedOrderToClaim.budget || 0) * 0.10)).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5 font-bold text-sm text-[#76B900]">
-                  <span>Your Net Earnings:</span>
-                  <span>
-                    ₹{(selectedOrderToClaim.freelancerPayout || ((selectedOrderToClaim.budget || 0) - (selectedOrderToClaim.platformFee || 0))).toLocaleString()}
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const claimBudget = selectedOrderToClaim.totalPrice || selectedOrderToClaim.budget || 0;
+                const claimFee = selectedOrderToClaim.platformFee ?? Math.round(claimBudget * 0.10);
+                const claimPayout = selectedOrderToClaim.freelancerPayout ?? Math.max(0, claimBudget - claimFee);
+                return (
+                  <div className="p-4 bg-[#F8FAFC] dark:bg-[#12100E] border border-[#E2E8F0] dark:border-[#262626] rounded-xl text-xs space-y-1.5">
+                    <div className="flex justify-between text-[#1F2937] dark:text-[#94A3B8]">
+                      <span>Total Order Budget:</span>
+                      <span className="font-semibold text-[#1E1B4B] dark:text-white">
+                        ₹{claimBudget.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#334155] dark:text-[#94A3B8]">
+                      <span>Platform Fee (10%):</span>
+                      <span>-₹{claimFee.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-[#E2E8F0] dark:border-[#262626] pt-1.5 font-bold text-sm text-[#76B900]">
+                      <span>Your Net Earnings:</span>
+                      <span>₹{claimPayout.toLocaleString()}</span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl text-xs text-amber-800 dark:text-amber-300">
                 <span className="font-bold">Photographer Commitment: </span>
