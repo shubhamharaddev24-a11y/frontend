@@ -1,85 +1,84 @@
+
 import React from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import SEOHead from "./SEOHead";
 import Header from "./Header";
 import Footer from "./Footer";
+
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Services from "../pages/Services";
 import Gallery from "../pages/Gallery";
 import Contact from "../pages/Contact";
 
+const SITE_URL = "https://coregig.in";
+
+const SEO_CONFIG = {
+  "/": {
+    title: "COREGIG | Book Photography, Printing, Design & Web Services",
+    description:
+      "Discover and book professional services on COREGIG. Explore wedding photography, videography, printing, graphic design, interior design, website development and digital marketing across Murbad, Thane and Mumbai.",
+    breadcrumbName: "Home",
+    canonical: `${SITE_URL}/`,
+    type: "website",
+  },
+
+  "/about": {
+    title: "About COREGIG | Our Story & Services",
+    description:
+      "Learn about COREGIG, an online service booking platform connecting customers with photography, videography, printing, design, website development and other professional services.",
+    breadcrumbName: "About",
+    canonical: `${SITE_URL}/about`,
+    type: "website",
+  },
+
+  "/services": {
+    title: "Our Services | Photography, Design, Printing & More | COREGIG",
+    description:
+      "Explore services on COREGIG, including wedding photography, pre-wedding shoots, videography, graphic design, invitation printing, flex banners, interior design, websites and digital marketing.",
+    breadcrumbName: "Services",
+    canonical: `${SITE_URL}/services`,
+    type: "website",
+  },
+
+  "/gallery": {
+    title: "Photography, Design & Creative Portfolio | COREGIG",
+    description:
+      "Explore COREGIG's creative portfolio featuring wedding photography, cinematic films, graphic design, printing, digital projects and creative work.",
+    breadcrumbName: "Gallery",
+    canonical: `${SITE_URL}/gallery`,
+    type: "website",
+  },
+
+  "/contact": {
+    title: "Contact COREGIG | Book Professional Services",
+    description:
+      "Contact COREGIG to enquire about photography, videography, printing, graphic design, website development and other professional services. Call or connect with us on WhatsApp.",
+    breadcrumbName: "Contact",
+    canonical: `${SITE_URL}/contact`,
+    type: "website",
+  },
+};
+
 const AppWithSEO = () => {
   const location = useLocation();
-  
-  // SEO configuration based on current route
-  const getSEOConfig = (pathname) => {
-    const baseUrl = 'https://frontend-smoky-eight-54.vercel.app';
 
-    switch (pathname) {
-      case '/':
-        return {
-          title: 'COREGIG | Create • Innovate • Connect | Media & Digital Agency',
-          description: 'COREGIG delivers cinematic photography & films (Create), full-stack web development & digital solutions (Innovate), and community partnerships (Connect).',
-          canonical: baseUrl,
-          keywords: 'coregig, create innovate connect, web development Murbad, digital marketing Thane, wedding cinematography, photo studio Saralgaon, local SEO, graphic design',
-          type: 'website'
-        };
-
-      case '/about':
-        return {
-          title: 'About COREGIG | Our Story & Three Pillars',
-          description: 'Learn how COREGIG combines professional software development, local search engine optimization, and timeless cinematic photography.',
-          canonical: `${baseUrl}/about`,
-          keywords: 'about coregig, create innovate connect, web agency Murbad, photography studio, digital solutions company',
-          type: 'website'
-        };
-
-      case '/services':
-        return {
-          title: 'Services & Divisions | COREGIG',
-          description: 'Explore our divisions across three pillars: Create (Media & Design), Innovate (Web Development & Marketing), and Connect (Cyber Desk & Community Hub).',
-          canonical: `${baseUrl}/services`,
-          keywords: 'coregig services, MERN stack development, local SEO optimization, wedding photographer Murbad, banner printing, cyber desk services',
-          type: 'website'
-        };
-
-      case '/gallery':
-        return {
-          title: 'Portfolio & Gallery | COREGIG',
-          description: 'Browse our projects including custom corporate web portals, local business marketing creatives, and professional wedding photography/cinematography.',
-          canonical: `${baseUrl}/gallery`,
-          keywords: 'coregig portfolio, web portfolio, design gallery, wedding photo gallery Murbad, cinematic video highlights',
-          type: 'website'
-        };
-
-      case '/contact':
-        return {
-          title: 'Contact COREGIG | Connect With Us',
-          description: 'Get in touch with COREGIG for full-stack web design, search marketing campaigns, or premium wedding cinematography. Call +91 88303 31309 or chat on WhatsApp.',
-          canonical: `${baseUrl}/contact`,
-          keywords: 'contact coregig, hire web developer, digital marketing Thane, book wedding photographer, phone number',
-          type: 'website'
-        };
-
-      default:
-        return {
-          title: 'COREGIG | Create • Innovate • Connect',
-          description: 'Creative digital & media agency offering MERN development, local SEO, and cinematic wedding photography.',
-          canonical: baseUrl,
-          keywords: 'coregig, digital solutions, web development, photography studio, marketing Thane',
-          type: 'website'
-        };
-    }
-  };
-
-  const seoConfig = getSEOConfig(location.pathname);
+  const seoConfig =
+    SEO_CONFIG[location.pathname] || {
+      title: "COREGIG | Book Professional Services",
+      description:
+        "Discover professional photography, design, printing, website and creative services on COREGIG.",
+      canonical: `${SITE_URL}/`,
+      noIndex: true,
+    };
 
   return (
     <>
       <SEOHead {...seoConfig} />
+
       <div className="flex min-h-screen flex-col bg-brandBg text-brandTextPrimary">
         <Header />
+
         <main className="flex-1 pt-20">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -89,6 +88,7 @@ const AppWithSEO = () => {
             <Route path="/contact" element={<Contact />} />
           </Routes>
         </main>
+
         <Footer />
       </div>
     </>

@@ -122,7 +122,7 @@ const AdminWorkspaceContent = ({
     setInHouseExpenses(0);
     setInHouseNotes("");
     const clientBudget = booking.totalPrice || booking.budget || 20000;
-    setCreatorTargetPayout(Math.round(clientBudget * 0.6));
+    setCreatorTargetPayout(Math.round(clientBudget * 0.9));
     setAdvancePercent(booking.advancePercent ?? 30);
     setLaunchHours(booking.expiryHours || 24);
     setLaunchNotes("");
@@ -153,9 +153,10 @@ const AdminWorkspaceContent = ({
     setLaunchingId(booking._id);
     try {
       const clientBudget = booking.totalPrice || booking.budget || 0;
+      const platformFee = Math.round(clientBudget * 0.10);
       await handleLaunchOrderToMarketplace(booking._id, {
         budget: clientBudget,
-        targetCreatorPayout: Number(creatorTargetPayout) || Math.round(clientBudget * 0.6),
+        targetCreatorPayout: Math.max(0, clientBudget - platformFee),
         advancePercent: Number(advancePercent),
         expiryHours: launchHours,
         notes: launchNotes
@@ -1530,7 +1531,7 @@ const AdminWorkspaceContent = ({
 
                     <div className="p-2.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/20 flex justify-between items-center text-xs">
                       <span className="text-[#1F2937] dark:text-[#94A3B8]">Target Creator Payout:</span>
-                      <span className="font-black text-[#76B900]">₹{(b.targetCreatorPayout || b.freelancerPayout || Math.round((b.totalPrice || b.budget || 0) * 0.6)).toLocaleString()}</span>
+                      <span className="font-black text-[#76B900]">₹{(b.targetCreatorPayout ?? b.freelancerPayout ?? Math.round((b.totalPrice || b.budget || 0) * 0.9)).toLocaleString()}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-[#334155] dark:text-[#94A3B8]">
@@ -2202,17 +2203,17 @@ const AdminWorkspaceContent = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-bold text-black dark:text-white mb-1">
-                          Creator Target Payout / Offer (₹)
+                          Creator Payout (Fixed 90%) (₹)
                         </label>
                         <input
                           type="number"
-                          min="500"
-                          step="500"
-                          placeholder="e.g. 12000"
-                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-white dark:bg-[#1A1614] text-xs font-bold text-black dark:text-white outline-none focus:border-[#76B900]"
-                          value={creatorTargetPayout}
-                          onChange={(e) => setCreatorTargetPayout(e.target.value)}
+                          readOnly
+                          className="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] dark:border-[#382C24] bg-[#F8FAFC] dark:bg-[#1A1614]/60 text-xs font-bold text-black dark:text-white outline-none cursor-not-allowed"
+                          value={Math.max(0, (launchModalBooking.totalPrice || launchModalBooking.budget || 0) - Math.round((launchModalBooking.totalPrice || launchModalBooking.budget || 0) * 0.10))}
                         />
+                        <p className="text-[10px] text-[#334155] dark:text-[#94A3B8] mt-1">
+                          Auto-calculated using the flat 90% creator / 10% platform split.
+                        </p>
                       </div>
 
                       <div>
@@ -2245,9 +2246,9 @@ const AdminWorkspaceContent = ({
                     {/* Platform Margin Calculation */}
                     {(() => {
                       const selling = launchModalBooking.totalPrice || launchModalBooking.budget || 0;
-                      const payout = Number(creatorTargetPayout) || 0;
-                      const platformMargin = Math.max(0, selling - payout);
-                      const marginPct = selling > 0 ? Math.round((platformMargin / selling) * 100) : 0;
+                      const platformMargin = Math.round(selling * 0.10);
+                      const payout = Math.max(0, selling - platformMargin);
+                      const marginPct = selling > 0 ? 10 : 0;
                       return (
                         <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
                           <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
@@ -2255,11 +2256,11 @@ const AdminWorkspaceContent = ({
                             <span className="font-bold text-black dark:text-white">₹{selling.toLocaleString()}</span>
                           </div>
                           <div className="flex justify-between items-center text-[#1F2937] dark:text-[#94A3B8]">
-                            <span>Creator Payout (Target):</span>
+                            <span>Creator Payout (90%):</span>
                             <span className="font-bold text-black dark:text-white">₹{payout.toLocaleString()}</span>
                           </div>
                           <div className="flex justify-between items-center pt-2 border-t border-[#76B900]/20 font-black">
-                            <span className="text-black dark:text-white">COREGIG Retained Margin ({marginPct}%):</span>
+                            <span className="text-black dark:text-white">COREGIG Platform Fee ({marginPct}%):</span>
                             <span className="text-base text-[#76B900]">₹{platformMargin.toLocaleString()}</span>
                           </div>
                         </div>
@@ -2372,10 +2373,10 @@ const AdminWorkspaceContent = ({
                   </div>
                 ) : (
                   viewQuotesBooking.quotations.map((quote) => {
-                    const clientBudget = viewQuotesBooking.totalPrice || viewQuotesBooking.budget || 0;
                     const quotedPrice = Number(quote.quotedPrice) || 0;
-                    const margin = Math.max(0, clientBudget - quotedPrice);
-                    const marginPct = clientBudget > 0 ? Math.round((margin / clientBudget) * 100) : 0;
+                    const fee = quote.platformFee ?? Math.round(quotedPrice * 0.10);
+                    const creatorEarnings = quote.providerEarnings ?? Math.max(0, quotedPrice - fee);
+                    const feePct = quotedPrice > 0 ? 10 : 0;
                     const isAccepted = quote.status === "accepted";
 
                     return (
@@ -2408,10 +2409,10 @@ const AdminWorkspaceContent = ({
                           </div>
 
                           <div className="text-right">
-                            <span className="text-[10px] text-[#334155] dark:text-[#94A3B8] uppercase font-bold block">Quoted Payout</span>
+                            <span className="text-[10px] text-[#334155] dark:text-[#94A3B8] uppercase font-bold block">Quote (Incl. 10% Fee)</span>
                             <span className="text-base font-black text-black dark:text-white">₹{quotedPrice.toLocaleString()}</span>
                             <span className="text-[10px] font-bold text-[#76B900] block">
-                              Margin: ₹{margin.toLocaleString()} ({marginPct}%)
+                              Creator (90%): ₹{creatorEarnings.toLocaleString()} &bull; Fee ({feePct}%): ₹{fee.toLocaleString()}
                             </span>
                           </div>
                         </div>
