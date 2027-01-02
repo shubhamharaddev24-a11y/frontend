@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Phone, MapPin, Clock, ArrowUpRight } from "lucide-react";
+import { Phone, MapPin, Clock, ArrowUpRight, Instagram, Facebook, Linkedin } from "lucide-react";
 import Logo from "./Logo";
 
 const Footer = () => {
@@ -27,6 +27,37 @@ const Footer = () => {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#76B900]/30 bg-[#76B900]/10 text-[10.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#5E9400] dark:text-[#8CE000]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#76B900]" />
               <span>Managed Studio &bull; Safe Payments</span>
+            </div>
+
+            {/* Official Social Links */}
+            <div className="flex items-center gap-2.5 pt-1">
+              <a
+                href="https://www.instagram.com/coregig_/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CoreGig on Instagram"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-white/15 bg-white dark:bg-white/[0.04] text-[#374151] dark:text-neutral-300 hover:border-[#76B900] hover:text-[#76B900] transition-colors !no-underline"
+              >
+                <Instagram size={16} />
+              </a>
+              <a
+                href="https://www.facebook.com/profile.php?id=61597929249811"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CoreGig on Facebook"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-white/15 bg-white dark:bg-white/[0.04] text-[#374151] dark:text-neutral-300 hover:border-[#76B900] hover:text-[#76B900] transition-colors !no-underline"
+              >
+                <Facebook size={16} />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/coregig/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CoreGig on LinkedIn"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-white/15 bg-white dark:bg-white/[0.04] text-[#374151] dark:text-neutral-300 hover:border-[#76B900] hover:text-[#76B900] transition-colors !no-underline"
+              >
+                <Linkedin size={16} />
+              </a>
             </div>
           </div>
 

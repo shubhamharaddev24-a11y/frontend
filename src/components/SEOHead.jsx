@@ -29,7 +29,12 @@ const CORE_GRAPH_ENTITIES = [
       areaServed: 'IN',
       availableLanguage: ['English', 'Marathi', 'Hindi'],
     },
-    sameAs: ['https://wa.me/918830331309'],
+    sameAs: [
+      'https://wa.me/918830331309',
+      'https://www.instagram.com/coregig_/',
+      'https://www.facebook.com/profile.php?id=61597929249811',
+      'https://www.linkedin.com/company/coregig/',
+    ],
     areaServed: [
       { '@type': 'Place', name: 'Saralgaon, Maharashtra' },
       { '@type': 'City', name: 'Murbad' },

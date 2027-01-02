@@ -1,5 +1,5 @@
 import React from "react";
-import { Instagram, Youtube, MessageSquare } from "lucide-react";
+import { Instagram, Facebook, MessageSquare } from "lucide-react";
 
 const SocialFollowCard = () => {
   return (
@@ -22,22 +22,22 @@ const SocialFollowCard = () => {
         {/* Revealed social media links */}
         <div className="shutter-buttons">
           <a
-            href="https://instagram.com/shubhampotdar_"
+            href="https://www.instagram.com/coregig_/"
             target="_blank"
             rel="noopener noreferrer"
             className="shutter-btn instagram"
-            aria-label="Follow us on Instagram"
+            aria-label="Follow CoreGig on Instagram"
           >
             <Instagram size={20} />
           </a>
           <a
-            href="https://youtube.com"
+            href="https://www.facebook.com/profile.php?id=61597929249811"
             target="_blank"
             rel="noopener noreferrer"
             className="shutter-btn youtube"
-            aria-label="Subscribe to our YouTube channel"
+            aria-label="Follow CoreGig on Facebook"
           >
-            <Youtube size={20} />
+            <Facebook size={20} />
           </a>
           <a
             href="https://wa.me/918830331309"
