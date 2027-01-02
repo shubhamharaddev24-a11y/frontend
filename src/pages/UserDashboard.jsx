@@ -58,6 +58,7 @@ import {
 } from "lucide-react";
 import { bookingService, authService, leadService, taskService, serviceService } from "../services";
 import AdminWorkspaceContent from "../components/AdminWorkspaceContent";
+import { loadRazorpayScript } from "../utils/loadRazorpay";
 import ThemeToggle from "../components/ThemeToggle";
 import ConfirmModal from "../components/ConfirmModal";
 import toast from "../utils/toast";
@@ -582,6 +583,84 @@ const UserDashboard = () => {
       method: "upi_manual",
       referenceId: ""
     });
+  };
+
+  const handleRazorpayCheckout = async () => {
+    if (!paymentModalOrder) return;
+    setSubmittingPayment(true);
+    setError("");
+    try {
+      const sdkLoaded = await loadRazorpayScript();
+      if (!sdkLoaded || !window.Razorpay) {
+        setError("Could not load Razorpay Checkout. Please check your internet connection or pay via Manual UPI below.");
+        setSubmittingPayment(false);
+        return;
+      }
+
+      const orderRes = await bookingService.createRazorpayOrder(paymentModalOrder._id, {
+        type: paymentForm.type,
+        amount: Number(paymentForm.amount)
+      });
+
+      const orderData = orderRes?.data;
+      if (!orderData?.orderId || !orderData?.amount) {
+        setError("Could not start online checkout. Please try again.");
+        setSubmittingPayment(false);
+        return;
+      }
+
+      const keyId = import.meta.env.VITE_RAZORPAY_KEY_ID || orderData.keyId;
+
+      const options = {
+        key: keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "CoreGig",
+        description: orderData.description || "CoreGig Service Booking",
+        order_id: orderData.orderId,
+        prefill: {
+          name: orderData.prefill?.name || user?.name || "",
+          email: orderData.prefill?.email || user?.email || "",
+          contact: orderData.prefill?.contact || user?.phone || ""
+        },
+        theme: { color: "#76B900" },
+        handler: async (response) => {
+          try {
+            const verifyRes = await bookingService.verifyRazorpayPayment(paymentModalOrder._id, {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+            setSuccessMsg(verifyRes?.message || "Payment verified successfully!");
+            setPaymentModalOrder(null);
+            loadDashboardData();
+            if (user?.role === "admin") loadAdminData();
+          } catch (verifyErr) {
+            setError(
+              verifyErr.response?.data?.message ||
+                "Payment was received but verification is pending. Please refresh in a moment or contact +91 88303 31309."
+            );
+          } finally {
+            setSubmittingPayment(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmittingPayment(false);
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", (resp) => {
+        setError(resp?.error?.description || "Payment failed or was cancelled. Please try again or use Manual UPI.");
+        setSubmittingPayment(false);
+      });
+      rzp.open();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to initialize Razorpay checkout. Please try Manual UPI below.");
+      setSubmittingPayment(false);
+    }
   };
 
   const handleClientPaymentSubmit = async (e, overrideMethod = null) => {
@@ -1608,7 +1687,7 @@ const UserDashboard = () => {
                     <DollarSign size={15} />
                     <span>Payments & Settlements</span>
                   </div>
-                  {adminBookings.some(b => (b.payments || []).some(p => p.status === "pending_verification")) && (
+                  {adminBookings.some(b => (b.payments || []).some(p => p.status === "pending_verification" && p.method !== "razorpay")) && (
                     <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-black">
                       Verify
                     </span>
@@ -3261,53 +3340,93 @@ const UserDashboard = () => {
                         </div>
                       </div>
 
-                      {/* UNLOCKED CLIENT CONTACT CARD */}
-                      <div className="p-3.5 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#E2E8F0] dark:border-[#262626] space-y-2">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#76B900]">
-                          Unlocked Client Contact
-                        </div>
-                        <div className="text-xs font-bold text-black dark:text-white">{clientName}</div>
-                        <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
-                          Phone: {clientPhone || "N/A"} {clientEmail ? `• ${clientEmail}` : ""}
-                        </div>
+                      {/* CLIENT CONTACT CARD (Locked until advance payment is verified) */}
+                      {(() => {
+                        const unlocked = Boolean(order.contactUnlocked && !order.contactMasked && clientPhone);
+                        const advAmt = Math.round(((order.sellingPrice || order.totalPrice || order.budget || 0) * (order.advancePercent ?? 30)) / 100);
+                        return unlocked ? (
+                          <div className="p-3.5 bg-[#F8FAFC] dark:bg-[#181513] rounded-xl border border-[#76B900]/35 space-y-2">
+                            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#76B900]">
+                              <ShieldCheck size={12} />
+                              <span>Unlocked Client Contact</span>
+                            </div>
+                            <div className="text-xs font-bold text-black dark:text-white">{clientName}</div>
+                            <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
+                              Phone: {clientPhone} {clientEmail ? `• ${clientEmail}` : ""}
+                            </div>
 
-                        {clientPhone && (
-                          <div className="flex gap-2 pt-1">
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              <a
+                                href={`tel:${clientPhone}`}
+                                className="px-3 py-1.5 rounded-lg bg-[#4F46E5] text-white font-bold text-xs hover:bg-[#4338CA] !no-underline flex items-center gap-1.5"
+                              >
+                                <Phone size={12} />
+                                <span>Call Client</span>
+                              </a>
+                              <a
+                                href={`https://wa.me/${clientPhone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(clientName)}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20COREGIG!`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-bold text-xs hover:bg-[#1EBE5D] !no-underline flex items-center gap-1.5"
+                              >
+                                <MessageCircle size={12} />
+                                <span>WhatsApp</span>
+                              </a>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/20 rounded-xl border border-amber-300/60 dark:border-amber-800/40 space-y-2">
+                            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                              <Lock size={12} />
+                              <span>Contact Protected by COREGIG</span>
+                            </div>
+                            <div className="text-xs font-bold text-black dark:text-white">{clientName}</div>
+                            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                              Client phone &amp; email are hidden until the client pays the advance
+                              {advAmt > 0 ? ` (₹${advAmt.toLocaleString()})` : ""}. Need coordination right now? Message COREGIG Studio Desk.
+                            </p>
                             <a
-                              href={`tel:${clientPhone}`}
-                              className="px-3 py-1.5 rounded-lg bg-[#4F46E5] text-white font-bold text-xs hover:bg-[#4338CA] !no-underline flex items-center gap-1.5"
-                            >
-                              <Phone size={12} />
-                              <span>Call Client</span>
-                            </a>
-                            <a
-                              href={`https://wa.me/${clientPhone.replace(/\D/g, "")}?text=Hi%20${encodeURIComponent(clientName)}%2C%20I%20claimed%20your%20photoshoot%20booking%20on%20COREGIG!`}
+                              href={`https://wa.me/918830331309?text=Hi%20COREGIG%20Admin%2C%20I%20claimed%20the%20order%20"${encodeURIComponent(order.title || order.eventType || "Booking")}"%20and%20need%20coordination%20help.`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-bold text-xs hover:bg-[#1EBE5D] !no-underline flex items-center gap-1.5"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-bold text-xs hover:bg-[#1EBE5D] !no-underline"
                             >
                               <MessageCircle size={12} />
-                              <span>WhatsApp</span>
+                              <span>Contact COREGIG Desk</span>
                             </a>
                           </div>
-                        )}
-                      </div>
+                        );
+                      })()}
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                         <div className="text-xs">
                           <span className="text-[#1F2937] dark:text-[#94A3B8]">Your Take-Home Pay: </span>
                           <span className="font-extrabold text-sm text-[#76B900]">₹{payout.toLocaleString()}</span>
                         </div>
 
-                        {!isCompleted && (
-                          <button
-                            type="button"
-                            onClick={() => handleCompleteOrder(order._id)}
-                            className="px-3.5 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs shadow-sm"
-                          >
-                            Mark Completed & Get Paid
-                          </button>
-                        )}
+                        {!isCompleted && (() => {
+                          const cTotal = order.sellingPrice || order.totalPrice || order.budget || 0;
+                          const cPaid = order.advancePaid || 0;
+                          const cDue = Math.max(0, cTotal - cPaid);
+                          const cFullyPaid = order.paymentStatus === "fully_paid" || (cTotal > 0 && cDue <= 0);
+                          return cFullyPaid ? (
+                            <button
+                              type="button"
+                              onClick={() => handleCompleteOrder(order._id)}
+                              className="px-3.5 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs shadow-sm cursor-pointer"
+                            >
+                              Mark Completed &amp; Request Payout
+                            </button>
+                          ) : (
+                            <span
+                              title="Client must complete 100% payment before this order can be marked completed."
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-500 font-bold text-[11px] cursor-not-allowed select-none"
+                            >
+                              <Lock size={12} />
+                              <span>Awaiting Payment (₹{cDue.toLocaleString()} due)</span>
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
                   );
@@ -3471,7 +3590,7 @@ const UserDashboard = () => {
                         const orderPaid = order.advancePaid || 0;
                         const orderBalance = Math.max(0, orderTotal - orderPaid);
                         const advPct = order.advancePercent ?? 30;
-                        const hasPendingVerify = (order.payments || []).some(p => p.status === "pending_verification");
+                        const hasPendingVerify = (order.payments || []).some(p => p.status === "pending_verification" && p.method !== "razorpay");
                         const isCancelled = order.status === "cancelled" || order.status === "expired";
 
                         return (
@@ -3638,25 +3757,30 @@ const UserDashboard = () => {
                           ) : (
                             <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
                               <ShieldCheck size={14} className="shrink-0 text-[#76B900]" />
-                              <span>Live on Radar. Photographers are reviewing your enquiry. Direct phone & WhatsApp unlocked upon proposal acceptance.</span>
+                              <span>Live on Radar. Photographers are reviewing your enquiry. Direct phone &amp; WhatsApp unlock once you accept a proposal and complete the advance payment.</span>
                             </div>
                           )}
                         </div>
                       )}
 
-                      {/* IF CLAIMED: SHOW PHOTOGRAPHER DETAILS */}
-                      {isClaimed && photographer && (
-                        <div className="p-3.5 bg-indigo-50/60 dark:bg-indigo-950/20 rounded-xl border border-indigo-100 dark:border-indigo-900/40 space-y-2">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                            Assigned Creator Details
-                          </div>
-                          <div className="text-xs font-bold text-black dark:text-white">{photographer.name || "Photographer"}</div>
-                          <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
-                            Phone: {photographer.phone || "N/A"} {photographer.email ? `• ${photographer.email}` : ""}
-                          </div>
+                      {/* IF CLAIMED: SHOW PHOTOGRAPHER DETAILS (Locked until advance payment is verified) */}
+                      {isClaimed && photographer && (() => {
+                        const unlocked = Boolean(order.contactUnlocked && !order.contactMasked && photographer.phone);
+                        const advPct = order.advancePercent ?? 30;
+                        const totalVal = order.sellingPrice || order.totalPrice || order.budget || 0;
+                        const advAmt = Math.round((totalVal * advPct) / 100);
+                        return unlocked ? (
+                          <div className="p-3.5 bg-indigo-50/60 dark:bg-indigo-950/20 rounded-xl border border-indigo-100 dark:border-indigo-900/40 space-y-2">
+                            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                              <ShieldCheck size={12} />
+                              <span>Assigned Creator Details (Unlocked)</span>
+                            </div>
+                            <div className="text-xs font-bold text-black dark:text-white">{photographer.name || "Photographer"}</div>
+                            <div className="text-xs text-[#1F2937] dark:text-[#94A3B8]">
+                              Phone: {photographer.phone} {photographer.email ? `• ${photographer.email}` : ""}
+                            </div>
 
-                          {photographer.phone && (
-                            <div className="flex gap-2 pt-1">
+                            <div className="flex flex-wrap gap-2 pt-1">
                               <a
                                 href={`tel:${photographer.phone}`}
                                 className="px-3 py-1.5 rounded-lg bg-[#4F46E5] text-white font-bold text-xs hover:bg-[#4338CA] !no-underline flex items-center gap-1.5"
@@ -3674,9 +3798,29 @@ const UserDashboard = () => {
                                 <span>WhatsApp</span>
                               </a>
                             </div>
-                          )}
-                        </div>
-                      )}
+                          </div>
+                        ) : (
+                          <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/20 rounded-xl border border-amber-300/60 dark:border-amber-800/40 space-y-2">
+                            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                              <Lock size={12} />
+                              <span>Creator Assigned &bull; Contact Locked</span>
+                            </div>
+                            <div className="text-xs font-bold text-black dark:text-white">{photographer.name || "Verified Creator"}</div>
+                            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                              To protect your escrow guarantee, direct phone &amp; email unlock automatically once you pay the {advPct}% advance
+                              {advAmt > 0 ? ` (₹${advAmt.toLocaleString()})` : ""}.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => openPaymentModal(order)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs cursor-pointer"
+                            >
+                              <CreditCard size={12} />
+                              <span>Pay {advPct}% Advance to Unlock Contact</span>
+                            </button>
+                          </div>
+                        );
+                      })()}
 
                       <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#262626]">
                         {isPendingLaunch ? (
@@ -3703,17 +3847,34 @@ const UserDashboard = () => {
                               Cancel Order
                             </button>
                           </>
-                        ) : isClaimed ? (
-                          <div className="w-full flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => handleCompleteOrder(order._id)}
-                              className="px-3 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs"
-                            >
-                              Mark Shoot Completed
-                            </button>
-                          </div>
-                        ) : (
+                        ) : isClaimed ? (() => {
+                          const clTotal = order.sellingPrice || order.totalPrice || order.budget || 0;
+                          const clPaid = order.advancePaid || 0;
+                          const clDue = Math.max(0, clTotal - clPaid);
+                          const clFullyPaid = order.paymentStatus === "fully_paid" || (clTotal > 0 && clDue <= 0);
+                          return (
+                            <div className="w-full flex flex-wrap items-center justify-end gap-2">
+                              {clFullyPaid ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCompleteOrder(order._id)}
+                                  className="px-3 py-1.5 rounded bg-[#76B900] hover:bg-[#68A500] text-black font-extrabold text-xs cursor-pointer"
+                                >
+                                  Mark Shoot Completed
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openPaymentModal(order)}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 hover:bg-amber-500/25 text-amber-500 font-bold text-[11px] cursor-pointer"
+                                >
+                                  <Lock size={12} />
+                                  <span>Pay ₹{clDue.toLocaleString()} to Complete Shoot</span>
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })() : (
                           <div className="text-[11px] text-[#334155] dark:text-[#94A3B8]">
                             Order created on {new Date(order.createdAt).toLocaleDateString("en-IN")}
                           </div>
@@ -4793,14 +4954,47 @@ const UserDashboard = () => {
                   />
                 </div>
 
-                {/* UPI Transfer Instructions */}
-                <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/25 space-y-2 text-xs">
+                {/* Option 1: Instant Online Checkout via Razorpay */}
+                <div className="p-3.5 rounded-xl bg-[#76B900]/10 border border-[#76B900]/30 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between font-bold text-black dark:text-white">
-                    <span>Option 1: Pay via UPI / QR</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CreditCard size={14} className="text-[#76B900]" />
+                      <span>Option 1: Pay Online (Instant Confirmation)</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#5E9400] dark:text-[#9BE500]">
+                      <Lock size={10} /> Razorpay
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
+                    Pay securely via UPI, Credit/Debit Card, NetBanking, or Wallet. Your booking updates automatically.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={submittingPayment || !paymentForm.amount || Number(paymentForm.amount) < 1}
+                    onClick={handleRazorpayCheckout}
+                    className="w-full h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  >
+                    <ShieldCheck size={15} />
+                    <span>
+                      {submittingPayment ? "Opening Secure Checkout..." : `Pay ₹${Number(paymentForm.amount || 0).toLocaleString()} Securely`}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#64748B]">
+                  <span className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#382C24]" />
+                  <span>or</span>
+                  <span className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#382C24]" />
+                </div>
+
+                {/* Option 2: Direct Manual UPI / UTR Transfer (0% fee) */}
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#1F1A17]/70 border border-[#CBD5E1] dark:border-[#382C24] space-y-2 text-xs">
+                  <div className="flex items-center justify-between font-bold text-black dark:text-white">
+                    <span>Option 2: Direct UPI / QR (0% Fee)</span>
                     <span className="font-mono text-[#76B900]">coregig@upi</span>
                   </div>
                   <p className="text-[11px] text-[#1F2937] dark:text-[#94A3B8]">
-                    Send ₹{Number(paymentForm.amount).toLocaleString()} to our studio UPI ID via GPay / PhonePe / Paytm, then enter your 12-digit UTR below.
+                    Send ₹{Number(paymentForm.amount || 0).toLocaleString()} via GPay / PhonePe / Paytm, then enter your 12-digit UTR below for admin verification.
                   </p>
                   <input
                     type="text"
@@ -4816,9 +5010,9 @@ const UserDashboard = () => {
                   <button
                     type="submit"
                     disabled={submittingPayment}
-                    className="w-full h-11 rounded-xl bg-[#76B900] hover:bg-[#86c910] text-black text-xs font-black shadow-md shadow-[#76B900]/20 disabled:opacity-50"
+                    className="w-full h-10 rounded-xl border border-[#76B900]/50 hover:bg-[#76B900]/10 text-black dark:text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                   >
-                    {submittingPayment ? "Submitting..." : `Submit UPI Payment (₹${Number(paymentForm.amount).toLocaleString()})`}
+                    {submittingPayment ? "Submitting..." : `Submit Manual UPI UTR (₹${Number(paymentForm.amount || 0).toLocaleString()})`}
                   </button>
 
                   {/* Dev-only Instant Test Button (hidden in production; backend also rejects demo_gateway in prod) */}

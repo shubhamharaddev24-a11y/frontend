@@ -20,6 +20,9 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
 
 // Sleek and minimal branded emblem pulse for lazy route chunks
 const PageLoader = () => (
@@ -178,6 +181,33 @@ const AppContent = () => {
           type: "website"
         };
 
+      case "/privacy-policy":
+        return {
+          title: "Privacy Policy | COREGIG",
+          breadcrumbName: "Privacy Policy",
+          description: "Privacy Policy for CoreGig (coregig.in), explaining how customer, creator, and payment data are protected.",
+          canonical: `${baseUrl}/privacy-policy`,
+          type: "website"
+        };
+
+      case "/terms":
+        return {
+          title: "Terms & Conditions | COREGIG",
+          breadcrumbName: "Terms & Conditions",
+          description: "Terms & Conditions governing service bookings, creator participation, and payments on CoreGig (coregig.in).",
+          canonical: `${baseUrl}/terms`,
+          type: "website"
+        };
+
+      case "/refund-policy":
+        return {
+          title: "Refund & Cancellation Policy | COREGIG",
+          breadcrumbName: "Refund Policy",
+          description: "Refund and cancellation policy for CoreGig (coregig.in) bookings, Razorpay online payments, and studio orders.",
+          canonical: `${baseUrl}/refund-policy`,
+          type: "website"
+        };
+
       case "/login":
         return {
           title: "Sign In",
@@ -234,6 +264,9 @@ const AppContent = () => {
                 <Route path="/services" element={<Services />} />
                 <Route path="/gallery" element={<Gallery />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/refund-policy" element={<RefundPolicy />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin" element={<Navigate to="/dashboard?mode=admin" replace />} />
                 <Route path="/dashboard" element={<UserDashboard />} />
