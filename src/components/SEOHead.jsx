@@ -14,11 +14,11 @@ const CORE_GRAPH_ENTITIES = [
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: BRAND_NAME,
-    alternateName: ['CoreGig'],
+    alternateName: ['CoreGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
     url: SITE_URL,
     logo: {
       '@type': 'ImageObject',
-      url: `${SITE_URL}/coregig-favicon.png`,
+      url: `${SITE_URL}/logo-emblem.png`,
     },
     description: DEFAULT_DESCRIPTION,
     telephone: '+91-88303-31309',
@@ -29,11 +29,56 @@ const CORE_GRAPH_ENTITIES = [
       areaServed: 'IN',
       availableLanguage: ['English', 'Marathi', 'Hindi'],
     },
-    sameAs: [
-      'https://wa.me/918830331309',
-      'https://www.instagram.com/coregig_/',
-      'https://www.facebook.com/profile.php?id=61597929249811',
-      'https://www.linkedin.com/company/coregig/',
+    sameAs: ['https://wa.me/918830331309'],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: BRAND_NAME,
+    description: 'Create • Innovate • Connect — Online Service Booking Marketplace, Creator Platform & Managed Creative Studio',
+    inLanguage: 'en-IN',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@type': ['LocalBusiness', 'ProfessionalService'],
+    '@id': `${SITE_URL}/#localbusiness`,
+    name: 'COREGIG — Service Booking Marketplace & Creative Studio',
+    alternateName: ['CoreGig', 'Shubham Photos Studio', 'Vighnahartha Photo Studio'],
+    url: SITE_URL,
+    image: [DEFAULT_IMAGE, `${SITE_URL}/logo-emblem.png`],
+    description: DEFAULT_DESCRIPTION,
+    telephone: '+91-88303-31309',
+    priceRange: '₹₹',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon',
+      addressLocality: 'Murbad',
+      addressRegion: 'Maharashtra',
+      postalCode: '421401',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 19.285938,
+      longitude: 73.492346,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '09:00',
+        closes: '20:00',
+      },
     ],
     areaServed: [
       { '@type': 'Place', name: 'Saralgaon, Maharashtra' },
@@ -48,7 +93,7 @@ const CORE_GRAPH_ENTITIES = [
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'COREGIG Marketplace & Creative Services',
+      name: 'COREGIG Studio & Digital Services',
       itemListElement: [
         {
           '@type': 'Offer',
@@ -110,20 +155,12 @@ const CORE_GRAPH_ENTITIES = [
     },
   },
   {
-    '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
-    url: SITE_URL,
-    name: BRAND_NAME,
-    description: 'Create • Innovate • Connect — Online Service Booking Marketplace & Creator Platform',
-    inLanguage: 'en-IN',
-    publisher: { '@id': `${SITE_URL}/#organization` },
-  },
-  {
     '@type': 'LocalBusiness',
     '@id': `${SITE_URL}/#shubham-photos-studio`,
     name: 'Shubham Photos Studio',
     url: `${SITE_URL}/contact`,
     telephone: '+91-88303-31309',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Main Bazaar Road, Near Bus Stand, Opposite Saralgaon Police Chowki, Saralgaon',
@@ -137,22 +174,6 @@ const CORE_GRAPH_ENTITIES = [
       latitude: 19.285938,
       longitude: 73.492346,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ],
-        opens: '09:00',
-        closes: '20:00',
-      },
-    ],
   },
   {
     '@type': 'LocalBusiness',
@@ -160,6 +181,7 @@ const CORE_GRAPH_ENTITIES = [
     name: 'Vighnahartha Photo Studio',
     url: `${SITE_URL}/contact`,
     telephone: '+91-88303-31309',
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Main Bazaar Road, Near Bus Stand, Saralgaon',
@@ -173,22 +195,6 @@ const CORE_GRAPH_ENTITIES = [
       latitude: 19.285938,
       longitude: 73.492346,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ],
-        opens: '09:00',
-        closes: '20:00',
-      },
-    ],
   },
 ];
 
@@ -259,7 +265,7 @@ const SEOHead = ({
         description: metaDescription,
         inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
-        about: { '@id': `${SITE_URL}/#organization` },
+        about: { '@id': `${SITE_URL}/#localbusiness` },
         primaryImageOfPage: {
           '@type': 'ImageObject',
           url: metaImage,
@@ -293,7 +299,7 @@ const SEOHead = ({
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {!noIndex && <meta name="keywords" content={metaKeywords} />}
-      <meta name="author" content="COREGIG" />
+      <meta name="author" content="COREGIG — Shubham Photos Studio & Vighnahartha Photo Studio" />
       <meta name="robots" content={robotsContent} />
 
       <link rel="canonical" href={canonicalUrl} />
@@ -331,3 +337,4 @@ const SEOHead = ({
 };
 
 export default SEOHead;
+  
