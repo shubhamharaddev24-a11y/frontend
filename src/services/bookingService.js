@@ -111,6 +111,16 @@ export const bookingService = {
   },
 
   // === PAYMENT & PAYOUT SETTLEMENT METHODS ===
+  createRazorpayOrder: async (id, orderData) => {
+    const response = await api.post(`/bookings/${id}/razorpay/order`, orderData);
+    return response.data;
+  },
+
+  verifyRazorpayPayment: async (id, verificationData) => {
+    const response = await api.post(`/bookings/${id}/razorpay/verify`, verificationData);
+    return response.data;
+  },
+
   submitOrderPayment: async (id, paymentData) => {
     const response = await api.post(`/bookings/${id}/payments`, paymentData);
     return response.data;

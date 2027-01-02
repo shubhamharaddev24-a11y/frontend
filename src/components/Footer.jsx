@@ -117,6 +117,17 @@ const Footer = () => {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E5E7EB] dark:border-white/[0.08] pt-6 text-xs text-[#374151] dark:text-[#A39E98] sm:flex-row">
           <p>&copy; {new Date().getFullYear()} COREGIG. All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
+            <Link to="/privacy-policy" className="hover:text-[#76B900] transition-colors !no-underline">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-[#76B900] transition-colors !no-underline">
+              Terms
+            </Link>
+            <Link to="/refund-policy" className="hover:text-[#76B900] transition-colors !no-underline">
+              Refund Policy
+            </Link>
+          </div>
           <p className="font-mono uppercase tracking-[0.22em] text-[#09090B] dark:text-neutral-300 text-[10.5px] font-semibold">
             Create &bull; Innovate &bull; Connect
           </p>

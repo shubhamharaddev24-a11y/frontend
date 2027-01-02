@@ -1617,7 +1617,7 @@ const AdminWorkspaceContent = ({
 
             const pendingVerificationRows = adminBookings.flatMap(b =>
               (b.payments || [])
-                .filter(p => p.status === "pending_verification")
+                .filter(p => p.status === "pending_verification" && p.method !== "razorpay")
                 .map(p => ({ booking: b, payment: p }))
             );
 
